@@ -256,4 +256,43 @@ class BlockSmtpTest extends WpTestCase {
 		$this->assertMatches( '/\.wcfa-block-smtp__modal\s+\.components-modal__content\s*\{[^}]*max-height:/', $css, 'the dialog body is bounded to the viewport' );
 		$this->assertMatches( '/\.wcfa-block-smtp__modal\s+\.components-modal__content\s*\{[^}]*overflow-y:\s*auto/', $css, 'the body scrolls on the y axis' );
 	}
+
+	public function test_import_button_carries_the_cloud_icon(): void {
+		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertContains( 'wcfa-block-smtp__import-icon', $js, 'the import button draws its icon' );
+		$this->assertContains( "'svg',", $js, 'the icon is inline, not a font dependency' );
+
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		$this->assertMatches( '/\.wcfa-block-smtp__import-icon\s*\{[^}]*flex-shrink:\s*0/', $css, 'the icon keeps its size next to the text' );
+	}
+
+	public function test_plan_badge_is_a_pill_like_the_admin_screen(): void {
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		$this->assertMatches( '/\.wcfa-block-smtp__plan-badge\s*\{[^}]*padding:/', $css, 'the badge is padded, not bare text' );
+		$this->assertMatches( '/\.wcfa-block-smtp__plan-badge\s*\{[^}]*border-radius:/', $css, 'the badge is rounded into a pill' );
+		$this->assertMatches( '/\.wcfa-block-smtp__plan-badge\s*\{[^}]*background:/', $css, 'the badge has the light blue fill' );
+	}
+
+	public function test_plan_action_is_outlined_not_filled(): void {
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		$this->assertMatches( '/\.wcfa-block-smtp__plan-cta\s*\{[^}]*border:\s*1px\s+solid/', $css, 'the plan action is outlined' );
+		$this->assertMatches( '/\.wcfa-block-smtp__plan-cta\s*\{[^}]*background:\s*#fff/', $css, 'the plan action keeps a white body' );
+	}
+
+	public function test_card_rows_start_on_the_same_baseline(): void {
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		$this->assertMatches( '/\.wcfa-block-smtp__field\s*\{[^}]*min-width:\s*0/', $css, 'a narrow grid column does not squeeze its label' );
+		$this->assertMatches( '/\.wcfa-block-smtp__grid\s*\{[^}]*align-items:\s*start/', $css, 'both columns start at the same line' );
+	}
+
+	public function test_assets_are_versioned_by_their_content(): void {
+		$php = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Includes/WcForceAuthBlockPanel.php' );
+
+		$this->assertContains( 'filemtime', $php, 'the cache-buster follows the file, so a new build is never served from cache' );
+	}
 }

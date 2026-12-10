@@ -412,3 +412,66 @@
 .wcfa-block-smtp__modal .wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-features li::before {
 	background: #fff;
 }
+
+/* ── Import action, plan badges and plan actions ──────────────────────────
+   Same vocabulary as the plugin's own screen: the import action carries the
+   download mark, each plan owns a pill, and the plan action is outlined
+   instead of a filled block. */
+
+.wcfa-block-smtp__import .components-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.wcfa-block-smtp__import-icon {
+	flex-shrink: 0;
+	display: block;
+}
+
+.wcfa-block-smtp__plan-badge {
+	align-self: flex-start;
+	margin-bottom: 10px;
+	padding: 1px 10px;
+	border-radius: 10px;
+	background: #e5ecf6;
+	color: #3e5479;
+	font-size: 11px;
+	line-height: 20px;
+	letter-spacing: 0.04em;
+}
+
+.wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-badge {
+	background: #fff;
+	color: #0368bc;
+}
+
+.wcfa-block-smtp__plan-cta {
+	display: block;
+	margin-top: auto;
+	padding: 8px 12px;
+	border: 1px solid #0368bc;
+	border-radius: 6px;
+	background: #fff;
+	color: #0368bc;
+	font-size: 12px;
+	font-weight: 600;
+	text-align: center;
+	text-decoration: none;
+}
+
+.wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-cta {
+	border-color: #fff;
+	background: #fff;
+	color: #0368bc;
+}
+
+/* Both credential columns start on the same line even when one of them holds a
+   longer value, and a narrow column never squeezes its own label. */
+.wcfa-block-smtp__grid {
+	align-items: start;
+}
+
+.wcfa-block-smtp__field {
+	min-width: 0;
+}

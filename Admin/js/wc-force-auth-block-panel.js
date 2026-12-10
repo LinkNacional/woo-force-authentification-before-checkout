@@ -1308,6 +1308,23 @@
 									}
 								},
 							},
+							// Inline SVG: an icon font would depend on dashicons being
+							// enqueued in the editor, and it is not always.
+							el(
+								'svg',
+								{
+									className: 'wcfa-block-smtp__import-icon',
+									width: 16,
+									height: 16,
+									viewBox: '0 0 24 24',
+									'aria-hidden': 'true',
+									focusable: 'false',
+								},
+								el( 'path', {
+									d: 'M12 3v10.6l3.7-3.7 1.4 1.4L12 16.4l-5.1-5.1 1.4-1.4L12 13.6V3h0zM5 19h14v2H5z',
+									fill: 'currentColor',
+								} )
+							),
 							t.import
 						),
 						el( 'p', { className: 'wcfa-block-smtp__hint' }, t.importHelp )

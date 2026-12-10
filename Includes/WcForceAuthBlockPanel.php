@@ -158,11 +158,21 @@ class WcForceAuthBlockPanel {
 		// editor needs the media frame (and its styles).
 		wp_enqueue_media();
 
+		// The plugin version does not change between a fix and the next release,
+		// so using it as the cache-buster serving a stale build to every browser
+		// that already loaded the editor once. The file's own timestamp follows
+		// the build: a new file is always a new URL.
+		$css_file = WC_FORCE_AUTH_DIR . 'Admin/css/wc-force-auth-block-panel.css';
+		$js_file  = WC_FORCE_AUTH_DIR . 'Admin/js/wc-force-auth-block-panel.js';
+
+		$css_ver = is_file( $css_file ) ? (string) filemtime( $css_file ) : $this->version;
+		$js_ver  = is_file( $js_file ) ? (string) filemtime( $js_file ) : $this->version;
+
 		wp_enqueue_style(
 			self::SCRIPT,
 			WC_FORCE_AUTH_URL . 'Admin/css/wc-force-auth-block-panel.css',
 			array(),
-			$this->version
+			$css_ver
 		);
 
 		wp_enqueue_script(
@@ -171,7 +181,7 @@ class WcForceAuthBlockPanel {
 			// No `wp-edit-post` on purpose: this script only fills slots the block
 			// declares (the earlier plugin-sidebar API is gone).
 			array( 'wp-plugins', 'wp-element', 'wp-components', 'wp-data', 'wp-i18n', 'media' ),
-			$this->version,
+			$js_ver,
 			true
 		);
 
