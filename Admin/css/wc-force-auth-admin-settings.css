@@ -1232,6 +1232,12 @@ body.wcfa-preview-modal-open {
     align-items: start;
 }
 
+/* A full-width child ignores the column count (the import/test actions stack
+   one under the other, each on its own row). */
+.admin-layout-joined-child--full {
+    grid-column: 1 / -1;
+}
+
 @media (max-width: 782px) {
     .admin-layout-joined-grid {
         grid-template-columns: 1fr;

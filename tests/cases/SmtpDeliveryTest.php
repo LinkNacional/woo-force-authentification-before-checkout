@@ -360,6 +360,40 @@ class SmtpDeliveryTest extends WpTestCase {
 		return $html;
 	}
 
+	public function test_import_and_test_actions_have_no_captions(): void {
+		$page   = new WcForceAuthSettings( 'x', '2' );
+		$fields = $page->get_fields();
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+
+		foreach ( array( 'smtp_import', 'smtp_test' ) as $key ) {
+			$field = $fields[ $p . $key ];
+
+			$this->assertSame( '', (string) ( $field['block_title'] ?? '' ), $key . ' has no label column' );
+			$this->assertSame( '', (string) ( $field['block_sub_title'] ?? '' ), $key . ' has no description' );
+			$this->assertSame( '', (string) ( $field['input_description'] ?? '' ), $key . ' has no helper text' );
+			$this->assertTrue( ! empty( $field['full_width'] ), $key . ' takes the whole row' );
+			$this->assertTrue( ! empty( $field['compact'] ), $key . ' renders without the label column' );
+		}
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertNotContains( 'Reads a .txt or .csv file', $html, 'the import explanation is gone' );
+		$this->assertNotContains( 'Sends a message to the store admin e-mail', $html, 'the test explanation is gone' );
+		$this->assertContains( 'Import Cloud SMTP', $html, 'the import button keeps its own label' );
+		$this->assertContains( 'Send test', $html, 'the test button keeps its own label' );
+
+		// Each action spans the full row, and the test sits below the import.
+		$this->assertMatches( '/<div class="admin-layout-joined-child[^"]*--full"[^>]*data-wcfa-field="wc_force_auth_otp_smtp_import"/', $html, 'the import spans the row' );
+		$this->assertMatches( '/<div class="admin-layout-joined-child[^"]*--full"[^>]*data-wcfa-field="wc_force_auth_otp_smtp_test"/', $html, 'the test spans the row' );
+		$this->assertTrue(
+			strpos( $html, 'wc_force_auth_otp_smtp_import"' ) < strpos( $html, 'wc_force_auth_otp_smtp_test"' ),
+			'the test button comes after the import'
+		);
+
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+		$this->assertMatches( '/\.admin-layout-joined-child--full\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/', $css, 'the full-row child spans every column' );
+	}
+
 	public function test_test_email_endpoint_requires_capability(): void {
 		$page = new WcForceAuthSettings( 'x', '2' );
 

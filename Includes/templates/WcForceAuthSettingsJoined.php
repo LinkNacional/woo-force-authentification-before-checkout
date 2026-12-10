@@ -29,7 +29,7 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 	}
 	foreach ( $wcfa_group_children as $child_key => $child_field ) :
 		?>
-	<div class="admin-layout-joined-child" data-wcfa-controlled-by="<?php echo esc_attr( !empty( $child_field['join'] ) ? $child_field['join'] : '' ); ?>" data-wcfa-field="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>"<?php
+	<div class="admin-layout-joined-child<?php echo ! empty( $child_field['full_width'] ) ? ' admin-layout-joined-child--full' : ''; ?>" data-wcfa-controlled-by="<?php echo esc_attr( !empty( $child_field['join'] ) ? $child_field['join'] : '' ); ?>" data-wcfa-field="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>"<?php
 	if ( !empty( $child_field['show_when'] ) ) {
 		echo ' data-wcfa-show-when="' . esc_attr( $child_field['show_when'] ) . '"';
 	}
