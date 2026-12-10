@@ -86,11 +86,12 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 					foreach ( (array) ( $child_field['custom_attributes'] ?? array() ) as $wcfa_attr => $wcfa_attr_value ) {
 						$wcfa_child_attrs .= ' ' . esc_attr( $wcfa_attr ) . '="' . esc_attr( $wcfa_attr_value ) . '"';
 					}
-					// A compact child has no visible label, so it needs an accessible name.
-					if ( $wcfa_child_compact && ! empty( $child_field['block_title'] ) ) {
-						$wcfa_child_attrs .= ' aria-label="' . esc_attr( $child_field['block_title'] ) . '"';
-					}
+					// A compact child has no label column, so the label sits right above
+					// the input instead (tied to it by `for`, which is the accessible name).
 					?>
+					<?php if ( $wcfa_child_compact && ! empty( $child_field['block_title'] ) ) : ?>
+						<label class="admin-layout-joined-label-inline" for="<?php echo esc_attr( $wcfa_child_id ); ?>"><?php echo esc_html( $child_field['block_title'] ); ?></label>
+					<?php endif; ?>
 					<input type="<?php echo esc_attr( $child_field['type'] ); ?>" name="<?php echo esc_attr( $wcfa_child_id ); ?>" id="<?php echo esc_attr( $wcfa_child_id ); ?>" value="<?php echo esc_attr( $wcfa_child_value ); ?>" class="admin-layout-input"<?php echo $wcfa_child_attrs; // phpcs:ignore WordPress.Security.EscapeOutput -- Built from esc_attr() above. ?> />
 					<?php
 					break;

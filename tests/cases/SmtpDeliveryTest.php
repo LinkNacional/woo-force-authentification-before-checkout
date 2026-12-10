@@ -335,11 +335,28 @@ class SmtpDeliveryTest extends WpTestCase {
 			$html,
 			'the port input shows the default port'
 		);
-		$this->assertMatches(
-			'/id="wc_force_auth_otp_smtp_host"[^>]*aria-label="[^"]+"/',
-			$html,
-			'the bare input still has an accessible name'
-		);
+		// The position of the label above now provides the accessible name.
+		$this->assertNotContains( 'aria-label="host"', $html, 'no redundant aria-label on the host input' );
+	}
+
+	public function test_compact_inputs_show_a_label_above_the_field(): void {
+		$html = $this->render_smtp_tab();
+
+		// The label sits outside the input, tied to it by `for`.
+		foreach ( array( 'host' => 'host', 'user' => 'user', 'password' => 'password', 'port' => 'port' ) as $key => $text ) {
+			$this->assertMatches(
+				'/<label[^>]*for="wc_force_auth_otp_smtp_' . $key . '"[^>]*>[^<]*' . $text . '[^<]*<\/label>/i',
+				$html,
+				'the ' . $key . ' input carries a visible label'
+			);
+		}
+
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+
+		$this->assertMatches( '/\.admin-layout-joined-label-inline\s*\{[^}]*display:\s*block/', $css, 'the inline label stacks above the input' );
+		// Tighter rhythm than the rest of the screen: the credentials are one block.
+		$this->assertMatches( '/\.admin-layout-joined-grid\s*\.admin-layout-field-input-wrapper\s*\{[^}]*padding:\s*6px\s+0/', $css, 'the credential rows are packed together' );
+		$this->assertMatches( '/\.admin-layout-joined-grid\s*\{[^}]*gap:\s*0\s+16px/', $css, 'columns are closer than the 24px default' );
 	}
 
 	/**

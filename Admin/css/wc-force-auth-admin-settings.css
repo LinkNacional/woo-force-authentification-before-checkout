@@ -1228,8 +1228,26 @@ body.wcfa-preview-modal-open {
 .admin-layout-joined-grid {
     display: grid;
     grid-template-columns: repeat(var(--wcfa-cols, 2), minmax(0, 1fr));
-    gap: 0 24px;
+    gap: 0 16px;
     align-items: start;
+}
+
+/* The credential rows form one block: tighter than the screen's default
+   rhythm, so the four inputs read as a single group. */
+.admin-layout-joined-grid .admin-layout-field-input-wrapper {
+    padding: 6px 0;
+    margin-left: 0;
+    gap: 4px;
+}
+
+/* Compact children carry their label right above the input, outside the border. */
+.admin-layout-joined-label-inline {
+    display: block;
+    margin-bottom: 2px;
+    color: #172B45;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
 }
 
 /* A full-width child ignores the column count (the import/test actions stack
