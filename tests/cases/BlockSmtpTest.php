@@ -237,4 +237,23 @@ class BlockSmtpTest extends WpTestCase {
 
 		$this->assertFalse( ! empty( $response['success'] ), 'a logged-out visitor cannot send a test' );
 	}
+
+	public function test_plan_cards_show_the_same_features_as_the_admin_screen(): void {
+		foreach ( WcForceAuthSettings::smtp_plans() as $plan ) {
+			$this->assertNotEmpty( $plan['feats'], 'every plan carries its feature list' );
+		}
+
+		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertContains( 'plan.feats', $js, 'the dialog renders the feature list of each plan' );
+		$this->assertContains( 'wcfa-block-smtp__plan-features', $js, 'the list carries its own class' );
+	}
+
+	public function test_the_dialog_scrolls_instead_of_clipping_its_content(): void {
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		$this->assertMatches( '/\.wcfa-block-smtp__modal\s*\{[^}]*width:/', $css, 'the dialog is widened to fit the three plans' );
+		$this->assertMatches( '/\.wcfa-block-smtp__modal\s+\.components-modal__content\s*\{[^}]*max-height:/', $css, 'the dialog body is bounded to the viewport' );
+		$this->assertMatches( '/\.wcfa-block-smtp__modal\s+\.components-modal__content\s*\{[^}]*overflow-y:\s*auto/', $css, 'the body scrolls on the y axis' );
+	}
 }

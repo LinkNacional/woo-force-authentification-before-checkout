@@ -1075,6 +1075,16 @@
 							plan.price,
 							el( 'span', null, ' ' + ( t.perMonth || '' ) )
 						),
+						// Same feature list the admin screen shows: without it the two
+						// sides look like different products.
+						( plan.feats || [] ).length > 0 &&
+							el(
+								'ul',
+								{ className: 'wcfa-block-smtp__plan-features' },
+								plan.feats.map( function ( feature, j ) {
+									return el( 'li', { key: j }, feature );
+								} )
+							),
 						el(
 							'a',
 							{

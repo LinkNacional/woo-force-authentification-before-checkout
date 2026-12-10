@@ -347,3 +347,68 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+/* ── The delivery dialog ──────────────────────────────────────────────────
+   Wide enough for the three plans in a row, and bounded to the viewport so
+   the settings, the plans and the actions are reachable by scrolling instead
+   of running past the edge of the screen. */
+
+.wcfa-block-smtp__modal {
+	width: min(1080px, 92vw);
+	max-width: 1080px;
+}
+
+.wcfa-block-smtp__modal .components-modal__content {
+	max-height: calc(100vh - 160px);
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding-bottom: 24px;
+}
+
+/* The header stays put while the body scrolls, so the close button never
+   leaves the screen. */
+.wcfa-block-smtp__modal .components-modal__header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: #fff;
+}
+
+.wcfa-block-smtp__modal .wcfa-block-smtp__plan-features {
+	margin: 12px 0 16px;
+	padding: 12px 0 0;
+	border-top: 1px solid #ececec;
+	list-style: none;
+}
+
+.wcfa-block-smtp__modal .wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-features {
+	border-top-color: rgba(255, 255, 255, 0.35);
+}
+
+.wcfa-block-smtp__modal .wcfa-block-smtp__plan-features li {
+	position: relative;
+	padding-left: 14px;
+	margin-bottom: 6px;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #64748b;
+}
+
+.wcfa-block-smtp__modal .wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-features li {
+	color: #fff;
+}
+
+.wcfa-block-smtp__modal .wcfa-block-smtp__plan-features li::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 6px;
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: #0368bc;
+}
+
+.wcfa-block-smtp__modal .wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-features li::before {
+	background: #fff;
+}
