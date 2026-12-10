@@ -268,19 +268,30 @@ abstract class WcForceAuthSettingsPage {
 			true
 		);
 
+		wp_enqueue_script(
+			'wc-force-auth-admin-smtp',
+			WC_FORCE_AUTH_URL . 'Admin/js/wc-force-auth-admin-smtp.js',
+			array( 'jquery', 'wc-force-auth-sweetalert2', 'wc-force-auth-admin-save-fields' ),
+			WC_FORCE_AUTH_VERSION,
+			true
+		);
+
 		wp_localize_script(
 			'wc-force-auth-admin-save-fields',
 			'wcForceAuthSettings',
-			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'action'  => $this->get_ajax_action(),
-				'nonce'   => wp_create_nonce( $this->get_ajax_action() ),
-				'prefix'  => $this->get_option_prefix(),
-				'i18n'    => array(
-					'saved'    => __( 'Settings saved successfully!', 'woo-force-authentification-before-checkout' ),
-					'error'    => __( 'An error occurred while saving the settings.', 'woo-force-authentification-before-checkout' ),
-					'security' => __( 'Security check failed. Please reload the page.', 'woo-force-authentification-before-checkout' ),
+			array_merge(
+				array(
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'action'  => $this->get_ajax_action(),
+					'nonce'   => wp_create_nonce( $this->get_ajax_action() ),
+					'prefix'  => $this->get_option_prefix(),
+					'i18n'    => array(
+						'saved'    => __( 'Settings saved successfully!', 'woo-force-authentification-before-checkout' ),
+						'error'    => __( 'An error occurred while saving the settings.', 'woo-force-authentification-before-checkout' ),
+						'security' => __( 'Security check failed. Please reload the page.', 'woo-force-authentification-before-checkout' ),
+					),
 				),
+				$this->get_extra_script_data()
 			)
 		);
 
@@ -329,6 +340,28 @@ abstract class WcForceAuthSettingsPage {
 	}
 
 	/**
+	 * Extra data handed to the settings script. Screens add their own keys.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function get_extra_script_data(): array {
+		return array();
+	}
+
+	/**
+	 * Whether a submitted value must be skipped instead of persisted.
+	 *
+	 * Screens use this for secrets: an empty field means "keep the stored one".
+	 *
+	 * @param string $key   Setting key (without the prefix).
+	 * @param mixed  $value Submitted value.
+	 * @return bool
+	 */
+	protected function should_skip_saving( $key, $value ): bool {
+		return false;
+	}
+
+	/**
 	 * AJAX handler: persist this screen's settings.
 	 *
 	 * Hook: wp_ajax_<action>.
@@ -359,6 +392,10 @@ abstract class WcForceAuthSettingsPage {
 			$key = substr( $name, strlen( $prefix ) );
 
 			if ( ! in_array( $key, $allowed, true ) ) {
+				continue;
+			}
+
+			if ( $this->should_skip_saving( $key, $value ) ) {
 				continue;
 			}
 

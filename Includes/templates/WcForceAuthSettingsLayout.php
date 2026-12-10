@@ -132,12 +132,15 @@ foreach ($form_fields as $wcfa_field) {
                                         case 'text':
                                         case 'password':
                                         case 'number':
+                                            // Secrets marked `no_value` never print the stored
+                                            // value back into the page.
+                                            $wcfa_field_value = ! empty($field['no_value']) ? '' : get_option($field['id'] ? $field['id'] : $key);
                                             ?>
                                             <input
                                                 type="<?php echo esc_attr($field['type']); ?>"
                                                 name="<?php echo esc_attr($field['id'] ? $field['id'] : $key); ?>"
                                                 id="<?php echo esc_attr($field['id'] ? $field['id'] : $key); ?>"
-                                                value="<?php echo esc_attr(get_option($field['id'] ? $field['id'] : $key)); ?>"
+                                                value="<?php echo esc_attr($wcfa_field_value); ?>"
                                                 class="admin-layout-input"
                                                 <?php
                                                 if (isset($field['custom_attributes']) && is_array($field['custom_attributes'])) {
@@ -247,6 +250,64 @@ foreach ($form_fields as $wcfa_field) {
                                                     <?php
                                                 }
                                             }
+                                            break;
+                                        case 'choice_cards':
+                                            // Two (or more) selectable cards, drawn as radio inputs
+                                            // so the existing save path keeps working unchanged.
+                                            $wcfa_choice_name = $field['id'] ? $field['id'] : $key;
+                                            $wcfa_choice_val  = (string) get_option($wcfa_choice_name, $field['default'] ?? '');
+                                            ?>
+                                            <div class="wcfa-choice-cards">
+                                                <?php foreach ((array) $field['options'] as $option_value => $option): ?>
+                                                    <?php
+                                                    $option = is_array($option) ? $option : array('label' => (string) $option);
+                                                    $is_on  = ((string) $option_value === $wcfa_choice_val);
+                                                    $option_id = $wcfa_choice_name . '_' . sanitize_title((string) $option_value);
+                                                    ?>
+                                                    <label class="wcfa-choice-card<?php echo $is_on ? ' is-selected' : ''; ?>" for="<?php echo esc_attr($option_id); ?>">
+                                                        <input
+                                                            type="radio"
+                                                            name="<?php echo esc_attr($wcfa_choice_name); ?>"
+                                                            id="<?php echo esc_attr($option_id); ?>"
+                                                            value="<?php echo esc_attr($option_value); ?>"
+                                                            class="wcfa-choice-card__input"
+                                                            <?php checked($is_on); ?>
+                                                        />
+                                                        <span class="wcfa-choice-card__mark" aria-hidden="true"></span>
+                                                        <span class="wcfa-choice-card__title"><?php echo esc_html($option['label'] ?? ''); ?></span>
+                                                        <?php if (!empty($option['badge'])): ?>
+                                                            <span class="wcfa-choice-card__badge"><?php echo esc_html($option['badge']); ?></span>
+                                                        <?php endif; ?>
+                                                        <?php if (!empty($option['desc'])): ?>
+                                                            <span class="wcfa-choice-card__desc"><?php echo esc_html($option['desc']); ?></span>
+                                                        <?php endif; ?>
+                                                    </label>
+                                                <?php endforeach; ?>
+                                            </div>
+                                            <?php
+                                            break;
+                                        case 'html':
+                                            // Arbitrary read-only markup declared by the page (e.g. the
+                                            // plan cards). Already escaped by the renderer that built it.
+                                            echo wp_kses_post($field['html'] ?? '');
+                                            break;
+                                        case 'smtp_import':
+                                            ?>
+                                            <div class="wcfa-smtp-import">
+                                                <input
+                                                    type="file"
+                                                    id="<?php echo esc_attr(($field['id'] ? $field['id'] : $key) . '_file'); ?>"
+                                                    class="wcfa-smtp-import__file"
+                                                    accept=".txt,.csv,text/plain,text/csv"
+                                                    hidden
+                                                />
+                                                <button type="button" class="wcfa-smtp-import__btn" data-wcfa-smtp-import>
+                                                    <span class="dashicons dashicons-download" aria-hidden="true"></span>
+                                                    <span><?php echo esc_html(!empty($field['label']) ? $field['label'] : __('Importar Cloud SMTP', 'woo-force-authentification-before-checkout')); ?></span>
+                                                </button>
+                                                <p class="wcfa-smtp-import__status" role="status" aria-live="polite"></p>
+                                            </div>
+                                            <?php
                                             break;
                                         case 'multicheck':
                                             if (!empty($field['options']) && is_array($field['options'])) {

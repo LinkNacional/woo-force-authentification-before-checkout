@@ -71,8 +71,9 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 				case 'text':
 				case 'password':
 				case 'number':
+					$wcfa_child_value = ! empty( $child_field['no_value'] ) ? '' : get_option( $child_field['id'] ? $child_field['id'] : $child_key );
 					?>
-					<input type="<?php echo esc_attr( $child_field['type'] ); ?>" name="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" id="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" value="<?php echo esc_attr( get_option( $child_field['id'] ? $child_field['id'] : $child_key ) ); ?>" class="admin-layout-input" />
+					<input type="<?php echo esc_attr( $child_field['type'] ); ?>" name="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" id="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" value="<?php echo esc_attr( $wcfa_child_value ); ?>" class="admin-layout-input" />
 					<?php
 					break;
 				case 'color':
@@ -171,6 +172,27 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 						</div>
 						<?php
 					}
+					break;
+				case 'html':
+					echo wp_kses_post( $child_field['html'] ?? '' );
+					break;
+				case 'smtp_import':
+					?>
+					<div class="wcfa-smtp-import">
+						<input
+							type="file"
+							id="<?php echo esc_attr( ( $child_field['id'] ? $child_field['id'] : $child_key ) . '_file' ); ?>"
+							class="wcfa-smtp-import__file"
+							accept=".txt,.csv,text/plain,text/csv"
+							hidden
+						/>
+						<button type="button" class="wcfa-smtp-import__btn" data-wcfa-smtp-import>
+							<span class="dashicons dashicons-download" aria-hidden="true"></span>
+							<span><?php echo esc_html( !empty( $child_field['label'] ) ? $child_field['label'] : __( 'Importar Cloud SMTP', 'woo-force-authentification-before-checkout' ) ); ?></span>
+						</button>
+						<p class="wcfa-smtp-import__status" role="status" aria-live="polite"></p>
+					</div>
+					<?php
 					break;
 			}
 

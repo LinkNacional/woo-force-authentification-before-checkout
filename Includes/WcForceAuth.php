@@ -91,6 +91,11 @@ class WcForceAuth {
 
 		$settings = new WcForceAuthSettings( $this->plugin_name, $this->version );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthSettings::AJAX_ACTION, $settings, 'ajax_save_settings' );
+		$this->loader->add_action( 'wp_ajax_' . WcForceAuthSettings::AJAX_TEST_ACTION, $settings, 'ajax_test_email' );
+
+		// Authenticated SMTP for the OTP e-mail only: the mailer stays idle for
+		// every other message the store sends.
+		WcForceAuthSmtpMailer::instance()->register();
 
 		// The OTP panel inside the "LKN Forms" login block: the block only offers
 		// a slot, the controls come from here.

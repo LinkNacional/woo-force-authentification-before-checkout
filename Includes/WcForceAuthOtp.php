@@ -137,6 +137,12 @@ class WcForceAuthOtp {
 			'code_format'       => 'plain',
 			'code_input'        => 'single',
 			'notification_style' => 'floating',
+			// Delivery.
+			'mail_delivery'     => 'php',
+			'smtp_host'         => '',
+			'smtp_user'         => '',
+			'smtp_password'     => '',
+			'smtp_port'         => '587',
 			// Appearance.
 			'primary_color'     => '#22C1DC',
 			'card_bg'           => '#ffffff',
@@ -1261,6 +1267,26 @@ class WcForceAuthOtp {
 	 * @return bool
 	 */
 	private function send_email( $email, $code ) {
+		// Authenticated SMTP applies to this send only: the mailer is armed here
+		// and disarmed in `finally`, so the rest of the site keeps the PHP mailer.
+		$smtp = WcForceAuthSmtpMailer::instance();
+		$smtp->arm();
+
+		try {
+			return $this->deliver_email( $email, $code );
+		} finally {
+			$smtp->disarm();
+		}
+	}
+
+	/**
+	 * Deliver the OTP email through the best available path.
+	 *
+	 * @param string $email Email address.
+	 * @param string $code  Plain code.
+	 * @return bool
+	 */
+	private function deliver_email( $email, $code ) {
 		// Preferred path: hand the delivery to the registered WooCommerce email
 		// (so the store's email template, From address and preview are reused).
 		$wc_email = $this->get_wc_email();

@@ -27,6 +27,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	public const AJAX_ACTION = 'wc_force_auth_save_settings';
 
 	/**
+	 * AJAX action / nonce action name for the SMTP test e-mail.
+	 */
+	public const AJAX_TEST_ACTION = 'wc_force_auth_test_email';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $plugin_name The plugin name.
@@ -352,9 +357,149 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'type'  => 'editor',
 				'id'    => $p . 'text_editor',
 			),
+			'smtp_title' => array(
+				'title'    => __( 'Authenticated SMTP', 'woo-force-authentification-before-checkout' ),
+				'type'     => 'title',
+				'id'       => $p . 'smtp_section',
+				'block_id' => 'smtp',
+			),
+			$p . 'mail_delivery' => array(
+				'title'             => __( 'Delivery options', 'woo-force-authentification-before-checkout' ),
+				'type'              => 'choice_cards',
+				'id'                => $p . 'mail_delivery',
+				'options'           => array(
+					'php'  => array(
+						'label' => __( 'WordPress default', 'woo-force-authentification-before-checkout' ),
+						'badge' => __( 'Scenario 1', 'woo-force-authentification-before-checkout' ),
+						'desc'  => __( 'Delivered by the native PHP mailer. There is no domain authentication.', 'woo-force-authentification-before-checkout' ),
+					),
+					'smtp' => array(
+						'label' => __( 'Authenticated SMTP', 'woo-force-authentification-before-checkout' ),
+						'badge' => __( 'Scenario 2', 'woo-force-authentification-before-checkout' ),
+						'desc'  => __( 'Delivered through authenticated SMTP, with a validated domain.', 'woo-force-authentification-before-checkout' ),
+					),
+				),
+				'default'           => 'php',
+				'description'       => __( 'How WordPress delivers your form messages today.', 'woo-force-authentification-before-checkout' ),
+				'block_title'       => __( 'Delivery options', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => __( 'Choose how WordPress delivers your e-mails.', 'woo-force-authentification-before-checkout' ),
+				'input_warning'     => __( '<strong>Using the native PHP mail() function</strong><br>There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service.', 'woo-force-authentification-before-checkout' ),
+			),
+			$p . 'smtp_host' => array(
+				'title'             => __( 'host', 'woo-force-authentification-before-checkout' ),
+				'type'              => 'text',
+				'id'                => $p . 'smtp_host',
+				'default'           => '',
+				'join'              => $p . 'mail_delivery',
+				'show_when'         => 'smtp',
+				'block_title'       => __( 'host', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => __( 'SMTP server address, e.g. smtp.linknacional.com.br.', 'woo-force-authentification-before-checkout' ),
+				'custom_attributes' => array( 'placeholder' => 'smtp.linknacional.com.br' ),
+			),
+			$p . 'smtp_user' => array(
+				'title'             => __( 'user', 'woo-force-authentification-before-checkout' ),
+				'type'              => 'text',
+				'id'                => $p . 'smtp_user',
+				'default'           => '',
+				'join'              => $p . 'mail_delivery',
+				'show_when'         => 'smtp',
+				'block_title'       => __( 'user', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => __( 'Full mailbox user, e.g. usuario@seudominio.com.', 'woo-force-authentification-before-checkout' ),
+				'custom_attributes' => array( 'placeholder' => 'usuario@seudominio.com' ),
+			),
+			$p . 'smtp_password' => array(
+				'title'             => __( 'password', 'woo-force-authentification-before-checkout' ),
+				'type'              => 'password',
+				'id'                => $p . 'smtp_password',
+				'default'           => '',
+				// The stored secret is never written back into the page.
+				'no_value'          => true,
+				'join'              => $p . 'mail_delivery',
+				'show_when'         => 'smtp',
+				'block_title'       => __( 'password', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => __( 'Password of the mailbox above.', 'woo-force-authentification-before-checkout' ),
+				'input_description' => __( 'Leave it empty to keep the saved password. It is never displayed again.', 'woo-force-authentification-before-checkout' ),
+				'custom_attributes' => array( 'placeholder' => '••••••••' ),
+			),
+			$p . 'smtp_port' => array(
+				'title'             => __( 'port', 'woo-force-authentification-before-checkout' ),
+				'type'              => 'number',
+				'id'                => $p . 'smtp_port',
+				'default'           => '587',
+				'join'              => $p . 'mail_delivery',
+				'show_when'         => 'smtp',
+				'block_title'       => __( 'port', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => __( 'Usually 587 (STARTTLS) or 465 (SSL).', 'woo-force-authentification-before-checkout' ),
+				'custom_attributes' => array(
+					'min'  => '1',
+					'max'  => '65535',
+					'step' => '1',
+				),
+			),
+			$p . 'smtp_import' => array(
+				'title'             => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
+				'type'              => 'smtp_import',
+				'id'                => $p . 'smtp_import',
+				'label'             => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
+				'join'              => $p . 'mail_delivery',
+				'show_when'         => 'smtp',
+				'block_title'       => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => __( 'Reads a .txt or .csv file exported by the Link Nacional panel and fills the fields above.', 'woo-force-authentification-before-checkout' ),
+				'input_description' => __( 'Accepts lines like host=... / user=... / password=... / port=..., or a CSV with those columns. The values land in the fields so you can review before saving.', 'woo-force-authentification-before-checkout' ),
+			),
+			$p . 'smtp_test' => array(
+				'title'             => __( 'Test delivery', 'woo-force-authentification-before-checkout' ),
+				'type'              => 'button',
+				'id'                => $p . 'smtp_test',
+				'label'             => __( 'Send test', 'woo-force-authentification-before-checkout' ),
+				'class'             => 'wcfa-smtp-test',
+				'join'              => $p . 'mail_delivery',
+				'show_when'         => 'smtp',
+				'block_title'       => __( 'Send test', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => __( 'Sends a message to the store admin e-mail using the saved credentials.', 'woo-force-authentification-before-checkout' ),
+				'input_description' => __( 'Save the settings first: the test uses the stored values, not what is on screen.', 'woo-force-authentification-before-checkout' ),
+			),
+			'plans_title' => array(
+				'title'    => __( 'SMTP plans', 'woo-force-authentification-before-checkout' ),
+				'type'     => 'title',
+				'id'       => $p . 'plans_section',
+				'block_id' => 'plans',
+			),
+			$p . 'plans' => array(
+				'title'       => __( 'Cloud SMTP plans', 'woo-force-authentification-before-checkout' ),
+				'type'        => 'html',
+				'id'          => $p . 'plans',
+				'block_title' => __( 'Cloud SMTP plans', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title' => __( 'Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus delivery reports.', 'woo-force-authentification-before-checkout' ),
+				'html'        => $this->render_plans_html(),
+			),
 		);
 
 		return $fields;
+	}
+
+	/**
+	 * Extra data for the settings script: the SMTP test action and nonce.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function get_extra_script_data(): array {
+		return array(
+			'testAction' => self::AJAX_TEST_ACTION,
+			'testNonce'  => wp_create_nonce( self::AJAX_TEST_ACTION ),
+		);
+	}
+
+	/**
+	 * An empty password field means "keep the stored password": the value is
+	 * never printed back into the page, so a blank submit must not wipe it.
+	 *
+	 * @param string $key   Setting key.
+	 * @param mixed  $value Submitted value.
+	 * @return bool
+	 */
+	protected function should_skip_saving( $key, $value ): bool {
+		return 'smtp_password' === $key && '' === trim( (string) $value );
 	}
 
 	/**
@@ -378,6 +523,91 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	 */
 	protected function normalize_value( $key, $value ) {
 		return WcForceAuthOtp::normalize_stored_value( $key, $value );
+	}
+
+	/**
+	 * Render the Cloud SMTP plan cards.
+	 *
+	 * Prices and checkout links live on the Link Nacional checkout, so they are
+	 * placeholders here and filterable until the final URLs are defined.
+	 *
+	 * @return string
+	 */
+	private function render_plans_html() {
+		$plans = array(
+			array(
+				'name'     => __( 'Essential', 'woo-force-authentification-before-checkout' ),
+				'volume'   => '50k',
+				'price'    => 'R$ 49,90',
+				'badge'    => '',
+				'url'      => 'https://www.linknacional.com.br/cloud-smtp/essencial/',
+				'feats'    => array(
+					__( 'SPF, DKIM and DMARC configured', 'woo-force-authentification-before-checkout' ),
+					__( 'Delivery and rejection reports', 'woo-force-authentification-before-checkout' ),
+					__( 'E-mail support', 'woo-force-authentification-before-checkout' ),
+				),
+				'featured' => false,
+			),
+			array(
+				'name'     => __( 'Most chosen', 'woo-force-authentification-before-checkout' ),
+				'volume'   => '100k',
+				'price'    => 'R$ 89,90',
+				'badge'    => __( 'Most chosen', 'woo-force-authentification-before-checkout' ),
+				'url'      => 'https://www.linknacional.com.br/cloud-smtp/100k/',
+				'feats'    => array(
+					__( 'SPF, DKIM and DMARC configured', 'woo-force-authentification-before-checkout' ),
+					__( 'Delivery and rejection reports', 'woo-force-authentification-before-checkout' ),
+					__( 'Dedicated IP', 'woo-force-authentification-before-checkout' ),
+					__( 'Priority support', 'woo-force-authentification-before-checkout' ),
+				),
+				'featured' => true,
+			),
+			array(
+				'name'     => __( 'Scale', 'woo-force-authentification-before-checkout' ),
+				'volume'   => '150k',
+				'price'    => 'R$ 129,90',
+				'badge'    => '',
+				'url'      => 'https://www.linknacional.com.br/cloud-smtp/150k/',
+				'feats'    => array(
+					__( 'SPF, DKIM and DMARC configured', 'woo-force-authentification-before-checkout' ),
+					__( 'Delivery and rejection reports', 'woo-force-authentification-before-checkout' ),
+					__( 'Dedicated IP', 'woo-force-authentification-before-checkout' ),
+					__( 'Priority support and onboarding', 'woo-force-authentification-before-checkout' ),
+				),
+				'featured' => false,
+			),
+		);
+
+		/**
+		 * Filter the Cloud SMTP plans (name, volume, price, badge, url, feats,
+		 * featured).
+		 *
+		 * @param array $plans Plan definitions.
+		 */
+		$plans = apply_filters( 'wc_force_auth_smtp_plans', $plans );
+
+		ob_start();
+		?>
+		<div class="wcfa-plans">
+			<?php foreach ( $plans as $plan ) : ?>
+				<div class="wcfa-plan<?php echo ! empty( $plan['featured'] ) ? ' wcfa-plan--featured' : ''; ?>">
+					<span class="wcfa-plan__badge"><?php echo esc_html( ! empty( $plan['badge'] ) ? $plan['badge'] : $plan['name'] ); ?></span>
+					<p class="wcfa-plan__volume"><?php echo esc_html( $plan['volume'] ); ?><span class="wcfa-plan__unit"><?php esc_html_e( 'e-mails per month', 'woo-force-authentification-before-checkout' ); ?></span></p>
+					<p class="wcfa-plan__price"><?php echo esc_html( $plan['price'] ); ?><span class="wcfa-plan__period"><?php esc_html_e( '/month', 'woo-force-authentification-before-checkout' ); ?></span></p>
+					<ul class="wcfa-plan__features">
+						<?php foreach ( (array) $plan['feats'] as $feature ) : ?>
+							<li><?php echo esc_html( $feature ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+					<a class="wcfa-plan__cta" href="<?php echo esc_url( $plan['url'] ); ?>" target="_blank" rel="noopener noreferrer">
+						<?php esc_html_e( 'Choose plan', 'woo-force-authentification-before-checkout' ); ?>
+					</a>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<p class="wcfa-plans__note"><?php esc_html_e( 'Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan.', 'woo-force-authentification-before-checkout' ); ?></p>
+		<?php
+		return (string) ob_get_clean();
 	}
 
 	/**
@@ -417,6 +647,27 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			case 'notification_style':
 				return in_array( $value, array( 'floating', 'inline' ), true ) ? $value : 'floating';
 
+			case 'mail_delivery':
+				return in_array( $value, array( 'php', 'smtp' ), true ) ? $value : 'php';
+
+			case 'smtp_host':
+				$host = strtolower( sanitize_text_field( $value ) );
+				// Keep only a hostname shape; anything else is dropped, not stored.
+				return preg_match( '/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/', $host ) ? $host : '';
+
+			case 'smtp_user':
+				return sanitize_email( $value ) !== '' ? sanitize_email( $value ) : sanitize_text_field( $value );
+
+			case 'smtp_password':
+				// Stored verbatim (minus line breaks): altering a password breaks the
+				// SMTP login. It is never printed back into the page.
+				return str_replace( array( "\r", "\n" ), '', (string) $value );
+
+			case 'smtp_port':
+				$port = absint( $value );
+
+				return ( $port > 0 && $port <= 65535 ) ? (string) $port : '587';
+
 			case 'primary_color':
 				$color = sanitize_hex_color( $value );
 				return $color ? $color : '#22C1DC';
@@ -442,5 +693,55 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			default:
 				return sanitize_text_field( $value );
 		}
+	}
+
+	/**
+	 * AJAX handler: send a test e-mail through the saved SMTP settings.
+	 *
+	 * Hook: wp_ajax_<action>.
+	 */
+	public function ajax_test_email() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'woo-force-authentification-before-checkout' ) ) );
+		}
+
+		check_ajax_referer( self::AJAX_TEST_ACTION );
+
+		$config = WcForceAuthSmtpMailer::config();
+
+		if ( 'smtp' !== $config['delivery'] || '' === $config['host'] ) {
+			wp_send_json_error( array( 'message' => __( 'Select Authenticated SMTP and fill in the host before testing.', 'woo-force-authentification-before-checkout' ) ) );
+		}
+
+		$to = sanitize_email( (string) get_option( 'admin_email' ) );
+
+		if ( '' === $to ) {
+			wp_send_json_error( array( 'message' => __( 'The store admin e-mail is not configured.', 'woo-force-authentification-before-checkout' ) ) );
+		}
+
+		$mailer = WcForceAuthSmtpMailer::instance();
+		$mailer->arm();
+
+		$sent = wp_mail(
+			$to,
+			__( 'SMTP test from your store', 'woo-force-authentification-before-checkout' ),
+			__( 'This message was delivered through the authenticated SMTP server configured in the plugin.', 'woo-force-authentification-before-checkout' )
+		);
+
+		$mailer->disarm();
+
+		if ( ! $sent ) {
+			wp_send_json_error( array( 'message' => __( 'The test message could not be sent. Check the host, user, password and port.', 'woo-force-authentification-before-checkout' ) ) );
+		}
+
+		wp_send_json_success(
+			array(
+				'message' => sprintf(
+					/* translators: %s: recipient e-mail address. */
+					__( 'Test message sent to %s.', 'woo-force-authentification-before-checkout' ),
+					$to
+				),
+			)
+		);
 	}
 }
