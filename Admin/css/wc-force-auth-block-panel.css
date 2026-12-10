@@ -365,14 +365,10 @@
 	padding-bottom: 24px;
 }
 
-/* The header stays put while the body scrolls, so the close button never
-   leaves the screen. */
-.wcfa-block-smtp__modal .components-modal__header {
-	position: sticky;
-	top: 0;
-	z-index: 2;
-	background: #fff;
-}
+/* The header keeps the placement the core gives it: the frame is a flex row
+   and the header sits absolutely over the body, so the close button stays put
+   while the body scrolls. Making it a flow item squeezed the body beside it
+   and doubled the space above the title. */
 
 .wcfa-block-smtp__modal .wcfa-block-smtp__plan-features {
 	margin: 12px 0 16px;

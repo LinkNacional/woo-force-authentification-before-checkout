@@ -295,4 +295,13 @@ class BlockSmtpTest extends WpTestCase {
 
 		$this->assertContains( 'filemtime', $php, 'the cache-buster follows the file, so a new build is never served from cache' );
 	}
+
+	public function test_the_dialog_header_keeps_the_core_placement(): void {
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		// The core frame is a flex row and places its header absolutely, leaving
+		// room through the content's own top margin. Turning the header into a
+		// flow item squeezes the body beside it and doubles that space.
+		$this->assertNotContains( 'position: sticky', $css, 'the header must not be taken out of the core placement' );
+	}
 }
