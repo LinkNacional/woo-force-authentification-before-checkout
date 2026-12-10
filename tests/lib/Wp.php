@@ -2,6 +2,7 @@
 
 namespace WcfaTests\Lib;
 
+use Lkn\WcForceAuth\Includes\WcForceAuthBlockSmtp;
 use Lkn\WcForceAuth\Includes\WcForceAuthCheckoutSettings;
 use Lkn\WcForceAuth\Includes\WcForceAuthOtp;
 use Lkn\WcForceAuth\Includes\WcForceAuthLoginPage;
@@ -42,6 +43,12 @@ class Wp {
 
 		foreach ( array_keys( WcForceAuthRedirectSettings::defaults() ) as $key ) {
 			$names[] = WcForceAuthRedirectSettings::OPTION_PREFIX . $key;
+		}
+
+		// Delivery settings of the block editor are a separate set of options:
+		// they have to be snapshotted too, or one case leaks them into the next.
+		foreach ( array_keys( WcForceAuthBlockSmtp::defaults() ) as $key ) {
+			$names[] = WcForceAuthBlockSmtp::OPTION_PREFIX . $key;
 		}
 
 		// The login page is not a "config" option (it is a page id written by the

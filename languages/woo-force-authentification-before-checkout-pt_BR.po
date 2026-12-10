@@ -1760,3 +1760,67 @@ msgstr "Mensagem de teste enviada para %s."
 #: Includes/WcForceAuthSettings.php
 msgid "Importar Cloud SMTP"
 msgstr "Importar Cloud SMTP"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "About 95% of the messages sent this way land in spam or junk."
+msgstr "Cerca de 95% das mensagens enviadas assim caem em spam ou lixo eletrônico."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Authenticated SMTP is on"
+msgstr "SMTP Autenticado ativo"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Authenticated SMTP plans"
+msgstr "Planos de SMTP Autenticado"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Configure delivery"
+msgstr "Configurar entrega"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "File read. Review the fields and save."
+msgstr "Arquivo lido. Revise os campos e salve."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Leave it empty to keep the saved password."
+msgstr "Deixe vazio para manter a senha salva."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "No authenticated SMTP"
+msgstr "Sem SMTP autenticado"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Pick the monthly volume. The purchase happens on the Link Nacional checkout."
+msgstr "Escolha o volume mensal. A contratação é feita no checkout da Link Nacional."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Reads a .txt or .csv exported by the Link Nacional panel and fills the fields below."
+msgstr "Lê um .txt ou .csv exportado pelo painel da Link Nacional e preenche os campos abaixo."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Save settings"
+msgstr "Salvar configurações"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "See SMTP plans"
+msgstr "Ver planos de SMTP"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Sending…"
+msgstr "Enviando…"
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Set how WordPress delivers the e-mails of this page."
+msgstr "Defina como o WordPress entrega os e-mails desta página."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Settings saved."
+msgstr "Configurações salvas."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "The test uses the settings saved above, not what is on screen."
+msgstr "O teste usa as configurações salvas acima, não o que está na tela."
+
+#: Includes/WcForceAuthBlockSmtp.php
+msgid "Using the native PHP mail() function: there is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam."
+msgstr "Usando o recurso nativo de e-mail do PHP (mail()): não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam."

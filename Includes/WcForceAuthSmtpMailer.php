@@ -32,6 +32,17 @@ class WcForceAuthSmtpMailer {
 	private $depth = 0;
 
 	/**
+	 * Which set of credentials the armed send belongs to.
+	 *
+	 * `store` is this plugin's own OTP screen; the `WcForceAuthBlockSmtp::SCOPE`
+	 * value is the login page built with the Gutenberg block. The two never read
+	 * each other's options.
+	 *
+	 * @var string
+	 */
+	private $scope = 'store';
+
+	/**
 	 * Shared instance.
 	 *
 	 * @return WcForceAuthSmtpMailer
@@ -53,9 +64,12 @@ class WcForceAuthSmtpMailer {
 
 	/**
 	 * Allow the SMTP settings to be applied to the next PHPMailer instance.
+	 *
+	 * @param string $scope Which credential set the send belongs to.
 	 */
-	public function arm() {
+	public function arm( $scope = 'store' ) {
 		$this->depth++;
+		$this->scope = ( 'block' === $scope ) ? 'block' : 'store';
 	}
 
 	/**
@@ -88,7 +102,7 @@ class WcForceAuthSmtpMailer {
 			return;
 		}
 
-		$config = self::config();
+		$config = self::config( $this->scope );
 
 		if ( 'smtp' !== $config['delivery'] || '' === $config['host'] ) {
 			return;
@@ -119,10 +133,14 @@ class WcForceAuthSmtpMailer {
 	/**
 	 * The current SMTP configuration, normalized.
 	 *
+	 * @param string $scope `store` for this plugin's own screen, `block` for the
+	 *                      login page built with the Gutenberg block.
 	 * @return array{delivery:string,host:string,user:string,password:string,port:int}
 	 */
-	public static function config() {
-		$prefix = WcForceAuthOtp::OPTION_PREFIX;
+	public static function config( $scope = 'store' ) {
+		$prefix = ( 'block' === $scope )
+			? WcForceAuthBlockSmtp::OPTION_PREFIX
+			: WcForceAuthOtp::OPTION_PREFIX;
 
 		$delivery = (string) get_option( $prefix . 'mail_delivery', 'php' );
 		$port     = (int) get_option( $prefix . 'smtp_port', '587' );

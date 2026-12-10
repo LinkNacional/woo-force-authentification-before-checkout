@@ -1269,8 +1269,13 @@ class WcForceAuthOtp {
 	private function send_email( $email, $code ) {
 		// Authenticated SMTP applies to this send only: the mailer is armed here
 		// and disarmed in `finally`, so the rest of the site keeps the PHP mailer.
+		//
+		// The credentials follow the screens that asked for the code: the block
+		// editor's own set when the Gutenberg block drives the flow, the store's
+		// set otherwise. One page can use authenticated SMTP while the store's own
+		// screen still uses the native mailer.
 		$smtp = WcForceAuthSmtpMailer::instance();
-		$smtp->arm();
+		$smtp->arm( self::BLOCK_SOURCE === $this->source ? 'block' : 'store' );
 
 		try {
 			return $this->deliver_email( $email, $code );

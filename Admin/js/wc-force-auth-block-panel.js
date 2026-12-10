@@ -35,6 +35,7 @@
 	var el = wp.element.createElement;
 	var Fragment = wp.element.Fragment;
 	var useState = wp.element.useState;
+	var useRef = wp.element.useRef;
 	var useSelect = wp.data.useSelect;
 	var components = wp.components;
 	var config = window.wcForceAuthBlockPanel || {};
@@ -868,6 +869,563 @@
 	}
 
 	/**
+	 * Slot the block declares above its Layout panel.
+	 *
+	 * The block only offers the place (and the switch that decides whether the
+	 * code flow runs at all); the delivery settings, the plans and the test send
+	 * are this plugin's, drawn here.
+	 */
+	var SMTP_SLOT = config.smtpSlot || 'lknform-smtp-panel';
+
+	/**
+	 * The delivery payload PHP localized (values, plans, actions, nonces, texts).
+	 *
+	 * @return {Object} Payload.
+	 */
+	function delivery() {
+		return config.smtp || {};
+	}
+
+	/** Form key => setting key, for the save request. */
+	var DELIVERY_KEYS = {
+		delivery: 'mail_delivery',
+		host: 'smtp_host',
+		user: 'smtp_user',
+		password: 'smtp_password',
+		port: 'smtp_port',
+	};
+
+	/**
+	 * Reads an exported .txt/.csv into the four credential values.
+	 *
+	 * Same shapes the admin screen accepts: `key=value` lines, a CSV with a
+	 * header row, or four values in field order.
+	 *
+	 * @param {string} text File contents.
+	 * @return {Object} Values found, keyed by form key.
+	 */
+	function parseImport( text ) {
+		var out = {};
+		var map = {
+			host: 'host',
+			usuario: 'user',
+			user: 'user',
+			senha: 'password',
+			password: 'password',
+			porta: 'port',
+			port: 'port',
+		};
+
+		function normalizeKey( raw ) {
+			return String( raw || '' )
+				.trim()
+				.toLowerCase()
+				.replace( /[áàâã]/g, 'a' )
+				.replace( /[éê]/g, 'e' )
+				.replace( /[íî]/g, 'i' )
+				.replace( /[óô]/g, 'o' )
+				.replace( /[úû]/g, 'u' )
+				.replace( /[^a-z]/g, '' );
+		}
+
+		var lines = String( text || '' )
+			.replace( /^\uFEFF/, '' )
+			.split( /\r\n|\n|\r/ )
+			.map( function ( line ) {
+				return line.trim();
+			} )
+			.filter( Boolean );
+
+		if ( ! lines.length ) {
+			return out;
+		}
+
+		var hits = 0;
+
+		lines.forEach( function ( line ) {
+			var m = line.match( /^([^=:;]+)\s*[=:]\s*(.*)$/ );
+
+			if ( ! m ) {
+				return;
+			}
+
+			var key = normalizeKey( m[ 1 ] );
+
+			if ( map[ key ] ) {
+				out[ map[ key ] ] = m[ 2 ].trim().replace( /^["']|["']$/g, '' );
+				hits++;
+			}
+		} );
+
+		if ( hits ) {
+			return out;
+		}
+
+		var order = [ 'host', 'user', 'password', 'port' ];
+
+		if ( lines.length > 1 ) {
+			var header = lines[ 0 ].split( /[;,]/ ).map( normalizeKey );
+			var isHeader = header.every( function ( k ) {
+				return !! map[ k ];
+			} );
+
+			if ( isHeader ) {
+				var cells = lines[ 1 ].split( /[;,]/ );
+
+				header.forEach( function ( k, i ) {
+					if ( map[ k ] && typeof cells[ i ] !== 'undefined' ) {
+						out[ map[ k ] ] = cells[ i ].trim().replace( /^["']|["']$/g, '' );
+					}
+				} );
+
+				return out;
+			}
+		}
+
+		lines.slice( 0, order.length ).forEach( function ( line, i ) {
+			out[ order[ i ] ] = line.replace( /^["']|["']$/g, '' );
+		} );
+
+		return out;
+	}
+
+	/**
+	 * POSTs to an admin-ajax action and hands the JSON response over.
+	 *
+	 * @param {string}   url    Endpoint.
+	 * @param {FormData} body   Request body.
+	 * @param {Function} onDone Receives the response, or null on failure.
+	 */
+	function postAction( url, body, onDone ) {
+		window
+			.fetch( url, { method: 'POST', credentials: 'same-origin', body: body } )
+			.then( function ( response ) {
+				return response.json();
+			} )
+			.then( function ( response ) {
+				onDone( response || null );
+			} )
+			.catch( function () {
+				onDone( null );
+			} );
+	}
+
+	/**
+	 * One labelled input of the delivery form.
+	 *
+	 * @param {Object} props Component props.
+	 * @return {Element} The field.
+	 */
+	function DeliveryField( props ) {
+		return el(
+			'label',
+			{ className: 'wcfa-block-smtp__field' },
+			el( 'span', { className: 'wcfa-block-smtp__field-label' }, props.label ),
+			el( 'input', {
+				type: props.type || 'text',
+				value: props.value,
+				placeholder: props.placeholder || '',
+				disabled: !! props.disabled,
+				onChange: function ( event ) {
+					props.onChange( event.target.value );
+				},
+			} )
+		);
+	}
+
+	/**
+	 * The Cloud SMTP plans, as data (never scraped from markup).
+	 *
+	 * @param {Object} props Component props.
+	 * @return {Element} The plans.
+	 */
+	function DeliveryPlans( props ) {
+		var t = props.texts || {};
+		var plans = props.plans || [];
+
+		if ( ! plans.length ) {
+			return null;
+		}
+
+		return el(
+			'div',
+			{ className: 'wcfa-block-smtp__plans' },
+			el( 'p', { className: 'wcfa-block-smtp__plans-title' }, t.plansTitle ),
+			el( 'p', { className: 'wcfa-block-smtp__plans-desc' }, t.plansDesc ),
+			el(
+				'div',
+				{ className: 'wcfa-block-smtp__plan-grid' },
+				plans.map( function ( plan, i ) {
+					return el(
+						'div',
+						{
+							key: i,
+							className: 'wcfa-block-smtp__plan' + ( plan.featured ? ' is-featured' : '' ),
+						},
+						el( 'span', { className: 'wcfa-block-smtp__plan-badge' }, plan.badge || plan.name ),
+						el(
+							'p',
+							{ className: 'wcfa-block-smtp__plan-volume' },
+							plan.volume,
+							el( 'span', null, ' ' + ( t.perMonthMail || '' ) )
+						),
+						el(
+							'p',
+							{ className: 'wcfa-block-smtp__plan-price' },
+							plan.price,
+							el( 'span', null, ' ' + ( t.perMonth || '' ) )
+						),
+						el(
+							'a',
+							{
+								className: 'wcfa-block-smtp__plan-cta',
+								href: plan.url,
+								target: '_blank',
+								rel: 'noopener noreferrer',
+							},
+							t.choosePlan
+						)
+					);
+				} )
+			),
+			el( 'p', { className: 'wcfa-block-smtp__plans-note' }, t.plansNote )
+		);
+	}
+
+	/**
+	 * The delivery dialog: the same settings as the plugin's own screen, but for
+	 * the code flow of this page.
+	 *
+	 * @param {Object}   props         Component props.
+	 * @param {Function} props.onClose Closes the dialog.
+	 * @return {Element} The dialog.
+	 */
+	function DeliveryModal( props ) {
+		var data = delivery();
+		var t = data.i18n || {};
+		var base = data.values || {};
+
+		var form = useState( {
+			delivery: base.delivery || 'php',
+			host: base.host || '',
+			user: base.user || '',
+			password: '',
+			port: base.port || '587',
+		} );
+		var values = form[ 0 ];
+		var setForm = form[ 1 ];
+
+		var notice = useState( '' );
+		var message = notice[ 0 ];
+		var setMessage = notice[ 1 ];
+
+		var busy = useState( '' );
+		var pending = busy[ 0 ];
+		var setPending = busy[ 1 ];
+
+		var file = useRef( null );
+
+		function change( key, value ) {
+			var patch = {};
+
+			patch[ key ] = value;
+
+			setForm( Object.assign( {}, values, patch ) );
+		}
+
+		/**
+		 * Saves the form; `onDone` runs only after a successful save.
+		 *
+		 * @param {Function} onDone Continuation.
+		 */
+		function save( onDone ) {
+			if ( ! data.canSave ) {
+				return;
+			}
+
+			var settings = {};
+
+			Object.keys( DELIVERY_KEYS ).forEach( function ( key ) {
+				// An empty password keeps the stored one (it is never sent back here).
+				if ( 'password' === key && '' === values[ key ] ) {
+					return;
+				}
+
+				settings[ DELIVERY_KEYS[ key ] ] = values[ key ];
+			} );
+
+			var body = new FormData();
+
+			body.append( 'action', data.saveAction );
+			body.append( '_ajax_nonce', data.saveNonce );
+			body.append( 'settings', JSON.stringify( settings ) );
+
+			setPending( 'save' );
+			setMessage( '' );
+
+			postAction( data.ajaxUrl, body, function ( response ) {
+				setPending( '' );
+
+				if ( ! response || ! response.success ) {
+					setMessage( ( response && response.data && response.data.message ) || t.error );
+
+					return;
+				}
+
+				setMessage( t.saved );
+
+				if ( onDone ) {
+					onDone();
+				}
+			} );
+		}
+
+		/**
+		 * Saves first, then sends the test: the test uses what is stored, so
+		 * testing an unsaved form would report on the previous settings.
+		 */
+		function test() {
+			save( function () {
+				var body = new FormData();
+
+				body.append( 'action', data.testAction );
+				body.append( '_ajax_nonce', data.testNonce );
+
+				setPending( 'test' );
+
+				postAction( data.ajaxUrl, body, function ( response ) {
+					setPending( '' );
+					setMessage( ( response && response.data && response.data.message ) || t.error );
+				} );
+			} );
+		}
+
+		function readFile( event ) {
+			var picked = event.target.files && event.target.files[ 0 ];
+
+			if ( ! picked ) {
+				return;
+			}
+
+			var reader = new FileReader();
+
+			reader.onload = function () {
+				var parsed = parseImport( reader.result );
+				var patch = {};
+
+				Object.keys( parsed ).forEach( function ( key ) {
+					if ( '' !== parsed[ key ] ) {
+						patch[ key ] = parsed[ key ];
+					}
+				} );
+
+				if ( ! Object.keys( patch ).length ) {
+					setMessage( t.error );
+
+					return;
+				}
+
+				setForm( Object.assign( {}, values, patch ) );
+				setMessage( t.imported || '' );
+			};
+
+			reader.readAsText( picked );
+			event.target.value = '';
+		}
+
+		var isSmtp = 'smtp' === values.delivery;
+
+		var choices = [
+			[ 'php', t.phpLabel, t.phpDesc ],
+			[ 'smtp', t.smtpLabel, t.smtpDesc ],
+		];
+
+		return el(
+			components.Modal,
+			{
+				title: t.modalTitle,
+				onRequestClose: props.onClose,
+				className: 'wcfa-block-smtp__modal',
+			},
+			el( 'p', { className: 'wcfa-block-smtp__desc' }, t.modalDesc ),
+			el(
+				'div',
+				{ className: 'wcfa-block-smtp__choices' },
+				choices.map( function ( choice ) {
+					var on = values.delivery === choice[ 0 ];
+
+					return el(
+						'label',
+						{
+							key: choice[ 0 ],
+							className: 'wcfa-block-smtp__choice' + ( on ? ' is-selected' : '' ),
+						},
+						el( 'input', {
+							type: 'radio',
+							name: 'wcfa-block-delivery',
+							checked: on,
+							onChange: function () {
+								change( 'delivery', choice[ 0 ] );
+							},
+						} ),
+						el( 'span', { className: 'wcfa-block-smtp__choice-title' }, choice[ 1 ] ),
+						el( 'span', { className: 'wcfa-block-smtp__choice-desc' }, choice[ 2 ] )
+					);
+				} )
+			),
+			! isSmtp && el( 'p', { className: 'wcfa-block-smtp__warning' }, t.warning ),
+			isSmtp &&
+				el(
+					'div',
+					{ className: 'wcfa-block-smtp__form' },
+					el(
+						'div',
+						{ className: 'wcfa-block-smtp__import' },
+						el( 'input', {
+							type: 'file',
+							accept: '.txt,.csv,text/plain,text/csv',
+							ref: file,
+							style: { display: 'none' },
+							onChange: readFile,
+						} ),
+						el(
+							components.Button,
+							{
+								variant: 'secondary',
+								onClick: function () {
+									if ( file.current ) {
+										file.current.click();
+									}
+								},
+							},
+							t.import
+						),
+						el( 'p', { className: 'wcfa-block-smtp__hint' }, t.importHelp )
+					),
+					el(
+						'div',
+						{ className: 'wcfa-block-smtp__grid' },
+						el( DeliveryField, {
+							label: t.host,
+							value: values.host,
+							placeholder: 'smtp.linknacional.com.br',
+							onChange: function ( v ) {
+								change( 'host', v );
+							},
+						} ),
+						el( DeliveryField, {
+							label: t.user,
+							value: values.user,
+							placeholder: 'usuario@seudominio.com',
+							onChange: function ( v ) {
+								change( 'user', v );
+							},
+						} ),
+						el( DeliveryField, {
+							label: t.password,
+							type: 'password',
+							value: values.password,
+							placeholder: data.hasPassword ? '••••••••' : '',
+							onChange: function ( v ) {
+								change( 'password', v );
+							},
+						} ),
+						el( DeliveryField, {
+							label: t.port,
+							type: 'number',
+							value: values.port,
+							placeholder: '587',
+							onChange: function ( v ) {
+								change( 'port', v );
+							},
+						} )
+					),
+					data.hasPassword && el( 'p', { className: 'wcfa-block-smtp__hint' }, t.passwordKept ),
+					el(
+						components.Button,
+						{
+							variant: 'secondary',
+							className: 'wcfa-block-smtp__test',
+							disabled: !! pending || ! data.canSave,
+							onClick: test,
+						},
+						'test' === pending ? t.testing : t.test
+					)
+				),
+			el( DeliveryPlans, { plans: data.plans, texts: t } ),
+			message && el( 'p', { className: 'wcfa-block-smtp__message' }, message ),
+			! data.canSave && el( 'p', { className: 'wcfa-block-smtp__hint' }, t.noPermission ),
+			el(
+				'div',
+				{ className: 'wcfa-block-smtp__actions' },
+				el(
+					components.Button,
+					{
+						variant: 'primary',
+						disabled: !! pending || ! data.canSave,
+						onClick: function () {
+							save();
+						},
+					},
+					'save' === pending ? t.saving : t.save
+				),
+				el( components.Button, { variant: 'tertiary', onClick: props.onClose }, t.cancel )
+			)
+		);
+	}
+
+	/**
+	 * The delivery section in the block's sidebar, above the Layout panel.
+	 *
+	 * It shows only the current state and the way in: the settings themselves are
+	 * in the dialog, which keeps the narrow sidebar readable.
+	 *
+	 * @return {Element} The section.
+	 */
+	function DeliveryPanel() {
+		var data = delivery();
+		var t = data.i18n || {};
+		var values = data.values || {};
+		var isSmtp = 'smtp' === values.delivery;
+
+		var open = useState( false );
+		var isOpen = open[ 0 ];
+		var setOpen = open[ 1 ];
+
+		return el(
+			components.PanelBody,
+			{
+				title: t.panelTitle,
+				initialOpen: true,
+				className: 'wcfa-block-smtp',
+			},
+			el(
+				'div',
+				{ className: 'wcfa-block-smtp__status' + ( isSmtp ? ' is-on' : '' ) },
+				el( 'p', { className: 'wcfa-block-smtp__status-title' }, isSmtp ? t.readyTitle : t.noSmtpTitle ),
+				el( 'p', { className: 'wcfa-block-smtp__status-text' }, isSmtp ? values.host || '' : t.noSmtpText )
+			),
+			el(
+				components.Button,
+				{
+					variant: 'primary',
+					className: 'wcfa-block-smtp__open',
+					onClick: function () {
+						setOpen( true );
+					},
+				},
+				t.viewPlans
+			),
+			isOpen &&
+				el( DeliveryModal, {
+					onClose: function () {
+						setOpen( false );
+					},
+				} )
+		);
+	}
+
+	/**
 	 * Registers this plugin's controls in the editor.
 	 *
 	 * Three fills, each into the slot the block declares: the store login page
@@ -890,6 +1448,9 @@
 			} ),
 			el( components.Fill, { name: REDIRECT_SLOT }, function () {
 				return el( RedirectFill, null );
+			} ),
+			el( components.Fill, { name: SMTP_SLOT }, function () {
+				return el( DeliveryPanel, null );
 			} )
 		);
 	}

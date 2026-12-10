@@ -535,14 +535,14 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	}
 
 	/**
-	 * Render the Cloud SMTP plan cards.
+	 * The Cloud SMTP plans, as data.
 	 *
-	 * Prices and checkout links live on the Link Nacional checkout, so they are
-	 * placeholders here and filterable until the final URLs are defined.
+	 * Kept out of the markup so other places (the block editor's modal) can
+	 * list the same plans without scraping HTML.
 	 *
-	 * @return string
+	 * @return array<int,array<string,mixed>>
 	 */
-	private function render_plans_html() {
+	public static function smtp_plans(): array {
 		$plans = array(
 			array(
 				'name'     => __( 'Essential', 'woo-force-authentification-before-checkout' ),
@@ -593,7 +593,19 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		 *
 		 * @param array $plans Plan definitions.
 		 */
-		$plans = apply_filters( 'wc_force_auth_smtp_plans', $plans );
+		return (array) apply_filters( 'wc_force_auth_smtp_plans', $plans );
+	}
+
+	/**
+	 * Render the Cloud SMTP plan cards.
+	 *
+	 * Prices and checkout links live on the Link Nacional checkout, so they are
+	 * placeholders here and filterable until the final URLs are defined.
+	 *
+	 * @return string
+	 */
+	private function render_plans_html() {
+		$plans = self::smtp_plans();
 
 		ob_start();
 		?>

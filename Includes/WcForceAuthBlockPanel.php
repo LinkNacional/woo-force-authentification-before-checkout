@@ -66,6 +66,16 @@ class WcForceAuthBlockPanel {
 	public const REDIRECT_SLOT = 'lknform-redirect-after';
 
 	/**
+	 * Slot the block declares above its Layout panel, for the delivery setup of
+	 * the code flow it drives.
+	 *
+	 * The block only offers the place: SMTP credentials, plans and the test send
+	 * are this plugin's, which is also what keeps the block free of a feature
+	 * the WordPress.org guidelines do not allow plugins to carry.
+	 */
+	public const SMTP_SLOT = 'lknform-smtp-panel';
+
+	/**
 	 * OTP settings offered in the block's panel.
 	 *
 	 * They are this plugin's own options, saved through its action directly — the
@@ -206,6 +216,13 @@ class WcForceAuthBlockPanel {
 			'slot'       => self::SLOT,
 			'loginPageSlot' => self::LOGIN_PAGE_SLOT,
 			'redirectSlot' => self::REDIRECT_SLOT,
+			// Where the delivery section is drawn: the slot the block declares right
+			// above its Layout panel, so a page's code flow is configured next to
+			// the layout that shows it.
+			'smtpSlot'   => self::SMTP_SLOT,
+			// Delivery settings of the block's own code flow. Separate options from
+			// the store screen: the two never read each other.
+			'smtp'       => WcForceAuthBlockSmtp::payload(),
 			// The block whose attribute the redirect button writes to.
 			'blockName'  => self::BLOCK,
 			// The store's account address, offered under the block's "Redirect

@@ -97,6 +97,12 @@ class WcForceAuth {
 		// every other message the store sends.
 		WcForceAuthSmtpMailer::instance()->register();
 
+		// Delivery setup of the login page built with the Gutenberg block: its own
+		// options, saved through its own actions.
+		$block_smtp = new WcForceAuthBlockSmtp();
+		$this->loader->add_action( 'wp_ajax_' . WcForceAuthBlockSmtp::AJAX_SAVE, $block_smtp, 'ajax_save' );
+		$this->loader->add_action( 'wp_ajax_' . WcForceAuthBlockSmtp::AJAX_TEST, $block_smtp, 'ajax_test' );
+
 		// The OTP panel inside the "LKN Forms" login block: the block only offers
 		// a slot, the controls come from here.
 		$block_panel = new WcForceAuthBlockPanel( $this->plugin_name, $this->version, $settings );
