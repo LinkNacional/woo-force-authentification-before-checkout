@@ -116,6 +116,7 @@
 
 			var showWhen = $child.attr('data-wcfa-show-when');
 			var dimWhen = $child.attr('data-wcfa-dim-when');
+			var warningWhen = $child.attr('data-wcfa-warning-when');
 
 			function currentValue() {
 				var $checked = $parent.filter(':checked');
@@ -133,6 +134,10 @@
 				}
 				if (typeof dimWhen !== 'undefined') {
 					$child.toggleClass('wcfa-child--disabled', value === dimWhen);
+				}
+				if (typeof warningWhen !== 'undefined') {
+					var visible = value === warningWhen;
+					$child.prop('hidden', !visible).toggle(visible);
 				}
 			}
 

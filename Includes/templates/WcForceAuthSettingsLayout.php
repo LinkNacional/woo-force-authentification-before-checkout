@@ -418,14 +418,40 @@ foreach ($form_fields as $wcfa_field) {
                                         </div>
                                     <?php endif; ?>
                                     <?php if (!empty($field['input_warning'])): ?>
-                                        <div class="admin-layout-input-warning">
+                                        <?php
+                                        // A warning can be tied to one value of this same field
+                                        // (the native mailer notice only makes sense for `php`).
+                                        // It ships hidden on the server so the wrong scenario never
+                                        // flashes it before the script runs.
+                                        $wcfa_warning_when = !empty($field['input_warning_when']) ? (string) $field['input_warning_when'] : '';
+                                        $wcfa_warning_hidden = '' !== $wcfa_warning_when
+                                            && (string) get_option($field['id'] ? $field['id'] : $key, $field['default'] ?? '') !== $wcfa_warning_when;
+                                        ?>
+                                        <div class="admin-layout-input-warning"<?php
+                                            if ('' !== $wcfa_warning_when) {
+                                                echo ' data-wcfa-warning-when="' . esc_attr($wcfa_warning_when) . '"';
+                                                echo ' data-wcfa-controlled-by="' . esc_attr($field['id'] ? $field['id'] : $key) . '"';
+                                            }
+                                            if ($wcfa_warning_hidden) {
+                                                echo ' hidden';
+                                            }
+                                        ?>>
                                             <?php echo wp_kses($field['input_warning'], array('strong' => array(), 'a' => array('href' => array(), 'target' => array()), 'br' => array())); ?>
                                         </div>
                                     <?php endif; ?>
                                 </div>
                                 <?php
                                 $joined_children = $children;
+                                // A parent may ask for its children in a fixed number of
+                                // columns (the SMTP credentials pair two per row).
+                                $wcfa_child_columns = (int) ($field['children_columns'] ?? 0);
+                                if ($wcfa_child_columns > 1) {
+                                    echo '<div class="admin-layout-joined-grid" style="--wcfa-cols:' . esc_attr($wcfa_child_columns) . '">';
+                                }
                                 include WC_FORCE_AUTH_DIR . 'Includes/templates/WcForceAuthSettingsJoined.php';
+                                if ($wcfa_child_columns > 1) {
+                                    echo '</div>';
+                                }
                                 ?>
                             </div>
                         </div>

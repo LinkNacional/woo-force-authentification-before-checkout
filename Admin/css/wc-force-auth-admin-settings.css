@@ -1223,6 +1223,21 @@ body.wcfa-preview-modal-open {
     border-color: #B7D2EC;
 }
 
+/* A parent may lay its joined children out in N columns (SMTP credentials
+   sit two per row, so host/user and password/port share a line). */
+.admin-layout-joined-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--wcfa-cols, 2), minmax(0, 1fr));
+    gap: 0 24px;
+    align-items: start;
+}
+
+@media (max-width: 782px) {
+    .admin-layout-joined-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 #block-smtp .admin-layout-input:focus {
     border-color: #0368BC;
     box-shadow: 0 0 0 1px #0368BC;

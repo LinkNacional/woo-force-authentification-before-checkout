@@ -217,6 +217,149 @@ class SmtpDeliveryTest extends WpTestCase {
 		$this->assertNotContains( 'grid-template-columns:repeat(2', str_replace( ' ', '', $css ), 'tablet never shows two plans side by side' );
 	}
 
+	public function test_delivery_cards_carry_no_scenario_badges(): void {
+		$page   = new WcForceAuthSettings( 'x', '2' );
+		$fields = $page->get_fields();
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+
+		$options = $fields[ $p . 'mail_delivery' ]['options'];
+
+		$this->assertSameSet( array( 'php', 'smtp' ), array_keys( $options ), 'both delivery modes stay available' );
+
+		foreach ( $options as $value => $option ) {
+			$this->assertFalse( isset( $option['badge'] ), 'the ' . $value . ' card has no scenario pill' );
+			$this->assertNotContains( 'Scenario', (string) ( $option['badge'] ?? '' ), 'no scenario text is left over' );
+		}
+	}
+
+	public function test_php_notice_belongs_to_the_php_scenario_only(): void {
+		$page   = new WcForceAuthSettings( 'x', '2' );
+		$fields = $page->get_fields();
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+
+		$field = $fields[ $p . 'mail_delivery' ];
+
+		// Start from the default scenario, whatever a previous run left behind.
+		update_option( $p . 'mail_delivery', 'php' );
+
+		$this->assertNotEmpty( $field['input_warning'] ?? '', 'the native mailer still explains the spam risk' );
+		$this->assertSame( 'php', $field['input_warning_when'] ?? '', 'the notice is tied to the WordPress default mode' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertContains( 'data-wcfa-warning-when="php"', $html, 'the notice carries the condition into the page' );
+		$this->assertContains( 'There is no SMTP authentication', $html, 'the notice renders while the native mailer is selected' );
+		$this->assertSame(
+			0,
+			preg_match( '/admin-layout-input-warning"[^>]*data-wcfa-warning-when="php"[^>]*hidden/', $html ),
+			'the notice is visible in the default scenario'
+		);
+
+		update_option( $p . 'mail_delivery', 'smtp' );
+		$html_smtp = $this->render_smtp_tab();
+
+		$this->assertMatches(
+			'/admin-layout-input-warning"[^>]*data-wcfa-warning-when="php"[^>]*hidden/',
+			$html_smtp,
+			'the server ships the notice already hidden for SMTP'
+		);
+		$this->assertContains( 'wcfa-choice-card__input', $html_smtp, 'the cards still render in the SMTP scenario' );
+	}
+
+	public function test_smtp_scenario_prints_no_stale_notice(): void {
+		$p = WcForceAuthOtp::OPTION_PREFIX;
+
+		update_option( $p . 'mail_delivery', 'smtp' );
+		$html = $this->render_smtp_tab();
+
+		$this->assertSame(
+			0,
+			preg_match( '/admin-layout-input-warning"(?![^>]*hidden)/', $html ),
+			'no visible notice is printed for SMTP'
+		);
+	}
+
+	public function test_smtp_credentials_pair_two_per_row(): void {
+		$page   = new WcForceAuthSettings( 'x', '2' );
+		$fields = $page->get_fields();
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+
+		$this->assertSame( 2, $fields[ $p . 'mail_delivery' ]['children_columns'] ?? 0, 'credentials sit two per row' );
+
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+
+		$this->assertMatches( '/\.admin-layout-joined-grid\s*\{[^}]*grid-template-columns:\s*repeat\(\s*var\(--wcfa-cols/', $css, 'the grid follows the declared column count' );
+		$this->assertMatches( '/@media[^{]*max-width[^{]*\{[\s\S]*\.admin-layout-joined-grid\s*\{[^}]*grid-template-columns:\s*1fr/', $css, 'narrow screens stack the credentials' );
+
+		$html = $this->render_smtp_tab();
+		$this->assertContains( 'admin-layout-joined-grid', $html, 'the page renders the credential grid' );
+	}
+
+	public function test_host_field_drops_the_long_explanation(): void {
+		$page   = new WcForceAuthSettings( 'x', '2' );
+		$fields = $page->get_fields();
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+
+		$host = $fields[ $p . 'smtp_host' ];
+
+		$this->assertSame( '', (string) ( $host['block_sub_title'] ?? '' ), 'no verbose description under the host' );
+		$this->assertSame( 'smtp.linknacional.com.br', $host['custom_attributes']['placeholder'] ?? '', 'the example moves to the placeholder' );
+		$this->assertTrue( ! empty( $host['compact'] ), 'the host renders as a bare input' );
+
+		// The credentials render as inputs only: no label column, no description.
+		$html = $this->render_smtp_tab();
+		$html = (string) preg_replace( '/<!--.*?-->/s', '', $html );
+
+		$this->assertNotContains( 'SMTP server address', $html, 'that explanation is gone from the page' );
+		// A compact child skips the label/description column entirely.
+		$this->assertMatches( '/<div class="admin-layout-joined-child"[^>]*data-wcfa-field="wc_force_auth_otp_smtp_host"[^>]*>\s*<div class="admin-layout-joined-component-bg"/', $html, 'the host child opens straight on the input container' );
+	}
+
+	public function test_compact_inputs_keep_the_example_as_placeholder(): void {
+		$html = $this->render_smtp_tab();
+
+		// Without the label column the placeholder is the only hint left, so it
+		// must reach the page (and carry an accessible name).
+		$this->assertMatches(
+			'/id="wc_force_auth_otp_smtp_host"[^>]*placeholder="smtp\.linknacional\.com\.br"/',
+			$html,
+			'the host input shows the example address'
+		);
+		$this->assertMatches(
+			'/id="wc_force_auth_otp_smtp_user"[^>]*placeholder="usuario@seudominio\.com"/',
+			$html,
+			'the user input shows the example mailbox'
+		);
+		$this->assertMatches(
+			'/id="wc_force_auth_otp_smtp_port"[^>]*placeholder="587"/',
+			$html,
+			'the port input shows the default port'
+		);
+		$this->assertMatches(
+			'/id="wc_force_auth_otp_smtp_host"[^>]*aria-label="[^"]+"/',
+			$html,
+			'the bare input still has an accessible name'
+		);
+	}
+
+	/**
+	 * Render the settings page with an administrator and return the HTML.
+	 */
+	private function render_smtp_tab(): string {
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+
+		$page = new WcForceAuthSettings( 'x', '2' );
+
+		ob_start();
+		$page->render_page();
+		$html = (string) ob_get_clean();
+
+		wp_set_current_user( 0 );
+
+		return $html;
+	}
+
 	public function test_test_email_endpoint_requires_capability(): void {
 		$page = new WcForceAuthSettings( 'x', '2' );
 

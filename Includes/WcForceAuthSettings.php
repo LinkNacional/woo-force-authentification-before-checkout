@@ -370,12 +370,10 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'options'           => array(
 					'php'  => array(
 						'label' => __( 'WordPress default', 'woo-force-authentification-before-checkout' ),
-						'badge' => __( 'Scenario 1', 'woo-force-authentification-before-checkout' ),
 						'desc'  => __( 'Delivered by the native PHP mailer. There is no domain authentication.', 'woo-force-authentification-before-checkout' ),
 					),
 					'smtp' => array(
 						'label' => __( 'Authenticated SMTP', 'woo-force-authentification-before-checkout' ),
-						'badge' => __( 'Scenario 2', 'woo-force-authentification-before-checkout' ),
 						'desc'  => __( 'Delivered through authenticated SMTP, with a validated domain.', 'woo-force-authentification-before-checkout' ),
 					),
 				),
@@ -383,7 +381,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'description'       => __( 'How WordPress delivers your form messages today.', 'woo-force-authentification-before-checkout' ),
 				'block_title'       => __( 'Delivery options', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => __( 'Choose how WordPress delivers your e-mails.', 'woo-force-authentification-before-checkout' ),
+				// The credential fields sit two per row on this screen.
+				'children_columns'  => 2,
+				// Grey notice that only makes sense while the native mailer is in use.
 				'input_warning'     => __( '<strong>Using the native PHP mail() function</strong><br>There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service.', 'woo-force-authentification-before-checkout' ),
+				'input_warning_when' => 'php',
 			),
 			$p . 'smtp_host' => array(
 				'title'             => __( 'host', 'woo-force-authentification-before-checkout' ),
@@ -393,7 +395,9 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'join'              => $p . 'mail_delivery',
 				'show_when'         => 'smtp',
 				'block_title'       => __( 'host', 'woo-force-authentification-before-checkout' ),
-				'block_sub_title'   => __( 'SMTP server address, e.g. smtp.linknacional.com.br.', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => '',
+				// Compact: no label column, the input carries the example instead.
+				'compact'           => true,
 				'custom_attributes' => array( 'placeholder' => 'smtp.linknacional.com.br' ),
 			),
 			$p . 'smtp_user' => array(
@@ -404,7 +408,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'join'              => $p . 'mail_delivery',
 				'show_when'         => 'smtp',
 				'block_title'       => __( 'user', 'woo-force-authentification-before-checkout' ),
-				'block_sub_title'   => __( 'Full mailbox user, e.g. usuario@seudominio.com.', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => '',
+				'compact'           => true,
 				'custom_attributes' => array( 'placeholder' => 'usuario@seudominio.com' ),
 			),
 			$p . 'smtp_password' => array(
@@ -417,7 +422,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'join'              => $p . 'mail_delivery',
 				'show_when'         => 'smtp',
 				'block_title'       => __( 'password', 'woo-force-authentification-before-checkout' ),
-				'block_sub_title'   => __( 'Password of the mailbox above.', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => '',
+				'compact'           => true,
 				'input_description' => __( 'Leave it empty to keep the saved password. It is never displayed again.', 'woo-force-authentification-before-checkout' ),
 				'custom_attributes' => array( 'placeholder' => '••••••••' ),
 			),
@@ -429,11 +435,13 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'join'              => $p . 'mail_delivery',
 				'show_when'         => 'smtp',
 				'block_title'       => __( 'port', 'woo-force-authentification-before-checkout' ),
-				'block_sub_title'   => __( 'Usually 587 (STARTTLS) or 465 (SSL).', 'woo-force-authentification-before-checkout' ),
+				'block_sub_title'   => '',
+				'compact'           => true,
 				'custom_attributes' => array(
-					'min'  => '1',
-					'max'  => '65535',
-					'step' => '1',
+					'min'         => '1',
+					'max'         => '65535',
+					'step'        => '1',
+					'placeholder' => '587',
 				),
 			),
 			$p . 'smtp_import' => array(

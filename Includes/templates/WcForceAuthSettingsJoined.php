@@ -37,6 +37,12 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 		echo ' data-wcfa-dim-when="' . esc_attr( $child_field['dim_when'] ) . '"';
 	}
 	?>>
+	<?php
+	// A compact child renders the input alone: the label/description column is
+	// redundant when the surrounding grid already names the group.
+	$wcfa_child_compact = ! empty( $child_field['compact'] );
+	?>
+	<?php if ( ! $wcfa_child_compact ) : ?>
 	<div class="admin-layout-joined-label-desc">
 		<?php if ( !empty( $child_field['block_title'] ) ) : ?>
 			<span class="admin-layout-label">
@@ -52,8 +58,11 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 			</span>
 		<?php endif; ?>
 	</div>
+	<?php endif; ?>
 	<div class="admin-layout-joined-component-bg">
+		<?php if ( ! $wcfa_child_compact ) : ?>
 		<hr class="admin-layout-hr">
+		<?php endif; ?>
 		<div class="admin-layout-field-input-wrapper">
 			<?php
 			$wcfa_show_preview = ! empty( $child_field['preview_link'] ) && in_array( $child_field['type'], array( 'text', 'number', 'color' ), true );
@@ -72,8 +81,17 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 				case 'password':
 				case 'number':
 					$wcfa_child_value = ! empty( $child_field['no_value'] ) ? '' : get_option( $child_field['id'] ? $child_field['id'] : $child_key );
+					$wcfa_child_id    = $child_field['id'] ? $child_field['id'] : $child_key;
+					$wcfa_child_attrs = '';
+					foreach ( (array) ( $child_field['custom_attributes'] ?? array() ) as $wcfa_attr => $wcfa_attr_value ) {
+						$wcfa_child_attrs .= ' ' . esc_attr( $wcfa_attr ) . '="' . esc_attr( $wcfa_attr_value ) . '"';
+					}
+					// A compact child has no visible label, so it needs an accessible name.
+					if ( $wcfa_child_compact && ! empty( $child_field['block_title'] ) ) {
+						$wcfa_child_attrs .= ' aria-label="' . esc_attr( $child_field['block_title'] ) . '"';
+					}
 					?>
-					<input type="<?php echo esc_attr( $child_field['type'] ); ?>" name="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" id="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" value="<?php echo esc_attr( $wcfa_child_value ); ?>" class="admin-layout-input" />
+					<input type="<?php echo esc_attr( $child_field['type'] ); ?>" name="<?php echo esc_attr( $wcfa_child_id ); ?>" id="<?php echo esc_attr( $wcfa_child_id ); ?>" value="<?php echo esc_attr( $wcfa_child_value ); ?>" class="admin-layout-input"<?php echo $wcfa_child_attrs; // phpcs:ignore WordPress.Security.EscapeOutput -- Built from esc_attr() above. ?> />
 					<?php
 					break;
 				case 'color':
