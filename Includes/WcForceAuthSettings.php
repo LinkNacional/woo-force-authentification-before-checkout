@@ -459,12 +459,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_sub_title'   => __( 'Sends a message to the store admin e-mail using the saved credentials.', 'woo-force-authentification-before-checkout' ),
 				'input_description' => __( 'Save the settings first: the test uses the stored values, not what is on screen.', 'woo-force-authentification-before-checkout' ),
 			),
-			'plans_title' => array(
-				'title'    => __( 'SMTP plans', 'woo-force-authentification-before-checkout' ),
-				'type'     => 'title',
-				'id'       => $p . 'plans_section',
-				'block_id' => 'plans',
-			),
+			// Plans live inside the SMTP tab: they are the next step after choosing
+			// authenticated delivery, not a separate screen.
 			$p . 'plans' => array(
 				'title'       => __( 'Cloud SMTP plans', 'woo-force-authentification-before-checkout' ),
 				'type'        => 'html',

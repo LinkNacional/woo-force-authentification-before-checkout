@@ -1292,18 +1292,30 @@ body.wcfa-preview-modal-open {
     cursor: progress;
 }
 
-/* Cloud SMTP plan cards. */
+/* Cloud SMTP plan cards: three across whenever the panel is wide enough. */
 .wcfa-plans {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
     align-items: stretch;
 }
 
+@media (max-width: 1100px) {
+    .wcfa-plans {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 782px) {
+    .wcfa-plans {
+        grid-template-columns: 1fr;
+    }
+}
+
 .wcfa-plan {
-    flex: 1 1 200px;
     display: flex;
     flex-direction: column;
+    min-width: 0;
     padding: 18px;
     border: 1px solid #E3E7ED;
     border-radius: 10px;

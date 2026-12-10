@@ -172,6 +172,51 @@ class SmtpDeliveryTest extends WpTestCase {
 		$this->assertTrue( in_array( 'smtp', $blocks, true ), 'the page gets an SMTP tab' );
 	}
 
+	public function test_plans_live_inside_the_smtp_tab(): void {
+		$page   = new WcForceAuthSettings( 'x', '2' );
+		$fields = $page->get_fields();
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+
+		$blocks = array();
+		$titles = array();
+		foreach ( $fields as $key => $field ) {
+			if ( 'title' === $field['type'] ) {
+				$block_id       = ! empty( $field['block_id'] ) ? $field['block_id'] : $field['title'];
+				$blocks[]       = $block_id;
+				$titles[ $key ] = $block_id;
+			}
+		}
+
+		$this->assertFalse( in_array( 'plans', $blocks, true ), 'there is no separate plans tab' );
+
+		// The plans field must sit after the SMTP title and before the next title,
+		// which is what puts it inside the SMTP block.
+		$keys       = array_keys( $fields );
+		$smtp_index = array_search( 'smtp_title', $keys, true );
+		$plans_key  = $p . 'plans';
+		$plans_index = array_search( $plans_key, $keys, true );
+
+		$this->assertTrue( false !== $smtp_index, 'the SMTP title exists' );
+		$this->assertTrue( false !== $plans_index, 'the plans field exists' );
+		$this->assertTrue( $plans_index > $smtp_index, 'plans come after the SMTP title' );
+
+		foreach ( $titles as $key => $block_id ) {
+			$index = array_search( $key, $keys, true );
+			$this->assertFalse(
+				$index > $smtp_index && $index < $plans_index,
+				'no other tab starts between SMTP and the plans'
+			);
+		}
+	}
+
+	public function test_plan_cards_are_three_across_on_desktop(): void {
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+
+		$this->assertMatches( '/\.wcfa-plans\s*\{[^}]*grid-template-columns:\s*repeat\(\s*3\b/', $css, 'desktop shows the three plans side by side' );
+		$this->assertMatches( '/@media[^{]*max-width[^{]*\{[\s\S]*\.wcfa-plans\s*\{[^}]*grid-template-columns:\s*1fr/', $css, 'narrow screens fall back to one card per row' );
+		$this->assertNotContains( 'grid-template-columns:repeat(2', str_replace( ' ', '', $css ), 'tablet never shows two plans side by side' );
+	}
+
 	public function test_test_email_endpoint_requires_capability(): void {
 		$page = new WcForceAuthSettings( 'x', '2' );
 
