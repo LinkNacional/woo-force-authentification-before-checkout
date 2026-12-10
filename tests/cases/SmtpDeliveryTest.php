@@ -390,6 +390,13 @@ class SmtpDeliveryTest extends WpTestCase {
 			'the test button comes after the import'
 		);
 
+		// The import sits above the credential fields, as in the approved design:
+		// import first, then host/user/password/port, then the test button.
+		$this->assertTrue(
+			strpos( $html, 'wc_force_auth_otp_smtp_import"' ) < strpos( $html, 'wc_force_auth_otp_smtp_host"' ),
+			'the import button comes before the credential fields'
+		);
+
 		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
 		$this->assertMatches( '/\.admin-layout-joined-child--full\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/', $css, 'the full-row child spans every column' );
 	}

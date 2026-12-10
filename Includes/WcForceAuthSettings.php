@@ -387,6 +387,20 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'input_warning'     => __( '<strong>Using the native PHP mail() function</strong><br>There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service.', 'woo-force-authentification-before-checkout' ),
 				'input_warning_when' => 'php',
 			),
+			$p . 'smtp_import' => array(
+				'title'       => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
+				'type'        => 'smtp_import',
+				'id'          => $p . 'smtp_import',
+				'label'       => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
+				'join'        => $p . 'mail_delivery',
+				'show_when'   => 'smtp',
+				// Bare action: no label column, no caption, spans the row on its own.
+				'compact'     => true,
+				'full_width'  => true,
+				'block_title' => '',
+				'block_sub_title' => '',
+				'input_description' => '',
+			),
 			$p . 'smtp_host' => array(
 				'title'             => __( 'host', 'woo-force-authentification-before-checkout' ),
 				'type'              => 'text',
@@ -443,20 +457,6 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 					'step'        => '1',
 					'placeholder' => '587',
 				),
-			),
-			$p . 'smtp_import' => array(
-				'title'       => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
-				'type'        => 'smtp_import',
-				'id'          => $p . 'smtp_import',
-				'label'       => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
-				'join'        => $p . 'mail_delivery',
-				'show_when'   => 'smtp',
-				// Bare action: no label column, no caption, spans the row on its own.
-				'compact'     => true,
-				'full_width'  => true,
-				'block_title' => '',
-				'block_sub_title' => '',
-				'input_description' => '',
 			),
 			$p . 'smtp_test' => array(
 				'title'       => __( 'Test delivery', 'woo-force-authentification-before-checkout' ),
