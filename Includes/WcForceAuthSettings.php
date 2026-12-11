@@ -364,34 +364,41 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_id' => 'smtp',
 			),
 			$p . 'mail_delivery' => array(
-				'title'             => __( 'Delivery options', 'woo-force-authentification-before-checkout' ),
+				// The texts come from WcForceAuthSmtpCopy: the block editor shows the
+				// same settings, and two copies of the same sentence drift apart.
+				'title'             => WcForceAuthSmtpCopy::delivery_title(),
 				'type'              => 'choice_cards',
 				'id'                => $p . 'mail_delivery',
 				'options'           => array(
 					'php'  => array(
-						'label' => __( 'WordPress default', 'woo-force-authentification-before-checkout' ),
-						'desc'  => __( 'Delivered by the native PHP mailer. There is no domain authentication.', 'woo-force-authentification-before-checkout' ),
+						'label' => WcForceAuthSmtpCopy::php_label(),
+						'desc'  => WcForceAuthSmtpCopy::php_desc(),
 					),
 					'smtp' => array(
-						'label' => __( 'Authenticated SMTP', 'woo-force-authentification-before-checkout' ),
-						'desc'  => __( 'Delivered through authenticated SMTP, with a validated domain.', 'woo-force-authentification-before-checkout' ),
+						'label' => WcForceAuthSmtpCopy::smtp_label(),
+						'desc'  => WcForceAuthSmtpCopy::smtp_desc(),
 					),
 				),
 				'default'           => 'php',
-				'description'       => __( 'How WordPress delivers your form messages today.', 'woo-force-authentification-before-checkout' ),
-				'block_title'       => __( 'Delivery options', 'woo-force-authentification-before-checkout' ),
-				'block_sub_title'   => __( 'Choose how WordPress delivers your e-mails.', 'woo-force-authentification-before-checkout' ),
+				// One sentence, one place: the layout prints the block header inside
+				// the card and falls back to `description` when it is empty, so setting
+				// both with the same shared string printed it twice on the screen.
+				'description'       => '',
+				'block_title'       => WcForceAuthSmtpCopy::delivery_title(),
+				'block_sub_title'   => WcForceAuthSmtpCopy::delivery_desc(),
 				// The credential fields sit two per row on this screen.
 				'children_columns'  => 2,
 				// Grey notice that only makes sense while the native mailer is in use.
-				'input_warning'     => __( '<strong>Using the native PHP mail() function</strong><br>There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service.', 'woo-force-authentification-before-checkout' ),
+				// Rendered here as markup; the block draws the same two parts as
+				// elements, which is why the provider keeps heading and body apart.
+				'input_warning'     => '<strong>' . esc_html( WcForceAuthSmtpCopy::warning_title() ) . '</strong><br>' . esc_html( WcForceAuthSmtpCopy::warning_text() ),
 				'input_warning_when' => 'php',
 			),
 			$p . 'smtp_import' => array(
-				'title'       => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
+				'title'       => WcForceAuthSmtpCopy::import_label(),
 				'type'        => 'smtp_import',
 				'id'          => $p . 'smtp_import',
-				'label'       => __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' ),
+				'label'       => WcForceAuthSmtpCopy::import_label(),
 				'join'        => $p . 'mail_delivery',
 				'show_when'   => 'smtp',
 				// Bare action: no label column, no caption, spans the row on its own.
@@ -438,7 +445,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_title'       => __( 'password', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				'compact'           => true,
-				'input_description' => __( 'Leave it empty to keep the saved password. It is never displayed again.', 'woo-force-authentification-before-checkout' ),
+				'input_description' => WcForceAuthSmtpCopy::password_hint(),
 				'custom_attributes' => array( 'placeholder' => '••••••••' ),
 			),
 			$p . 'smtp_port' => array(
@@ -462,7 +469,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'title'       => __( 'Test delivery', 'woo-force-authentification-before-checkout' ),
 				'type'        => 'button',
 				'id'          => $p . 'smtp_test',
-				'label'       => __( 'Send test', 'woo-force-authentification-before-checkout' ),
+				'label'       => WcForceAuthSmtpCopy::test_label(),
 				'class'       => 'wcfa-smtp-test',
 				'join'        => $p . 'mail_delivery',
 				'show_when'   => 'smtp',
@@ -475,11 +482,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			// Plans live inside the SMTP tab: they are the next step after choosing
 			// authenticated delivery, not a separate screen.
 			$p . 'plans' => array(
-				'title'       => __( 'Cloud SMTP plans', 'woo-force-authentification-before-checkout' ),
+				'title'       => WcForceAuthSmtpCopy::plans_title(),
 				'type'        => 'html',
 				'id'          => $p . 'plans',
-				'block_title' => __( 'Cloud SMTP plans', 'woo-force-authentification-before-checkout' ),
-				'block_sub_title' => __( 'Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus delivery reports.', 'woo-force-authentification-before-checkout' ),
+				'block_title' => WcForceAuthSmtpCopy::plans_title(),
+				'block_sub_title' => WcForceAuthSmtpCopy::plans_desc(),
 				'html'        => $this->render_plans_html(),
 			),
 		);
@@ -613,20 +620,20 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			<?php foreach ( $plans as $plan ) : ?>
 				<div class="wcfa-plan<?php echo ! empty( $plan['featured'] ) ? ' wcfa-plan--featured' : ''; ?>">
 					<span class="wcfa-plan__badge"><?php echo esc_html( ! empty( $plan['badge'] ) ? $plan['badge'] : $plan['name'] ); ?></span>
-					<p class="wcfa-plan__volume"><?php echo esc_html( $plan['volume'] ); ?><span class="wcfa-plan__unit"><?php esc_html_e( 'e-mails per month', 'woo-force-authentification-before-checkout' ); ?></span></p>
-					<p class="wcfa-plan__price"><?php echo esc_html( $plan['price'] ); ?><span class="wcfa-plan__period"><?php esc_html_e( '/month', 'woo-force-authentification-before-checkout' ); ?></span></p>
+					<p class="wcfa-plan__volume"><?php echo esc_html( $plan['volume'] ); ?><span class="wcfa-plan__unit"><?php echo esc_html( WcForceAuthSmtpCopy::per_month_mail() ); ?></span></p>
+					<p class="wcfa-plan__price"><?php echo esc_html( $plan['price'] ); ?><span class="wcfa-plan__period"><?php echo esc_html( WcForceAuthSmtpCopy::per_month() ); ?></span></p>
 					<ul class="wcfa-plan__features">
 						<?php foreach ( (array) $plan['feats'] as $feature ) : ?>
 							<li><?php echo esc_html( $feature ); ?></li>
 						<?php endforeach; ?>
 					</ul>
 					<a class="wcfa-plan__cta" href="<?php echo esc_url( $plan['url'] ); ?>" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e( 'Choose plan', 'woo-force-authentification-before-checkout' ); ?>
+						<?php echo esc_html( WcForceAuthSmtpCopy::choose_plan() ); ?>
 					</a>
 				</div>
 			<?php endforeach; ?>
 		</div>
-		<p class="wcfa-plans__note"><?php esc_html_e( 'Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan.', 'woo-force-authentification-before-checkout' ); ?></p>
+		<p class="wcfa-plans__note"><?php echo esc_html( WcForceAuthSmtpCopy::plans_note() ); ?></p>
 		<?php
 		return (string) ob_get_clean();
 	}

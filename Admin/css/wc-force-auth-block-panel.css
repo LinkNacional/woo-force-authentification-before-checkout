@@ -270,17 +270,6 @@
 	color: #fff;
 }
 
-.wcfa-block-smtp__plan-badge {
-	font-size: 11px;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: #3e5479;
-}
-
-.wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-badge {
-	color: #fff;
-}
-
 .wcfa-block-smtp__plan-volume {
 	margin: 6px 0 0;
 	font-size: 20px;

@@ -1603,7 +1603,7 @@ msgstr "Como o WordPress entrega hoje as mensagens dos seus formulários."
 
 #: Includes/WcForceAuthSettings.php
 msgid "Choose how WordPress delivers your e-mails."
-msgstr "Defina a sua opção de entrega de e-mails no WordPress. Choose how WordPress delivers your e-mails."
+msgstr "Defina a sua opção de entrega de e-mails no WordPress."
 
 #: Includes/WcForceAuthSettings.php
 msgid "<strong>Using the native PHP mail() function</strong><br>There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service."
@@ -1824,3 +1824,11 @@ msgstr "O teste usa as configurações salvas acima, não o que está na tela."
 #: Includes/WcForceAuthBlockSmtp.php
 msgid "Using the native PHP mail() function: there is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam."
 msgstr "Usando o recurso nativo de e-mail do PHP (mail()): não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam."
+
+#: Includes/WcForceAuthSmtpCopy.php
+msgid "Using the native PHP mail() function"
+msgstr "Usando a função nativa de e-mail do PHP (mail())"
+
+#: Includes/WcForceAuthSmtpCopy.php
+msgid "There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service."
+msgstr "Não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam. Selecione SMTP Autenticado para configurar um serviço confiável."

@@ -1283,7 +1283,14 @@
 					);
 				} )
 			),
-			! isSmtp && el( 'p', { className: 'wcfa-block-smtp__warning' }, t.warning ),
+			! isSmtp &&
+				el(
+					'p',
+					{ className: 'wcfa-block-smtp__warning' },
+					el( 'strong', null, t.warningTitle ),
+					' ',
+					t.warning
+				),
 			isSmtp &&
 				el(
 					'div',
