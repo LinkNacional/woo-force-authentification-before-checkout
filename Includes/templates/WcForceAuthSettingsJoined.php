@@ -29,7 +29,7 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 	}
 	foreach ( $wcfa_group_children as $child_key => $child_field ) :
 		?>
-	<div class="admin-layout-joined-child" data-wcfa-controlled-by="<?php echo esc_attr( !empty( $child_field['join'] ) ? $child_field['join'] : '' ); ?>" data-wcfa-field="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>"<?php
+	<div class="admin-layout-joined-child<?php echo ! empty( $child_field['full_width'] ) ? ' admin-layout-joined-child--full' : ''; ?>" data-wcfa-controlled-by="<?php echo esc_attr( !empty( $child_field['join'] ) ? $child_field['join'] : '' ); ?>" data-wcfa-field="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>"<?php
 	if ( !empty( $child_field['show_when'] ) ) {
 		echo ' data-wcfa-show-when="' . esc_attr( $child_field['show_when'] ) . '"';
 	}
@@ -37,6 +37,12 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 		echo ' data-wcfa-dim-when="' . esc_attr( $child_field['dim_when'] ) . '"';
 	}
 	?>>
+	<?php
+	// A compact child renders the input alone: the label/description column is
+	// redundant when the surrounding grid already names the group.
+	$wcfa_child_compact = ! empty( $child_field['compact'] );
+	?>
+	<?php if ( ! $wcfa_child_compact ) : ?>
 	<div class="admin-layout-joined-label-desc">
 		<?php if ( !empty( $child_field['block_title'] ) ) : ?>
 			<span class="admin-layout-label">
@@ -52,12 +58,21 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 			</span>
 		<?php endif; ?>
 	</div>
+	<?php endif; ?>
 	<div class="admin-layout-joined-component-bg">
+		<?php if ( ! $wcfa_child_compact ) : ?>
 		<hr class="admin-layout-hr">
+		<?php endif; ?>
 		<div class="admin-layout-field-input-wrapper">
 			<?php
 			$wcfa_show_preview = ! empty( $child_field['preview_link'] ) && in_array( $child_field['type'], array( 'text', 'number', 'color' ), true );
-			if ( $wcfa_show_preview ) {
+			// `fill_with`: a button beside the input that fills it with a page URL
+			// (e.g. the WooCommerce "My account" page), so nobody has to copy it.
+			$wcfa_fill_url = ! empty( $child_field['fill_with'] ) && in_array( $child_field['type'], array( 'text', 'number' ), true ) && function_exists( 'wc_get_page_permalink' )
+				? (string) wc_get_page_permalink( $child_field['fill_with'] )
+				: '';
+			$wcfa_input_row = $wcfa_show_preview || '' !== $wcfa_fill_url;
+			if ( $wcfa_input_row ) {
 				echo '<div class="admin-layout-input-row">';
 			}
 
@@ -65,8 +80,19 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 				case 'text':
 				case 'password':
 				case 'number':
+					$wcfa_child_value = ! empty( $child_field['no_value'] ) ? '' : get_option( $child_field['id'] ? $child_field['id'] : $child_key );
+					$wcfa_child_id    = $child_field['id'] ? $child_field['id'] : $child_key;
+					$wcfa_child_attrs = '';
+					foreach ( (array) ( $child_field['custom_attributes'] ?? array() ) as $wcfa_attr => $wcfa_attr_value ) {
+						$wcfa_child_attrs .= ' ' . esc_attr( $wcfa_attr ) . '="' . esc_attr( $wcfa_attr_value ) . '"';
+					}
+					// A compact child has no label column, so the label sits right above
+					// the input instead (tied to it by `for`, which is the accessible name).
 					?>
-					<input type="<?php echo esc_attr( $child_field['type'] ); ?>" name="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" id="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" value="<?php echo esc_attr( get_option( $child_field['id'] ? $child_field['id'] : $child_key ) ); ?>" class="admin-layout-input" />
+					<?php if ( $wcfa_child_compact && ! empty( $child_field['block_title'] ) ) : ?>
+						<label class="admin-layout-joined-label-inline" for="<?php echo esc_attr( $wcfa_child_id ); ?>"><?php echo esc_html( $child_field['block_title'] ); ?></label>
+					<?php endif; ?>
+					<input type="<?php echo esc_attr( $child_field['type'] ); ?>" name="<?php echo esc_attr( $wcfa_child_id ); ?>" id="<?php echo esc_attr( $wcfa_child_id ); ?>" value="<?php echo esc_attr( $wcfa_child_value ); ?>" class="admin-layout-input"<?php echo $wcfa_child_attrs; // phpcs:ignore WordPress.Security.EscapeOutput -- Built from esc_attr() above. ?> />
 					<?php
 					break;
 				case 'color':
@@ -166,6 +192,27 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 						<?php
 					}
 					break;
+				case 'html':
+					echo wp_kses_post( $child_field['html'] ?? '' );
+					break;
+				case 'smtp_import':
+					?>
+					<div class="wcfa-smtp-import">
+						<input
+							type="file"
+							id="<?php echo esc_attr( ( $child_field['id'] ? $child_field['id'] : $child_key ) . '_file' ); ?>"
+							class="wcfa-smtp-import__file"
+							accept=".txt,.csv,text/plain,text/csv"
+							hidden
+						/>
+						<button type="button" class="wcfa-smtp-import__btn" data-wcfa-smtp-import>
+							<span class="dashicons dashicons-download" aria-hidden="true"></span>
+							<span><?php echo esc_html( !empty( $child_field['label'] ) ? $child_field['label'] : __( 'Importar Cloud SMTP', 'woo-force-authentification-before-checkout' ) ); ?></span>
+						</button>
+						<p class="wcfa-smtp-import__status" role="status" aria-live="polite"></p>
+					</div>
+					<?php
+					break;
 			}
 
 			if ( $wcfa_show_preview ) {
@@ -175,6 +222,21 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 					<span class="admin-layout-preview-link__text"><?php esc_html_e( 'Visualizar', 'woo-force-authentification-before-checkout' ); ?></span>
 				</button>
 				<?php
+			}
+			if ( '' !== $wcfa_fill_url ) {
+				?>
+				<button
+					type="button"
+					class="admin-layout-preview-link admin-layout-fill-link"
+					data-wcfa-fill="<?php echo esc_url( $wcfa_fill_url ); ?>"
+					data-wcfa-fill-target="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>"
+				>
+					<span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
+					<span class="admin-layout-preview-link__text"><?php echo esc_html( ! empty( $child_field['fill_with_label'] ) ? $child_field['fill_with_label'] : __( 'Use the \'My account\' page', 'woo-force-authentification-before-checkout' ) ); ?></span>
+				</button>
+				<?php
+			}
+			if ( $wcfa_input_row ) {
 				echo '</div>';
 			}
 			if ( !empty( $child_field['input_description'] ) ) :

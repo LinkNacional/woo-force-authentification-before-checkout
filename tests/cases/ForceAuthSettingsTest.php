@@ -10,12 +10,6 @@ use Lkn\WcForceAuth\Includes\WcForceAuthSettingsPage;
 use WcfaTests\Lib\WpTestCase;
 
 /**
- * Raised in place of wp_die() so AJAX handlers can be exercised in-process.
- */
-class WpdfExitSignal extends \Exception {
-}
-
-/**
  * The Force Authentication settings screen and the shared redirect settings
  * screen: defaults, sanitization, the AJAX save round-trip and the
  * companion-plugin detection.

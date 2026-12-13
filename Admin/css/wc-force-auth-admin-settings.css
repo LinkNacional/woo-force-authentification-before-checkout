@@ -1114,3 +1114,392 @@ body.wcfa-preview-modal-open {
         padding: 10px;
     }
 }
+
+/* ── Authenticated SMTP tab ─────────────────────────────────────────────
+ * Colors come from the Figma "Palheta de cores" frame:
+ *   titles #172B45 · descriptions #64748B · buttons #0368BC
+ *   selected card bg #EAF3FB / border #4B91CC · idle card border #E3E7ED
+ *   field border #B7D2EC · note bg #F7F7F7 / border #B7D2EC / icon #172B45
+ *   badges #F0F0F0 / #D9E9FA / #E5ECF6 · badge text #3E5479
+ */
+
+.wcfa-choice-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.wcfa-choice-card {
+    position: relative;
+    flex: 1 1 240px;
+    display: block;
+    padding: 14px 16px 14px 42px;
+    border: 1px solid #E3E7ED;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.wcfa-choice-card:hover {
+    border-color: #4B91CC;
+}
+
+.wcfa-choice-card.is-selected {
+    background: #EAF3FB;
+    border-color: #4B91CC;
+}
+
+.wcfa-choice-card__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.wcfa-choice-card__mark {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 14px;
+    height: 14px;
+    border: 1px solid #B7D2EC;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.wcfa-choice-card.is-selected .wcfa-choice-card__mark {
+    border-color: #0368BC;
+    background: #0368BC;
+    box-shadow: inset 0 0 0 3px #fff;
+}
+
+.wcfa-choice-card__title {
+    display: inline-block;
+    font-weight: 600;
+    color: #172B45;
+}
+
+.wcfa-choice-card__badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #F0F0F0;
+    color: #3E5479;
+    font-size: 11px;
+    line-height: 18px;
+}
+
+.wcfa-choice-card.is-selected .wcfa-choice-card__badge {
+    background: #D9E9FA;
+}
+
+.wcfa-choice-card__desc {
+    display: block;
+    margin-top: 6px;
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* The PHP-mailer warning: informational, never a yellow error notice. */
+.admin-layout-input-warning {
+    padding: 10px 12px;
+    border: 1px solid #B7D2EC;
+    border-left: 3px solid #172B45;
+    border-radius: 6px;
+    background: #F7F7F7;
+    color: #64748B;
+}
+
+.admin-layout-input-warning strong {
+    color: #172B45;
+}
+
+/* Fields of this tab use the palette's form border. */
+#block-smtp .admin-layout-input {
+    border-color: #B7D2EC;
+}
+
+/* A parent may lay its joined children out in N columns (SMTP credentials
+   sit two per row, so host/user and password/port share a line). */
+.admin-layout-joined-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--wcfa-cols, 2), minmax(0, 1fr));
+    gap: 0 16px;
+    align-items: start;
+}
+
+/* The credential rows form one block: tighter than the screen's default
+   rhythm, so the four inputs read as a single group. */
+.admin-layout-joined-grid .admin-layout-field-input-wrapper {
+    padding: 6px 0;
+    margin-left: 0;
+    gap: 4px;
+}
+
+/* Compact children carry their label right above the input, outside the border. */
+.admin-layout-joined-label-inline {
+    display: block;
+    margin-bottom: 2px;
+    color: #172B45;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* A full-width child ignores the column count (the import/test actions stack
+   one under the other, each on its own row). */
+.admin-layout-joined-child--full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 782px) {
+    .admin-layout-joined-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+#block-smtp .admin-layout-input:focus {
+    border-color: #0368BC;
+    box-shadow: 0 0 0 1px #0368BC;
+}
+
+.wcfa-smtp-import {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.wcfa-smtp-import__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: 240px;
+    justify-content: center;
+    padding: 9px 16px;
+    border: 1px solid #0368BC;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wcfa-smtp-import__btn:hover,
+.wcfa-smtp-import__btn:focus {
+    background: #EAF3FB;
+    border-color: #0368BC;
+    color: #0368BC;
+}
+
+.wcfa-smtp-import__status {
+    margin: 0;
+    color: #64748B;
+    font-size: 12px;
+}
+
+.wcfa-smtp-import__status.is-error {
+    color: #b32d2e;
+}
+
+/* "Testar envio": primary action of the tab. */
+#block-smtp .admin-layout-button.wcfa-smtp-test {
+    width: 200px;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 1px solid #0368BC;
+    border-radius: 6px;
+    background: #0368BC;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#block-smtp .admin-layout-button.wcfa-smtp-test:hover,
+#block-smtp .admin-layout-button.wcfa-smtp-test:focus {
+    background: #02579e;
+    border-color: #02579e;
+    color: #fff;
+}
+
+#block-smtp .admin-layout-button.wcfa-smtp-test[disabled] {
+    opacity: .6;
+    cursor: progress;
+}
+
+/* Cloud SMTP plan cards: three across whenever the panel is wide enough. */
+.wcfa-plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+@media (max-width: 1100px) {
+    .wcfa-plans {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 782px) {
+    .wcfa-plans {
+        grid-template-columns: 1fr;
+    }
+}
+
+.wcfa-plan {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #E3E7ED;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.wcfa-plan--featured {
+    border-color: #0368BC;
+    background: #0368BC;
+    color: #fff;
+}
+
+.wcfa-plan__badge {
+    align-self: flex-start;
+    margin-bottom: 12px;
+    padding: 1px 10px;
+    border-radius: 10px;
+    background: #E5ECF6;
+    color: #3E5479;
+    font-size: 11px;
+    line-height: 20px;
+}
+
+.wcfa-plan--featured .wcfa-plan__badge {
+    background: #fff;
+    color: #0368BC;
+}
+
+.wcfa-plan__volume {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #172B45;
+}
+
+.wcfa-plan--featured .wcfa-plan__volume {
+    color: #fff;
+}
+
+.wcfa-plan__unit {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: #64748B;
+}
+
+.wcfa-plan--featured .wcfa-plan__unit {
+    color: rgba(255, 255, 255, .85);
+}
+
+.wcfa-plan__price {
+    margin: 12px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #172B45;
+}
+
+.wcfa-plan--featured .wcfa-plan__price {
+    color: #fff;
+}
+
+.wcfa-plan__period {
+    font-size: 12px;
+    font-weight: 400;
+    color: #64748B;
+    margin-left: 2px;
+}
+
+.wcfa-plan--featured .wcfa-plan__period {
+    color: rgba(255, 255, 255, .85);
+}
+
+.wcfa-plan__features {
+    margin: 14px 0 18px;
+    padding: 14px 0 0;
+    border-top: 1px solid #ECECEC;
+    list-style: none;
+}
+
+.wcfa-plan--featured .wcfa-plan__features {
+    border-top-color: rgba(255, 255, 255, .35);
+}
+
+.wcfa-plan__features li {
+    position: relative;
+    padding-left: 16px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748B;
+}
+
+.wcfa-plan--featured .wcfa-plan__features li {
+    color: #fff;
+}
+
+.wcfa-plan__features li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0368BC;
+}
+
+.wcfa-plan--featured .wcfa-plan__features li::before {
+    background: #fff;
+}
+
+.wcfa-plan__cta {
+    margin-top: auto;
+    display: block;
+    padding: 10px 12px;
+    border: 1px solid #0368BC;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.wcfa-plan__cta:hover,
+.wcfa-plan__cta:focus {
+    background: #EAF3FB;
+    color: #0368BC;
+}
+
+.wcfa-plan--featured .wcfa-plan__cta {
+    background: #fff;
+    border-color: #fff;
+    color: #0368BC;
+}
+
+.wcfa-plan--featured .wcfa-plan__cta:hover,
+.wcfa-plan--featured .wcfa-plan__cta:focus {
+    background: #EAF3FB;
+    color: #0368BC;
+}
+
+.wcfa-plans__note {
+    margin: 14px 0 0;
+    font-size: 11px;
+    color: #64748B;
+}

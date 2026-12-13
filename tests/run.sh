@@ -101,6 +101,15 @@ trap cleanup EXIT
   fi
 } > "${INI_FILE}"
 
+# ionCube: -c substitui o php.ini do site, então o zend_extension precisa ser
+# copiado para o ini gerado. Sem ele, os plugins PRO (guard
+# extension_loaded('ionCube Loader') + deactivate_plugins) se desativam ao
+# carregar o WordPress — inclusive os de outros projetos no mesmo site.
+SITE_INI="${LOCAL_CFG}/run/${SITE_ID}/conf/php/php.ini"
+if [ -f "${SITE_INI}" ]; then
+  grep -iE '^[[:space:]]*zend_extension[[:space:]]*=[[:space:]]*.*ioncube.*\.so' "${SITE_INI}" >> "${INI_FILE}" || true
+fi
+
 export LD_LIBRARY_PATH="${PHP_DIR}/shared-libs:${PHP_DIR}/bin/linux/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 export WC_FA_MAILPIT_URL="http://127.0.0.1:${MAILPIT_HTTP}"
 export WC_FA_WP_ROOT="${WP_ROOT}"
@@ -109,5 +118,11 @@ echo "PHP:      ${PHP_DIR}/bin/php ($("${PHP_DIR}/bin/php" -r 'echo PHP_VERSION;
 echo "Socket:   ${SOCKET}"
 echo "Mailpit:  http://127.0.0.1:${MAILPIT_HTTP} (smtp :${MAILPIT_SMTP})"
 echo ""
+
+# CWD neutro: alguns plugins usam `require_once 'vendor/autoload.php'` relativo,
+# e o CWD entra na resolução do include. Rodando com CWD nesta pasta, o vendor
+# daqui ganha a corrida e o autoload do outro plugin nunca é registrado, o que
+# derruba o load com "Class ... not found".
+cd "${WP_ROOT}"
 
 exec "${PHP_DIR}/bin/php" -c "${INI_FILE}" "${SCRIPT_DIR}/run.php" "$@"

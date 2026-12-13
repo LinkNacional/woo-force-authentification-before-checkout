@@ -42,6 +42,7 @@ require __DIR__ . '/lib/Runner.php';
 require __DIR__ . '/lib/Mailpit.php';
 require __DIR__ . '/lib/Wp.php';
 require __DIR__ . '/lib/WpTestCase.php';
+require __DIR__ . '/lib/WpdfExitSignal.php';
 
 if ( ! class_exists( 'Lkn\\WcForceAuth\\Includes\\WcForceAuthOtp' ) ) {
 	fwrite( STDERR, "Plugin classes not loaded — is woo-force-authentification-before-checkout active?\n" );
