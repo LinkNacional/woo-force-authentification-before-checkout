@@ -1223,6 +1223,23 @@
 					},
 				} )
 			);
+
+			if ( flow.siteDomain ) {
+				fields.push(
+					el(
+						'button',
+						{
+							key: 'use-site',
+							type: 'button',
+							className: 'wcfa-plan-modal__prefill',
+							onClick: function () {
+								setDomain( normalizeDomain( flow.siteDomain ) );
+							},
+						},
+						t.useSite
+					)
+				);
+			}
 		} else if ( 'email' === step ) {
 			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.emailHint ) );
 			fields.push(
@@ -1238,6 +1255,23 @@
 					},
 				} )
 			);
+
+			if ( flow.userEmail ) {
+				fields.push(
+					el(
+						'button',
+						{
+							key: 'use-email',
+							type: 'button',
+							className: 'wcfa-plan-modal__prefill',
+							onClick: function () {
+								setEmail( String( flow.userEmail ).trim() );
+							},
+						},
+						t.useEmail
+					)
+				);
+			}
 		} else if ( 'code' === step ) {
 			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.codeHint ) );
 			fields.push( el( 'label', { key: 'label', className: 'wcfa-plan-modal__label' }, t.codeLabel ) );

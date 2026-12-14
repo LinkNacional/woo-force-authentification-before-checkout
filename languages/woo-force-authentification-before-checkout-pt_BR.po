@@ -1908,3 +1908,11 @@ msgstr "Seu código de confirmação do plano %s está abaixo."
 #: Includes/WcForceAuthPlanCheckout.php
 msgid "Your plan confirmation code: {code}"
 msgstr "Seu código de confirmação de plano: {code}"
+
+#: Includes/WcForceAuthPlanCheckout.php
+msgid "Use my e-mail"
+msgstr "Usar meu e-mail"
+
+#: Includes/WcForceAuthPlanCheckout.php
+msgid "Use this site"
+msgstr "Usar este site"

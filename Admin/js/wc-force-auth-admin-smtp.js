@@ -239,20 +239,24 @@
 		$('body').removeClass('wcfa-plan-modal-open');
 	}
 
-	function stepMarkup(step, i18n) {
+	function stepMarkup(step, i18n, cfg) {
 		if (step === 'domain') {
+			var site = cfg.siteDomain || '';
 			return (
 				'<h3 class="wcfa-plan-modal__title">' + i18n.stepDomain + '</h3>' +
 				'<p class="wcfa-plan-modal__hint">' + i18n.domainHint + '</p>' +
-				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />'
+				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />' +
+				(site ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-site">' + i18n.useSite + '</button>' : '')
 			);
 		}
 
 		if (step === 'email') {
+			var userEmail = cfg.userEmail || '';
 			return (
 				'<h3 class="wcfa-plan-modal__title">' + i18n.stepEmail + '</h3>' +
 				'<p class="wcfa-plan-modal__hint">' + i18n.emailHint + '</p>' +
-				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />'
+				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />' +
+				(userEmail ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-email">' + i18n.useEmail + '</button>' : '')
 			);
 		}
 
@@ -305,7 +309,7 @@
 			var $body = $modal.find('.wcfa-plan-modal__body');
 			var $actions = $modal.find('.wcfa-plan-modal__actions');
 
-			$body.html(stepMarkup(state.step, i18n));
+			$body.html(stepMarkup(state.step, i18n, cfg));
 			$modal.find('.wcfa-plan-modal__error').text('');
 			$actions.html('');
 
@@ -401,6 +405,16 @@
 			if (e.target === $modal[0]) {
 				closeModal($modal);
 			}
+		});
+
+		$modal.on('click', '[data-action="use-site"]', function () {
+			state.domain = normalizeDomain(cfg.siteDomain || '');
+			$modal.find('[data-field="domain"]').val(state.domain).trigger('focus');
+		});
+
+		$modal.on('click', '[data-action="use-email"]', function () {
+			state.email = String(cfg.userEmail || '').trim();
+			$modal.find('[data-field="email"]').val(state.email).trigger('focus');
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {

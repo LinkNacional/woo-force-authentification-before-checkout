@@ -369,4 +369,44 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertMatches( '/\.wcfa-plan-modal\s*\{/', $admin, 'the plugin screen styles the dialog' );
 		$this->assertMatches( '/\.wcfa-plan-modal\s*\{/', $block, 'the block editor styles the dialog' );
 	}
+
+	public function test_the_flow_offers_the_current_site_and_user_email(): void {
+		$id = $this->as_admin();
+		$user = get_userdata( $id );
+
+		foreach ( array( 'store', 'block' ) as $scope ) {
+			$data = WcForceAuthPlanCheckout::script_data( $scope );
+
+			$this->assertSame(
+				(string) wp_parse_url( home_url(), PHP_URL_HOST ),
+				(string) ( $data['siteDomain'] ?? '' ),
+				$scope . ' receives the current site host'
+			);
+			$this->assertSame(
+				(string) $user->user_email,
+				(string) ( $data['userEmail'] ?? '' ),
+				$scope . ' receives the logged-in user e-mail'
+			);
+		}
+	}
+
+	public function test_the_block_payload_carries_the_site_and_email(): void {
+		$this->as_admin();
+		$plan = (array) ( WcForceAuthBlockSmtp::payload()['planCheckout'] ?? array() );
+
+		$this->assertNotEmpty( $plan['siteDomain'] ?? '', 'the block flow receives the site host' );
+		$this->assertNotEmpty( $plan['userEmail'] ?? '', 'the block flow receives the user e-mail' );
+	}
+
+	public function test_both_dialogs_offer_the_prefill_buttons(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'siteDomain', $js, $name . ' reads the current site host' );
+			$this->assertContains( 'userEmail', $js, $name . ' reads the logged-in user e-mail' );
+			$this->assertContains( 'useSite', $js, $name . ' draws the use-this-site button' );
+			$this->assertContains( 'useEmail', $js, $name . ' draws the use-my-e-mail button' );
+		}
+	}
 }

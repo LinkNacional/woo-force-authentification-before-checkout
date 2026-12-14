@@ -1596,3 +1596,15 @@ body.wcfa-preview-modal-open {
     font-weight: 600;
     text-decoration: none;
 }
+
+.wcfa-plan-modal__prefill {
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #0368BC;
+    font-family: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+}

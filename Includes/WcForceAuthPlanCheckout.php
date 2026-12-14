@@ -699,6 +699,8 @@ class WcForceAuthPlanCheckout {
 	public static function script_data( $scope ): array {
 		$scope = self::normalize_scope( $scope );
 
+		$user = wp_get_current_user();
+
 		return array(
 			'scope'        => $scope,
 			'sendAction'   => self::AJAX_SEND,
@@ -706,6 +708,10 @@ class WcForceAuthPlanCheckout {
 			'sendNonce'    => wp_create_nonce( self::AJAX_SEND ),
 			'verifyNonce'  => wp_create_nonce( self::AJAX_VERIFY ),
 			'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+			// The admin is already on the site and logged in: offer both values
+			// so the customer only confirms them.
+			'siteDomain'   => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
+			'userEmail'    => (string) ( $user && $user->exists() ? $user->user_email : '' ),
 			'i18n'         => array(
 				'title'        => __( 'Authenticated SMTP plan', 'woo-force-authentification-before-checkout' ),
 				'stepDomain'   => __( 'Inform the domain you will authenticate', 'woo-force-authentification-before-checkout' ),
@@ -717,6 +723,8 @@ class WcForceAuthPlanCheckout {
 				'stepCode'     => __( 'Confirm the code sent to your e-mail', 'woo-force-authentification-before-checkout' ),
 				'codeHint'     => __( 'Enter the 6-digit code.', 'woo-force-authentification-before-checkout' ),
 				'codeLabel'    => __( 'Code', 'woo-force-authentification-before-checkout' ),
+				'useSite'      => __( 'Use this site', 'woo-force-authentification-before-checkout' ),
+				'useEmail'     => __( 'Use my e-mail', 'woo-force-authentification-before-checkout' ),
 				'continue'     => __( 'Continue', 'woo-force-authentification-before-checkout' ),
 				'confirm'      => __( 'Confirm', 'woo-force-authentification-before-checkout' ),
 				'back'         => __( 'Back', 'woo-force-authentification-before-checkout' ),
