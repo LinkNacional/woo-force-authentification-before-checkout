@@ -495,7 +495,7 @@
 				busy(false);
 
 				if (!response || !response.success) {
-					fail(response && response.data && response.data.message ? response.data.message : i18n.errorCode);
+					fail(response && response.data && response.data.message ? response.data.message : i18n.error);
 					return;
 				}
 

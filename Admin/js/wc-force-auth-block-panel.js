@@ -1191,7 +1191,7 @@
 						return;
 					}
 
-					if ( 'code' === action ) {
+					if ( action === flow.sendAction ) {
 						if ( response.data && response.data.domain ) {
 							setDomain( response.data.domain );
 						}

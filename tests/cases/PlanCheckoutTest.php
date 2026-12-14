@@ -579,6 +579,34 @@ class PlanCheckoutTest extends WpTestCase {
 		}
 	}
 
+	public function test_the_block_code_step_follows_the_send_request(): void {
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertFalse( false !== strpos( $block, "'code' === action" ), 'the dialog no longer compares the action name to a step name' );
+		$this->assertContains( 'action === flow.sendAction', $block, 'the send response advances to the code step' );
+	}
+
+	public function test_the_verify_failure_does_not_claim_the_code_is_invalid_on_transport_errors(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+
+		$this->assertFalse( false !== strpos( $admin, 'response.data.message ? response.data.message : i18n.errorCode' ), 'a failed request is not reported as an invalid code' );
+		$this->assertContains( 'i18n.error', $admin, 'the dialog has the generic failure text' );
+	}
+
+	public function test_the_admin_plan_script_is_cache_busted_by_the_file_mtime(): void {
+		$settings = new WcForceAuthSettings( 'woo-force', '1.7.0' );
+
+		$settings->enqueue_assets();
+
+		$registered = wp_scripts()->registered;
+
+		$this->assertTrue( isset( $registered['wc-force-auth-admin-smtp'] ), 'the plan dialog script is enqueued' );
+
+		$file = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js';
+
+		$this->assertSame( (string) filemtime( $file ), (string) $registered['wc-force-auth-admin-smtp']->ver, 'the script version follows the file, so a new build is never served from cache' );
+	}
+
 	public function test_the_block_payload_carries_the_site_and_email(): void {
 		$this->as_admin();
 		$plan = (array) ( WcForceAuthBlockSmtp::payload()['planCheckout'] ?? array() );

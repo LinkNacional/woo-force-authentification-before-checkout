@@ -268,11 +268,15 @@ abstract class WcForceAuthSettingsPage {
 			true
 		);
 
+		// The version constant does not change between commits, so it would serve
+		// a stale dialog to every browser that already loaded the screen once.
+		$smtp_js_file = WC_FORCE_AUTH_DIR . 'Admin/js/wc-force-auth-admin-smtp.js';
+
 		wp_enqueue_script(
 			'wc-force-auth-admin-smtp',
 			WC_FORCE_AUTH_URL . 'Admin/js/wc-force-auth-admin-smtp.js',
 			array( 'jquery', 'wc-force-auth-sweetalert2', 'wc-force-auth-admin-save-fields' ),
-			WC_FORCE_AUTH_VERSION,
+			is_file( $smtp_js_file ) ? (string) filemtime( $smtp_js_file ) : WC_FORCE_AUTH_VERSION,
 			true
 		);
 
