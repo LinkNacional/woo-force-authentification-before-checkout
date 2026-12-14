@@ -141,7 +141,8 @@
 		});
 	});
 
-	// "Testar envio"
+	// "Testar envio": saves the form first, since the test endpoint reads the
+	// stored settings and not what is currently on screen.
 	$(document).on('click', '.wcfa-smtp-test', function (e) {
 		e.preventDefault();
 
@@ -155,25 +156,59 @@
 
 		$btn.prop('disabled', true).text('Enviando...');
 
-		$.post(config.ajaxUrl || window.ajaxurl, {
-			action: config.testAction,
-			_ajax_nonce: config.testNonce,
-		})
-			.done(function (response) {
-				var ok = response && response.success;
-				var message = (response && response.data && response.data.message) || '';
-				window.Swal.fire({
-					icon: ok ? 'success' : 'error',
-					title: ok ? 'Teste enviado' : 'Falha no teste',
-					text: message,
+		function runTest() {
+			$.post(config.ajaxUrl || window.ajaxurl, {
+				action: config.testAction,
+				_ajax_nonce: config.testNonce,
+			})
+				.done(function (response) {
+					var ok = response && response.success;
+					var message = (response && response.data && response.data.message) || '';
+					window.Swal.fire({
+						icon: ok ? 'success' : 'error',
+						title: ok ? 'Teste enviado' : 'Falha no teste',
+						text: message,
+					});
+				})
+				.fail(function (xhr) {
+					var message = xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data.message : '';
+					window.Swal.fire({ icon: 'error', title: 'Falha no teste', text: message || 'Não foi possível enviar o e-mail de teste.' });
+				})
+				.always(function () {
+					$btn.prop('disabled', false).text(label);
 				});
+		}
+
+		if (typeof window.wcForceAuthSaveSettings !== 'function') {
+			runTest();
+			return;
+		}
+
+		var save = window.wcForceAuthSaveSettings({ silent: true });
+
+		if (!save) {
+			$btn.prop('disabled', false).text(label);
+			return;
+		}
+
+		save
+			.done(function (response) {
+				if (!response || !response.success) {
+					$btn.prop('disabled', false).text(label);
+					window.Swal.fire({
+						icon: 'error',
+						title: 'Falha ao salvar',
+						text: (response && response.data && response.data.message) || '',
+					});
+					return;
+				}
+
+				runTest();
 			})
 			.fail(function (xhr) {
-				var message = xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data.message : '';
-				window.Swal.fire({ icon: 'error', title: 'Falha no teste', text: message || 'Não foi possível enviar o e-mail de teste.' });
-			})
-			.always(function () {
 				$btn.prop('disabled', false).text(label);
+				var message = xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data.message : '';
+				window.Swal.fire({ icon: 'error', title: 'Falha ao salvar', text: message || '' });
 			});
 	});
 })(jQuery);
@@ -278,9 +313,17 @@
 	/**
 	 * Mirrors the credentials delivered by the webhook into the SMTP form.
 	 */
-	function watchApply(cfg, values) {
+	function watchApply(cfg, values, hasPassword) {
 		var prefix = (window.wcForceAuthSettings && window.wcForceAuthSettings.prefix) || 'wc_force_auth_otp_';
 		var map = { delivery: 'mail_delivery', host: 'smtp_host', user: 'smtp_user', port: 'smtp_port' };
+
+		// The password never comes back in the payload: the field only learns
+		// that one is stored, so it can hint "saved — leave empty to keep".
+		var $password = $('[name="' + prefix + 'smtp_password"]');
+
+		if ($password.length) {
+			$password.attr('placeholder', hasPassword ? (cfg.passwordSavedPlaceholder || '') : '');
+		}
 
 		Object.keys(map).forEach(function (key) {
 			if (typeof values[key] === 'undefined' || '' === values[key]) {
@@ -325,7 +368,7 @@
 				setWatchIndicator(false);
 				rememberCheckout('');
 				setReopenVisible(false);
-				watchApply(cfg, data.values || {});
+				watchApply(cfg, data.values || {}, !!data.hasPassword);
 				return;
 			}
 

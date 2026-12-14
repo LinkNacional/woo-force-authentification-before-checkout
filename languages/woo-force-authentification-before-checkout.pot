@@ -1351,3 +1351,7 @@ msgstr ""
 #: Includes/WcForceAuthSettingsPage.php:348
 msgid "Invalid settings data."
 msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:178
+msgid "Saved — leave empty to keep"
+msgstr ""

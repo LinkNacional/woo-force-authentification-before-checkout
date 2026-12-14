@@ -16,8 +16,20 @@
 		});
 	}
 
-	$(document).on('click', '.admin-layout-submit-wrapper button', function (e) {
-		e.preventDefault();
+	/**
+	 * Saves the whole settings form via Ajax.
+	 *
+	 * Exposed as `window.wcForceAuthSaveSettings` so other actions on the same
+	 * screen (the "Send test" button) persist the form before needing the stored
+	 * values. The endpoint reads the saved options, not what is on screen.
+	 *
+	 * @param {Object} [options]        Options.
+	 * @param {boolean} [options.silent] Skip the success alert.
+	 * @return {jQuery.Deferred|null} Promise for the save request, or null when
+	 *                                the form is invalid or the security data is missing.
+	 */
+	window.wcForceAuthSaveSettings = function (options) {
+		options = options || {};
 
 		var config = window.wcForceAuthSettings || {};
 		var form = document.getElementById('wcfa-settings-form');
@@ -31,12 +43,12 @@
 					invalid.reportValidity();
 				}, 200);
 			}
-			return;
+			return null;
 		}
 
 		if (!config.action || !config.nonce) {
 			showError(config.i18n ? config.i18n.security : null);
-			return;
+			return null;
 		}
 
 		var prefix = config.prefix || 'wc_force_auth_';
@@ -62,18 +74,49 @@
 		formData.append('_ajax_nonce', config.nonce);
 		formData.append('settings', JSON.stringify(settings));
 
-		var $button = $(this);
-		$button.prop('disabled', true);
-
-		$.ajax({
+		var request = $.ajax({
 			url: config.ajaxUrl || window.ajaxurl,
 			type: 'POST',
 			data: formData,
 			processData: false,
 			contentType: false,
-		})
+		});
+
+		request
+			.done(function (response) {
+				if (!options.silent && response && response.success) {
+					window.Swal.fire({
+						icon: 'success',
+						title: (response.data && response.data.message) || (config.i18n && config.i18n.saved) || 'Saved!',
+					});
+				}
+			})
+			.fail(function (xhr) {
+				if (!options.silent) {
+					var message = xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data.message : null;
+					showError(message);
+				}
+			});
+
+		return request;
+	};
+
+	$(document).on('click', '.admin-layout-submit-wrapper button', function (e) {
+		e.preventDefault();
+
+		var $button = $(this);
+		var request = window.wcForceAuthSaveSettings({ silent: true });
+
+		if (!request) {
+			return;
+		}
+
+		$button.prop('disabled', true);
+
+		request
 			.done(function (response) {
 				if (response && response.success) {
+					var config = window.wcForceAuthSettings || {};
 					window.Swal.fire({
 						icon: 'success',
 						title: (response.data && response.data.message) || (config.i18n && config.i18n.saved) || 'Saved!',

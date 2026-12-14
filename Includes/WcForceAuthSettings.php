@@ -451,7 +451,13 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_sub_title'   => '',
 				'compact'           => true,
 				'input_description' => WcForceAuthSmtpCopy::password_hint(),
-				'custom_attributes' => array( 'placeholder' => '••••••••' ),
+				// A stored password is never printed back, so the field says so
+				// instead of leaving the user unsure whether it is set.
+				'custom_attributes' => array(
+					'placeholder' => '' !== (string) get_option( $p . 'smtp_password', '' )
+						? WcForceAuthSmtpCopy::password_saved_placeholder()
+						: '',
+				),
 			),
 			$p . 'smtp_port' => array(
 				'title'             => __( 'port', 'woo-force-authentification-before-checkout' ),
@@ -506,9 +512,10 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	 */
 	protected function get_extra_script_data(): array {
 		return array(
-			'testAction'  => self::AJAX_TEST_ACTION,
-			'testNonce'   => wp_create_nonce( self::AJAX_TEST_ACTION ),
-			'planCheckout' => WcForceAuthPlanCheckout::script_data( 'store' ),
+			'testAction'               => self::AJAX_TEST_ACTION,
+			'testNonce'                => wp_create_nonce( self::AJAX_TEST_ACTION ),
+			'planCheckout'             => WcForceAuthPlanCheckout::script_data( 'store' ),
+			'passwordSavedPlaceholder' => WcForceAuthSmtpCopy::password_saved_placeholder(),
 		);
 	}
 

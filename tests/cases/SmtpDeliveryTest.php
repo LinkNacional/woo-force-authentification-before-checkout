@@ -6,6 +6,7 @@ namespace WcfaTests\Cases;
 
 use Lkn\WcForceAuth\Includes\WcForceAuthOtp;
 use Lkn\WcForceAuth\Includes\WcForceAuthSettings;
+use Lkn\WcForceAuth\Includes\WcForceAuthSmtpCopy;
 use Lkn\WcForceAuth\Includes\WcForceAuthSmtpMailer;
 use WcfaTests\Lib\Wp;
 use WcfaTests\Lib\WpTestCase;
@@ -451,5 +452,61 @@ class SmtpDeliveryTest extends WpTestCase {
 
 		$this->assertFalse( ! empty( $response['success'] ), 'a logged-out visitor cannot send a test email' );
 		$this->assertNotEmpty( $response['data']['message'] ?? '', 'the refusal carries a message' );
+	}
+
+	public function test_the_admin_test_action_saves_the_form_before_sending(): void {
+		$save = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-save-fields.js' );
+		$smtp = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+
+		$this->assertContains( 'window.wcForceAuthSaveSettings', $save, 'the save routine is reusable' );
+		$this->assertContains( 'window.wcForceAuthSaveSettings', $smtp, 'the test action reuses the screen save routine' );
+		$this->assertMatches(
+			'/\$\(document\)\.on\(\s*\'click\',\s*\'\.wcfa-smtp-test\'[\s\S]*?wcForceAuthSaveSettings\([\s\S]*?runTest\(\)/',
+			$smtp,
+			'the test button saves the form before calling the test endpoint'
+		);
+	}
+
+	public function test_the_password_field_hints_when_a_password_is_stored(): void {
+		$p  = WcForceAuthOtp::OPTION_PREFIX;
+		$saved = WcForceAuthSmtpCopy::password_saved_placeholder();
+
+		update_option( $p . 'smtp_password', 'segredo-salvo' );
+		$html_with = $this->render_smtp_tab();
+		$this->assertMatches(
+			'/id="wc_force_auth_otp_smtp_password"[^>]*placeholder="' . preg_quote( esc_attr( $saved ), '/' ) . '"/',
+			$html_with,
+			'the field says a password is saved when one is stored'
+		);
+
+		delete_option( $p . 'smtp_password' );
+		$html_without = $this->render_smtp_tab();
+		$this->assertFalse(
+			false !== strpos( $html_without, 'placeholder="' . esc_attr( $saved ) . '"' ),
+			'no saved-password hint is printed when nothing is stored'
+		);
+
+		$fields = ( new WcForceAuthSettings( 'x', '2' ) )->get_fields();
+		$this->assertSame(
+			'',
+			$fields[ $p . 'smtp_password' ]['custom_attributes']['placeholder'] ?? null,
+			'no hint is offered while nothing is stored'
+		);
+
+		update_option( $p . 'smtp_password', 'segredo-salvo' );
+		$fields = ( new WcForceAuthSettings( 'x', '2' ) )->get_fields();
+		$this->assertSame(
+			WcForceAuthSmtpCopy::password_saved_placeholder(),
+			$fields[ $p . 'smtp_password' ]['custom_attributes']['placeholder'] ?? null,
+			'the placeholder follows the stored password state'
+		);
+		delete_option( $p . 'smtp_password' );
+	}
+
+	public function test_the_watch_refreshes_the_password_placeholder(): void {
+		$smtp = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+
+		$this->assertContains( 'hasPassword', $smtp, 'the watch reads whether a password arrived' );
+		$this->assertContains( 'passwordSavedPlaceholder', $smtp, 'the script receives the saved-password hint' );
 	}
 }

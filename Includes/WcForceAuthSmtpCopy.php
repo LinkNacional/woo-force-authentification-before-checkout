@@ -170,6 +170,15 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Placeholder shown in the password field when a password is already stored.
+	 *
+	 * @return string
+	 */
+	public static function password_saved_placeholder(): string {
+		return __( 'Saved — leave empty to keep', self::DOMAIN );
+	}
+
+	/**
 	 * Label of the test action.
 	 *
 	 * @return string
@@ -221,6 +230,7 @@ class WcForceAuthSmtpCopy {
 			'perMonth'      => self::per_month(),
 			'perMonthMail'  => self::per_month_mail(),
 			'passwordKept'  => self::password_hint(),
+			'passwordSavedPlaceholder' => self::password_saved_placeholder(),
 			'test'          => self::test_label(),
 			'testHint'      => self::test_hint(),
 			'import'        => self::import_label(),

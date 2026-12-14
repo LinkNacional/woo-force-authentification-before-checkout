@@ -1916,3 +1916,7 @@ msgstr "Usar meu e-mail"
 #: Includes/WcForceAuthPlanCheckout.php
 msgid "Use this site"
 msgstr "Usar este site"
+
+#: Includes/WcForceAuthSmtpCopy.php:178
+msgid "Saved — leave empty to keep"
+msgstr "Senha salva — deixe vazio para manter"
