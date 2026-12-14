@@ -552,11 +552,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	public static function smtp_plans(): array {
 		$plans = array(
 			array(
-				'name'     => __( 'Essential', 'woo-force-authentification-before-checkout' ),
+				'name'     => 'Starter SMTP 50k',
 				'volume'   => '50k',
-				'price'    => 'R$ 49,90',
+				'price'    => 'R$74,95',
 				'badge'    => '',
-				'url'      => 'https://www.linknacional.com.br/cloud-smtp/essencial/',
+				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=192&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
 					__( 'SPF, DKIM and DMARC configured', 'woo-force-authentification-before-checkout' ),
 					__( 'Delivery and rejection reports', 'woo-force-authentification-before-checkout' ),
@@ -565,11 +565,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'featured' => false,
 			),
 			array(
-				'name'     => __( 'Most chosen', 'woo-force-authentification-before-checkout' ),
+				'name'     => 'Starter II SMTP 100K',
 				'volume'   => '100k',
-				'price'    => 'R$ 89,90',
-				'badge'    => __( 'Most chosen', 'woo-force-authentification-before-checkout' ),
-				'url'      => 'https://www.linknacional.com.br/cloud-smtp/100k/',
+				'price'    => 'R$149,95',
+				'badge'    => '',
+				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=195&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
 					__( 'SPF, DKIM and DMARC configured', 'woo-force-authentification-before-checkout' ),
 					__( 'Delivery and rejection reports', 'woo-force-authentification-before-checkout' ),
@@ -579,11 +579,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'featured' => true,
 			),
 			array(
-				'name'     => __( 'Scale', 'woo-force-authentification-before-checkout' ),
-				'volume'   => '150k',
-				'price'    => 'R$ 129,90',
+				'name'     => 'Growth SMTP 200K',
+				'volume'   => '200k',
+				'price'    => 'R$299,95',
 				'badge'    => '',
-				'url'      => 'https://www.linknacional.com.br/cloud-smtp/150k/',
+				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=193&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
 					__( 'SPF, DKIM and DMARC configured', 'woo-force-authentification-before-checkout' ),
 					__( 'Delivery and rejection reports', 'woo-force-authentification-before-checkout' ),
@@ -606,8 +606,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	/**
 	 * Render the Cloud SMTP plan cards.
 	 *
-	 * Prices and checkout links live on the Link Nacional checkout, so they are
-	 * placeholders here and filterable until the final URLs are defined.
+	 * Names, volumes, prices and checkout links are the production Link Nacional
+	 * store values, filterable through `wc_force_auth_smtp_plans`.
 	 *
 	 * @return string
 	 */

@@ -1682,18 +1682,6 @@ msgid "Every plan includes an authenticated domain with SPF, DKIM and DMARC, plu
 msgstr "Todos os planos incluem domínio autenticado com SPF, DKIM e DMARC, além de relatórios de entrega."
 
 #: Includes/WcForceAuthSettings.php
-msgid "Essential"
-msgstr "Essencial"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Most chosen"
-msgstr "Mais escolhido"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Scale"
-msgstr "Escala"
-
-#: Includes/WcForceAuthSettings.php
 msgid "e-mails per month"
 msgstr "e-mails por mês"
 

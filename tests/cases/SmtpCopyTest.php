@@ -168,7 +168,7 @@ class SmtpCopyTest extends WpTestCase {
 	public function test_plan_badges_keep_the_same_casing_on_both_surfaces(): void {
 		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
 
-		// The plugin screen shows "Essential"; the block used to shout ESSENTIAL.
+		// The plugin screen shows "Starter SMTP 50k"; the block used to shout it in caps.
 		$this->assertMatches(
 			'/\\.wcfa-block-smtp__plan-badge\\s*\\{[^}]*\\}/',
 			$css,
