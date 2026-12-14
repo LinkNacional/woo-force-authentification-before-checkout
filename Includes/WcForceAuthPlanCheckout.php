@@ -169,6 +169,26 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
+	 * Whether a submitted domain is the one a stored record was issued for.
+	 *
+	 * The text stored in the option can be rewritten by a Live Link host fix
+	 * (tunnel host -> local host), so the hash of the normalized domain is the
+	 * source of truth. Records written before the hash exist fall back to the
+	 * stored text.
+	 *
+	 * @param string              $domain Normalized domain being verified.
+	 * @param array<string,mixed> $data   Stored record.
+	 * @return bool
+	 */
+	private static function domain_matches( string $domain, array $data ): bool {
+		if ( isset( $data['domain_hash'] ) ) {
+			return hash_equals( (string) $data['domain_hash'], self::hash_token( $domain ) );
+		}
+
+		return $domain === (string) ( $data['domain'] ?? '' );
+	}
+
+	/**
 	 * Normalize a customer domain to the bare root host.
 	 *
 	 * Drops scheme, path, query, fragment, port and surrounding spaces, so
@@ -430,11 +450,7 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
-		$domain_matches = isset( $data['domain_hash'] )
-			? hash_equals( (string) $data['domain_hash'], self::hash_token( $domain ) )
-			: $domain === (string) ( $data['domain'] ?? '' );
-
-		if ( ! $domain_matches || $pid !== (string) ( $data['product_id'] ?? '' ) ) {
+		if ( ! self::domain_matches( $domain, $data ) || $pid !== (string) ( $data['product_id'] ?? '' ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
@@ -676,16 +692,7 @@ class WcForceAuthPlanCheckout {
 			$email   = $request->get_param( 'email' );
 			$product = $request->get_param( 'product_id' );
 
-			if ( null !== $domain ) {
-				$given = self::sanitize_domain( $domain );
-				$matches = isset( $stored['domain_hash'] )
-					? hash_equals( (string) $stored['domain_hash'], self::hash_token( $given ) )
-					: $given === (string) $stored['domain'];
-			} else {
-				$matches = true;
-			}
-
-			if ( ! $matches ) {
+			if ( null !== $domain && ! self::domain_matches( self::sanitize_domain( $domain ), $stored ) ) {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
