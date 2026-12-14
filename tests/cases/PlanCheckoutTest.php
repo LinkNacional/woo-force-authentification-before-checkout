@@ -242,6 +242,53 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertTrue( WcForceAuthPlanCheckout::token_option( 'store' ) !== WcForceAuthPlanCheckout::token_option( 'block' ), 'each surface owns a separate option' );
 	}
 
+	public function test_verify_keeps_the_domain_match_when_live_link_rewrites_the_stored_host(): void {
+		$email  = $this->trackEmail( 'wcfa-plan-livelink-' . uniqid() . '@wpengine.local' );
+		$tunnel = 'invincible-title.localsite.io';
+
+		$this->send_plan_code( 'store', $email, $tunnel, '192' );
+		$code = $this->emailed_code( $this->last_subject );
+
+		// Live Link rewrites the tunnel host to the local host inside every saved option.
+		$option = WcForceAuthPlanCheckout::code_option( 'store', $email );
+		$stored = get_option( $option );
+
+		$this->assertSame( $tunnel, $stored['domain'] ?? '', 'the send keeps the tunnel host in the option text' );
+
+		$stored['domain'] = 'ambiente-dev.local';
+		update_option( $option, $stored, false );
+
+		$verified = WcForceAuthPlanCheckout::verify_code( 'store', '192', $tunnel, $email, $code );
+
+		$this->assertTrue( ! empty( $verified['success'] ), 'the tunnel domain still matches the code it requested' );
+
+		parse_str( (string) parse_url( (string) ( $verified['url'] ?? '' ), PHP_URL_QUERY ), $query );
+
+		$this->assertSame( $tunnel, $query['domain'] ?? '', 'the checkout link keeps the tunnel domain the customer typed' );
+	}
+
+	public function test_rest_route_accepts_the_domain_when_live_link_rewrote_the_token_option(): void {
+		$domain = 'tunnel-site.localsite.io';
+		$issued = $this->issue_plan_token( 'store', $domain, '192' );
+
+		$option = WcForceAuthPlanCheckout::token_option( 'store' );
+		$stored = get_option( $option );
+
+		$stored['domain'] = 'ambiente-dev.local';
+		update_option( $option, $stored, false );
+
+		$response = Wp::rest(
+			'/plan-token',
+			array(
+				'token'  => $issued['token'],
+				'domain' => $domain,
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status(), 'the token validation is not broken by the Live Link host rewrite' );
+		$this->assertTrue( ! empty( $response->get_data()['success'] ), 'the token is accepted' );
+	}
+
 	public function test_rest_route_validates_and_consumes_the_token(): void {
 		$email = $this->trackEmail( 'wcfa-plan-rest-' . uniqid() . '@wpengine.local' );
 

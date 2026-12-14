@@ -315,10 +315,14 @@ class WcForceAuthPlanCheckout {
 		update_option(
 			$option,
 			array(
-				'code_hash'  => self::hash_token( $code ),
-				'email'      => strtolower( $email ),
-				'domain'     => $domain,
-				'product_id' => $pid,
+				'code_hash'   => self::hash_token( $code ),
+				'email'       => strtolower( $email ),
+				'domain'      => $domain,
+				// The stored text can be rewritten by a Live Link host fix
+				// (tunnel host -> local host); the hash is what the code was
+				// requested with, so the verification trusts it.
+				'domain_hash' => self::hash_token( $domain ),
+				'product_id'  => $pid,
 				'expires_at' => $now + ( self::CODE_TTL_MINUTES * 60 ),
 				'attempts'   => 0,
 				'last_sent'  => $now,
@@ -426,7 +430,11 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
-		if ( $domain !== (string) ( $data['domain'] ?? '' ) || $pid !== (string) ( $data['product_id'] ?? '' ) ) {
+		$domain_matches = isset( $data['domain_hash'] )
+			? hash_equals( (string) $data['domain_hash'], self::hash_token( $domain ) )
+			: $domain === (string) ( $data['domain'] ?? '' );
+
+		if ( ! $domain_matches || $pid !== (string) ( $data['product_id'] ?? '' ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
@@ -462,11 +470,12 @@ class WcForceAuthPlanCheckout {
 		update_option(
 			self::token_option( $scope ),
 			array(
-				'token_hash' => self::hash_token( $token ),
-				'scope'      => $scope,
-				'domain'     => $domain,
-				'email'      => strtolower( $email ),
-				'product_id' => $pid,
+				'token_hash'  => self::hash_token( $token ),
+				'scope'       => $scope,
+				'domain'      => $domain,
+				'domain_hash' => self::hash_token( $domain ),
+				'email'       => strtolower( $email ),
+				'product_id'  => $pid,
 				'created_at' => time(),
 				'expires_at' => time() + ( self::TOKEN_TTL_MINUTES * 60 ),
 			),
@@ -667,7 +676,16 @@ class WcForceAuthPlanCheckout {
 			$email   = $request->get_param( 'email' );
 			$product = $request->get_param( 'product_id' );
 
-			if ( null !== $domain && self::sanitize_domain( $domain ) !== (string) $stored['domain'] ) {
+			if ( null !== $domain ) {
+				$given = self::sanitize_domain( $domain );
+				$matches = isset( $stored['domain_hash'] )
+					? hash_equals( (string) $stored['domain_hash'], self::hash_token( $given ) )
+					: $given === (string) $stored['domain'];
+			} else {
+				$matches = true;
+			}
+
+			if ( ! $matches ) {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
