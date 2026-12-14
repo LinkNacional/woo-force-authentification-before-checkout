@@ -501,8 +501,9 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	 */
 	protected function get_extra_script_data(): array {
 		return array(
-			'testAction' => self::AJAX_TEST_ACTION,
-			'testNonce'  => wp_create_nonce( self::AJAX_TEST_ACTION ),
+			'testAction'  => self::AJAX_TEST_ACTION,
+			'testNonce'   => wp_create_nonce( self::AJAX_TEST_ACTION ),
+			'planCheckout' => WcForceAuthPlanCheckout::script_data( 'store' ),
 		);
 	}
 
@@ -552,8 +553,9 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	public static function smtp_plans(): array {
 		$plans = array(
 			array(
-				'name'     => 'Starter SMTP 50k',
-				'volume'   => '50k',
+				'name'       => 'Starter SMTP 50k',
+				'product_id' => '192',
+				'volume'     => '50k',
 				'price'    => 'R$74,95',
 				'badge'    => '',
 				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=192&billingcycle=monthly&skipconfig=1',
@@ -565,8 +567,9 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'featured' => false,
 			),
 			array(
-				'name'     => 'Starter II SMTP 100K',
-				'volume'   => '100k',
+				'name'       => 'Starter II SMTP 100K',
+				'product_id' => '195',
+				'volume'     => '100k',
 				'price'    => 'R$149,95',
 				'badge'    => '',
 				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=195&billingcycle=monthly&skipconfig=1',
@@ -579,8 +582,9 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'featured' => true,
 			),
 			array(
-				'name'     => 'Growth SMTP 200K',
-				'volume'   => '200k',
+				'name'       => 'Growth SMTP 200K',
+				'product_id' => '193',
+				'volume'     => '200k',
 				'price'    => 'R$299,95',
 				'badge'    => '',
 				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=193&billingcycle=monthly&skipconfig=1',
@@ -627,9 +631,9 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 							<li><?php echo esc_html( $feature ); ?></li>
 						<?php endforeach; ?>
 					</ul>
-					<a class="wcfa-plan__cta" href="<?php echo esc_url( $plan['url'] ); ?>" target="_blank" rel="noopener noreferrer">
+					<button type="button" class="wcfa-plan__cta" data-wcfa-plan-cta data-plan-id="<?php echo esc_attr( $plan['product_id'] ); ?>">
 						<?php echo esc_html( WcForceAuthSmtpCopy::choose_plan() ); ?>
-					</a>
+					</button>
 				</div>
 			<?php endforeach; ?>
 		</div>

@@ -103,6 +103,12 @@ class WcForceAuth {
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthBlockSmtp::AJAX_SAVE, $block_smtp, 'ajax_save' );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthBlockSmtp::AJAX_TEST, $block_smtp, 'ajax_test' );
 
+		// "Choose plan" purchase flow: domain, e-mail, OTP code and the signed
+		// checkout link. One scope per surface, with its own code and token.
+		$plan_checkout = new WcForceAuthPlanCheckout();
+		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_SEND, $plan_checkout, 'ajax_send_code' );
+		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_VERIFY, $plan_checkout, 'ajax_verify_code' );
+
 		// The OTP panel inside the "LKN Forms" login block: the block only offers
 		// a slot, the controls come from here.
 		$block_panel = new WcForceAuthBlockPanel( $this->plugin_name, $this->version, $settings );
@@ -133,6 +139,10 @@ class WcForceAuth {
 		// Email OTP authentication.
 		$otp = new WcForceAuthOtp( $this->plugin_name, $this->version );
 		$this->loader->add_action( 'rest_api_init', $otp, 'register_endpoints' );
+
+		// Open route that validates (and consumes) a plan purchase token.
+		$plan_checkout = new WcForceAuthPlanCheckout();
+		$this->loader->add_action( 'rest_api_init', $plan_checkout, 'register_rest_routes' );
 
 		// Register the OTP email as a real WooCommerce email so it shows up in
 		// the WooCommerce email listings/preview and reuses the store template.

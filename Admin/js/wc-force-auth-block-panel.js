@@ -1039,9 +1039,330 @@
 	 * @param {Object} props Component props.
 	 * @return {Element} The plans.
 	 */
+	/**
+	 * Normalize a typed domain to the bare root host.
+	 *
+	 * Mirrors the PHP sanitizer: drops scheme, path, query, fragment and port,
+	 * so `https://www.site1.com.br/loja?x=1` becomes `www.site1.com.br`.
+	 *
+	 * @param {string} raw Typed value.
+	 * @return {string} Normalized host, or '' when invalid.
+	 */
+	function normalizeDomain( raw ) {
+		var value = String( raw || '' ).trim();
+
+		if ( ! value || /\s/.test( value ) ) {
+			return '';
+		}
+
+		value = value.replace( /^[a-z][a-z0-9+.-]*:\/\//i, '' );
+		value = value.split( '/' )[ 0 ].split( '?' )[ 0 ].split( '#' )[ 0 ];
+		value = value.replace( /:\d+$/, '' );
+		value = value.toLowerCase().replace( /\.$/, '' );
+
+		if ( ! /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test( value ) ) {
+			return '';
+		}
+
+		return value;
+	}
+
+	function isPlanEmail( value ) {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( String( value || '' ).trim() );
+	}
+
+	/**
+	 * The "Choose plan" multi-step dialog: domain, e-mail, code, checkout link.
+	 *
+	 * @param {Object}   props         Component props.
+	 * @param {Function} props.onClose Closes the dialog.
+	 * @param {string}   props.planId  Product id of the clicked card.
+	 * @return {Element} The dialog.
+	 */
+	function PlanCheckoutModal( props ) {
+		var data = delivery();
+		var flow = data.planCheckout || {};
+		var t = flow.i18n || {};
+
+		var stepState = useState( 'domain' );
+		var step = stepState[ 0 ];
+		var setStep = stepState[ 1 ];
+
+		var domainState = useState( '' );
+		var domain = domainState[ 0 ];
+		var setDomain = domainState[ 1 ];
+
+		var emailState = useState( '' );
+		var email = emailState[ 0 ];
+		var setEmail = emailState[ 1 ];
+
+		var codeState = useState( '' );
+		var code = codeState[ 0 ];
+		var setCode = codeState[ 1 ];
+
+		var urlState = useState( '' );
+		var url = urlState[ 0 ];
+		var setUrl = urlState[ 1 ];
+
+		var errorState = useState( '' );
+		var error = errorState[ 0 ];
+		var setError = errorState[ 1 ];
+
+		var busyState = useState( false );
+		var busy = busyState[ 0 ];
+		var setBusy = busyState[ 1 ];
+
+		function post( action, nonce, extra ) {
+			var body = new FormData();
+
+			body.append( 'action', action );
+			body.append( '_ajax_nonce', nonce );
+			body.append( 'scope', flow.scope || 'block' );
+			body.append( 'product_id', props.planId );
+
+			Object.keys( extra || {} ).forEach( function ( key ) {
+				body.append( key, extra[ key ] );
+			} );
+
+			setBusy( true );
+			setError( '' );
+
+			window
+				.fetch( flow.ajaxUrl || data.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+				.then( function ( response ) {
+					return response.json();
+				} )
+				.then( function ( response ) {
+					setBusy( false );
+
+					if ( ! response || ! response.success ) {
+						setError( ( response && response.data && response.data.message ) || t.error || '' );
+
+						return;
+					}
+
+					if ( 'code' === action ) {
+						if ( response.data && response.data.domain ) {
+							setDomain( response.data.domain );
+						}
+
+						setStep( 'code' );
+						return;
+					}
+
+					setUrl( ( response.data && response.data.url ) || '' );
+					setStep( 'link' );
+				} )
+				.catch( function () {
+					setBusy( false );
+					setError( t.error || '' );
+				} );
+		}
+
+		function submit() {
+			if ( busy ) {
+				return;
+			}
+
+			if ( 'domain' === step ) {
+				var clean = normalizeDomain( domain );
+
+				if ( ! clean ) {
+					setError( t.errorDomain || '' );
+
+					return;
+				}
+
+				setDomain( clean );
+				setStep( 'email' );
+				return;
+			}
+
+			if ( 'email' === step ) {
+				if ( ! isPlanEmail( email ) ) {
+					setError( t.errorEmail || '' );
+
+					return;
+				}
+
+				post( flow.sendAction, flow.sendNonce, { domain: domain, email: email.trim() } );
+				return;
+			}
+
+			if ( 'code' === step ) {
+				var digits = code.replace( /\D/g, '' );
+
+				if ( ! /^\d{6}$/.test( digits ) ) {
+					setError( t.errorCode || '' );
+
+					return;
+				}
+
+				post( flow.verifyAction, flow.verifyNonce, {
+					domain: domain,
+					email: email.trim(),
+					code: digits,
+				} );
+			}
+		}
+
+		var fields = [];
+
+		if ( 'domain' === step ) {
+			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.domainHint ) );
+			fields.push(
+				el( 'input', {
+					key: 'domain',
+					type: 'text',
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'domain',
+					placeholder: t.domainPlaceholder,
+					value: domain,
+					onChange: function ( event ) {
+						setDomain( event.target.value );
+					},
+				} )
+			);
+		} else if ( 'email' === step ) {
+			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.emailHint ) );
+			fields.push(
+				el( 'input', {
+					key: 'email',
+					type: 'email',
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'email',
+					placeholder: t.emailPlaceholder,
+					value: email,
+					onChange: function ( event ) {
+						setEmail( event.target.value );
+					},
+				} )
+			);
+		} else if ( 'code' === step ) {
+			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.codeHint ) );
+			fields.push( el( 'label', { key: 'label', className: 'wcfa-plan-modal__label' }, t.codeLabel ) );
+			fields.push(
+				el( 'input', {
+					key: 'code',
+					type: 'text',
+					inputMode: 'numeric',
+					maxLength: 6,
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'code',
+					value: code,
+					onChange: function ( event ) {
+						setCode( event.target.value );
+					},
+				} )
+			);
+		} else {
+			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.linkReady ) );
+			fields.push(
+				el(
+					'a',
+					{
+						key: 'link',
+						className: 'wcfa-plan-modal__link',
+						'data-field': 'checkout-link',
+						href: url,
+						target: '_blank',
+						rel: 'noopener noreferrer',
+					},
+					t.openCheckout
+				)
+			);
+		}
+
+		var titles = {
+			domain: t.stepDomain,
+			email: t.stepEmail,
+			code: t.stepCode,
+			link: t.linkReady,
+		};
+
+		var actions = [];
+
+		if ( 'link' !== step ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'cancel',
+						type: 'button',
+						className: 'button',
+						onClick: props.onClose,
+					},
+					t.cancel
+				)
+			);
+		}
+
+		if ( 'email' === step || 'code' === step ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'back',
+						type: 'button',
+						className: 'button',
+						disabled: busy,
+						onClick: function () {
+							setStep( 'code' === step ? 'email' : 'domain' );
+						},
+					},
+					t.back
+				)
+			);
+		}
+
+		if ( 'link' !== step ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'next',
+						type: 'button',
+						className: 'button button-primary',
+						disabled: busy,
+						onClick: submit,
+					},
+					busy ? ( 'code' === step ? t.verifying : t.sending ) : ( 'code' === step ? t.confirm : t.continue )
+				)
+			);
+		}
+
+		return el(
+			'div',
+			{ className: 'wcfa-plan-modal', role: 'dialog', 'aria-modal': 'true' },
+			el(
+				'div',
+				{ className: 'wcfa-plan-modal__dialog' },
+				el(
+					'button',
+					{
+						type: 'button',
+						className: 'wcfa-plan-modal__close',
+						'aria-label': t.cancel || '',
+						onClick: props.onClose,
+					},
+					'×'
+				),
+				el( 'h3', { className: 'wcfa-plan-modal__title' }, titles[ step ] ),
+				fields,
+				error && el( 'p', { className: 'wcfa-plan-modal__error', role: 'alert' }, error ),
+				el( 'div', { className: 'wcfa-plan-modal__actions' }, actions )
+			)
+		);
+	}
+
 	function DeliveryPlans( props ) {
 		var t = props.texts || {};
 		var plans = props.plans || [];
+		var rootRef = useRef( null );
+
+		var activeState = useState( null );
+		var active = activeState[ 0 ];
+		var setActive = activeState[ 1 ];
 
 		if ( ! plans.length ) {
 			return null;
@@ -1049,7 +1370,7 @@
 
 		return el(
 			'div',
-			{ className: 'wcfa-block-smtp__plans' },
+			{ className: 'wcfa-block-smtp__plans', ref: rootRef },
 			el( 'p', { className: 'wcfa-block-smtp__plans-title' }, t.plansTitle ),
 			el( 'p', { className: 'wcfa-block-smtp__plans-desc' }, t.plansDesc ),
 			el(
@@ -1086,19 +1407,29 @@
 								} )
 							),
 						el(
-							'a',
+							'button',
 							{
+								type: 'button',
 								className: 'wcfa-block-smtp__plan-cta',
-								href: plan.url,
-								target: '_blank',
-								rel: 'noopener noreferrer',
+								'data-wcfa-plan-cta': '1',
+								'data-plan-id': String( plan.product_id || '' ),
+								onClick: function () {
+									setActive( String( plan.product_id || '' ) );
+								},
 							},
 							t.choosePlan
 						)
 					);
 				} )
 			),
-			el( 'p', { className: 'wcfa-block-smtp__plans-note' }, t.plansNote )
+			el( 'p', { className: 'wcfa-block-smtp__plans-note' }, t.plansNote ),
+			active &&
+				el( PlanCheckoutModal, {
+					planId: active,
+					onClose: function () {
+						setActive( null );
+					},
+				} )
 		);
 	}
 

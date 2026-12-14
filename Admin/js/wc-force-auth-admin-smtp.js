@@ -177,3 +177,287 @@
 			});
 	});
 })(jQuery);
+
+/**
+ * "Choose plan": the multi-step purchase dialog opened by a plan card.
+ *
+ * Steps: domain -> e-mail -> code -> link. The domain is normalized to the
+ * bare root host on the client and again on the server; the code proves the
+ * e-mail belongs to the customer; the link carries a single-use token.
+ */
+(function ($) {
+	'use strict';
+
+	function planConfig() {
+		return (window.wcForceAuthSettings && window.wcForceAuthSettings.planCheckout) || {};
+	}
+
+	/**
+	 * Strip scheme, path, query, fragment and port, leaving the root host.
+	 */
+	function normalizeDomain(raw) {
+		var value = String(raw || '').trim();
+
+		if (!value || /\s/.test(value)) {
+			return '';
+		}
+
+		value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+		value = value.split('/')[0].split('?')[0].split('#')[0];
+		value = value.replace(/:\d+$/, '');
+		value = value.toLowerCase().replace(/\.$/, '');
+
+		if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(value)) {
+			return '';
+		}
+
+		return value;
+	}
+
+	function isEmail(value) {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+	}
+
+	function post(url, body, onDone) {
+		$.ajax({
+			url: url || window.ajaxurl,
+			type: 'POST',
+			data: body,
+			dataType: 'json',
+		})
+			.done(function (response) {
+				onDone(response || null);
+			})
+			.fail(function (xhr) {
+				var data = xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data : {};
+				onDone({ success: false, data: data });
+			});
+	}
+
+	function closeModal($modal) {
+		$modal.remove();
+		$('body').removeClass('wcfa-plan-modal-open');
+	}
+
+	function stepMarkup(step, i18n) {
+		if (step === 'domain') {
+			return (
+				'<h3 class="wcfa-plan-modal__title">' + i18n.stepDomain + '</h3>' +
+				'<p class="wcfa-plan-modal__hint">' + i18n.domainHint + '</p>' +
+				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />'
+			);
+		}
+
+		if (step === 'email') {
+			return (
+				'<h3 class="wcfa-plan-modal__title">' + i18n.stepEmail + '</h3>' +
+				'<p class="wcfa-plan-modal__hint">' + i18n.emailHint + '</p>' +
+				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />'
+			);
+		}
+
+		if (step === 'code') {
+			return (
+				'<h3 class="wcfa-plan-modal__title">' + i18n.stepCode + '</h3>' +
+				'<p class="wcfa-plan-modal__hint">' + i18n.codeHint + '</p>' +
+				'<label class="wcfa-plan-modal__label">' + i18n.codeLabel + '</label>' +
+				'<input type="text" inputmode="numeric" maxlength="6" class="wcfa-plan-modal__input" data-field="code" />'
+			);
+		}
+
+		return (
+			'<h3 class="wcfa-plan-modal__title">' + i18n.linkReady + '</h3>' +
+			'<a class="wcfa-plan-modal__link" data-field="checkout-link" href="#" target="_blank" rel="noopener noreferrer">' + i18n.openCheckout + '</a>'
+		);
+	}
+
+	$(document).on('click', '[data-wcfa-plan-cta]', function (e) {
+		e.preventDefault();
+
+		var cfg = planConfig();
+		var i18n = cfg.i18n || {};
+		var state = {
+			step: 'domain',
+			productId: String($(this).data('plan-id') || ''),
+			domain: '',
+			email: '',
+			code: '',
+			url: '',
+			busy: false,
+		};
+
+		$('.wcfa-plan-modal').remove();
+
+		var $modal = $(
+			'<div class="wcfa-plan-modal" role="dialog" aria-modal="true">' +
+				'<div class="wcfa-plan-modal__dialog">' +
+					'<button type="button" class="wcfa-plan-modal__close" aria-label="' + (i18n.cancel || '') + '">&times;</button>' +
+					'<div class="wcfa-plan-modal__body"></div>' +
+					'<p class="wcfa-plan-modal__error" role="alert"></p>' +
+					'<div class="wcfa-plan-modal__actions"></div>' +
+				'</div>' +
+			'</div>'
+		);
+
+		$('body').append($modal).addClass('wcfa-plan-modal-open');
+
+		function render() {
+			var $body = $modal.find('.wcfa-plan-modal__body');
+			var $actions = $modal.find('.wcfa-plan-modal__actions');
+
+			$body.html(stepMarkup(state.step, i18n));
+			$modal.find('.wcfa-plan-modal__error').text('');
+			$actions.html('');
+
+			if (state.step !== 'link') {
+				$actions.append('<button type="button" class="button" data-action="cancel">' + (i18n.cancel || '') + '</button>');
+			}
+
+			if (state.step === 'email' || state.step === 'code') {
+				$actions.append('<button type="button" class="button" data-action="back">' + (i18n.back || '') + '</button>');
+			}
+
+			if (state.step === 'domain') {
+				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.continue || '') + '</button>');
+			} else if (state.step === 'email') {
+				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.continue || '') + '</button>');
+			} else if (state.step === 'code') {
+				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.confirm || '') + '</button>');
+			}
+
+			if (state.step === 'code') {
+				$modal.find('[data-field="code"]').val(state.code).trigger('focus');
+			}
+		}
+
+		function fail(message) {
+			$modal.find('.wcfa-plan-modal__error').text(message || i18n.error || '');
+		}
+
+		function busy(on) {
+			state.busy = on;
+			$modal.find('button').prop('disabled', on);
+		}
+
+		function sendCode() {
+			busy(true);
+
+			post(cfg.ajaxUrl, {
+				action: cfg.sendAction,
+				_ajax_nonce: cfg.sendNonce,
+				scope: cfg.scope,
+				product_id: state.productId,
+				domain: state.domain,
+				email: state.email,
+			}, function (response) {
+				busy(false);
+
+				if (!response || !response.success) {
+					fail(response && response.data && response.data.message ? response.data.message : i18n.error);
+					return;
+				}
+
+				if (response.data && response.data.domain) {
+					state.domain = response.data.domain;
+				}
+
+				state.step = 'code';
+				render();
+			});
+		}
+
+		function verifyCode() {
+			busy(true);
+
+			post(cfg.ajaxUrl, {
+				action: cfg.verifyAction,
+				_ajax_nonce: cfg.verifyNonce,
+				scope: cfg.scope,
+				product_id: state.productId,
+				domain: state.domain,
+				email: state.email,
+				code: state.code,
+			}, function (response) {
+				busy(false);
+
+				if (!response || !response.success) {
+					fail(response && response.data && response.data.message ? response.data.message : i18n.errorCode);
+					return;
+				}
+
+				state.url = (response.data && response.data.url) || '';
+				state.step = 'link';
+				render();
+
+				$modal.find('[data-field="checkout-link"]').attr('href', state.url).trigger('focus');
+			});
+		}
+
+		$modal.on('click', '.wcfa-plan-modal__close, [data-action="cancel"]', function () {
+			closeModal($modal);
+		});
+
+		$modal.on('click', function (e) {
+			if (e.target === $modal[0]) {
+				closeModal($modal);
+			}
+		});
+
+		$modal.on('click', '[data-action="back"]', function () {
+			state.step = state.step === 'code' ? 'email' : 'domain';
+			render();
+		});
+
+		$modal.on('click', '[data-action="next"]', function () {
+			if (state.busy) {
+				return;
+			}
+
+			if (state.step === 'domain') {
+				var domain = normalizeDomain($modal.find('[data-field="domain"]').val());
+
+				if (!domain) {
+					fail(i18n.errorDomain);
+					return;
+				}
+
+				state.domain = domain;
+				state.step = 'email';
+				render();
+				return;
+			}
+
+			if (state.step === 'email') {
+				if (!isEmail($modal.find('[data-field="email"]').val())) {
+					fail(i18n.errorEmail);
+					return;
+				}
+
+				state.email = String($modal.find('[data-field="email"]').val()).trim();
+				sendCode();
+				return;
+			}
+
+			if (state.step === 'code') {
+				var code = String($modal.find('[data-field="code"]').val() || '').replace(/\D/g, '');
+
+				if (!/^\d{6}$/.test(code)) {
+					fail(i18n.errorCode);
+					return;
+				}
+
+				state.code = code;
+				verifyCode();
+			}
+		});
+
+		$modal.on('keydown', function (e) {
+			if (e.key === 'Escape') {
+				closeModal($modal);
+			}
+		});
+
+		render();
+		$modal.find('[data-field="domain"]').trigger('focus');
+	});
+})(jQuery);

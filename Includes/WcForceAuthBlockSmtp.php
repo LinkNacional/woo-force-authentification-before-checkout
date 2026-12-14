@@ -142,6 +142,9 @@ class WcForceAuthBlockSmtp {
 			'saveNonce'   => wp_create_nonce( self::AJAX_SAVE ),
 			'testNonce'   => wp_create_nonce( self::AJAX_TEST ),
 			'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
+			// Purchase flow of the cards on this surface: its own scope, code
+			// and token, separate from the plugin screen.
+			'planCheckout' => WcForceAuthPlanCheckout::script_data( 'block' ),
 			'canSave'     => current_user_can( 'manage_woocommerce' ),
 			'i18n'        => array_merge(
 				// The delivery wording is shared with the plugin's own screen, so
