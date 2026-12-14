@@ -319,10 +319,12 @@
 
 		// The password never comes back in the payload: the field only learns
 		// that one is stored, so it can hint "saved — leave empty to keep".
+		// The hint lives on the screen config, not on the plan sub-object.
 		var $password = $('[name="' + prefix + 'smtp_password"]');
+		var savedHint = (window.wcForceAuthSettings && window.wcForceAuthSettings.passwordSavedPlaceholder) || '';
 
 		if ($password.length) {
-			$password.attr('placeholder', hasPassword ? (cfg.passwordSavedPlaceholder || '') : '');
+			$password.attr('placeholder', hasPassword ? savedHint : '');
 		}
 
 		Object.keys(map).forEach(function (key) {

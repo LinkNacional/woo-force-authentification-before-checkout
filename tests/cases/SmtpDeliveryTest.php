@@ -508,5 +508,6 @@ class SmtpDeliveryTest extends WpTestCase {
 
 		$this->assertContains( 'hasPassword', $smtp, 'the watch reads whether a password arrived' );
 		$this->assertContains( 'passwordSavedPlaceholder', $smtp, 'the script receives the saved-password hint' );
+		$this->assertContains( 'wcForceAuthSettings.passwordSavedPlaceholder', $smtp, 'the hint is read from the screen config, not the plan sub-object' );
 	}
 }
