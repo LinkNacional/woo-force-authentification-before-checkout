@@ -218,6 +218,116 @@
 		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
 	}
 
+	var watchTimer = null;
+
+	function watchStop() {
+		if (watchTimer) {
+			clearInterval(watchTimer);
+			watchTimer = null;
+		}
+	}
+
+	/**
+	 * Mirrors the credentials delivered by the webhook into the SMTP form.
+	 */
+	function watchApply(cfg, values) {
+		var prefix = (window.wcForceAuthSettings && window.wcForceAuthSettings.prefix) || 'wc_force_auth_otp_';
+		var map = { delivery: 'mail_delivery', host: 'smtp_host', user: 'smtp_user', port: 'smtp_port' };
+
+		Object.keys(map).forEach(function (key) {
+			if (typeof values[key] === 'undefined' || '' === values[key]) {
+				return;
+			}
+
+			var $field = $('[name="' + prefix + map[key] + '"]');
+
+			if (!$field.length) {
+				return;
+			}
+
+			if ('delivery' === key) {
+				$field.filter('[value="' + values[key] + '"]').prop('checked', true).trigger('change');
+				return;
+			}
+
+			$field.val(values[key]).trigger('change');
+		});
+	}
+
+	function watchPoll(cfg, context) {
+		if (!cfg.watchAction || !cfg.watchNonce) {
+			return;
+		}
+
+		post(cfg.ajaxUrl, {
+			action: cfg.watchAction,
+			_ajax_nonce: cfg.watchNonce,
+			scope: cfg.scope || 'store',
+			context: context,
+		}, function (response) {
+			var data = response && response.success ? response.data : null;
+
+			if (!data) {
+				watchStop();
+				return;
+			}
+
+			if (data.done) {
+				watchStop();
+				watchApply(cfg, data.values || {});
+				return;
+			}
+
+			if (!data.active) {
+				watchStop();
+				return;
+			}
+
+			if (!watchTimer) {
+				watchTimer = setInterval(function () {
+					watchPoll(cfg, context);
+				}, cfg.watchInterval || 10000);
+			}
+		});
+	}
+
+	function watchStart(cfg, context) {
+		watchStop();
+
+		if (!cfg.watchAction || !cfg.watchNonce) {
+			return;
+		}
+
+		post(cfg.ajaxUrl, {
+			action: cfg.watchAction,
+			_ajax_nonce: cfg.watchNonce,
+			scope: cfg.scope || 'store',
+			context: context,
+			start: 1,
+		}, function (response) {
+			var data = response && response.success ? response.data : null;
+
+			if (!data || !data.active) {
+				return;
+			}
+
+			if (!watchTimer) {
+				watchTimer = setInterval(function () {
+					watchPoll(cfg, context);
+				}, cfg.watchInterval || 10000);
+			}
+		});
+	}
+
+	// A refresh on the page that started the watch resumes it while the flag lasts.
+	$(function () {
+		var cfg = planConfig();
+
+		if (cfg.watchAction) {
+			watchPoll(cfg, 'store');
+		}
+	});
+
 	function post(url, body, onDone) {
 		$.ajax({
 			url: url || window.ajaxurl,
@@ -415,6 +525,10 @@
 		$modal.on('click', '[data-action="use-email"]', function () {
 			state.email = String(cfg.userEmail || '').trim();
 			$modal.find('[data-field="email"]').val(state.email).trigger('focus');
+		});
+
+		$modal.on('click', '[data-field="checkout-link"]', function () {
+			watchStart(cfg, 'store');
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {

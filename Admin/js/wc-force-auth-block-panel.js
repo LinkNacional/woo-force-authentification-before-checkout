@@ -1011,6 +1011,48 @@
 	}
 
 	/**
+	 * Starts or polls the post-checkout watch for this editor page.
+	 *
+	 * The watch lives on the server for a few minutes and remembers the post
+	 * that started it: polling from another page gets an inactive answer. The
+	 * interval only exists while the watch is active.
+	 *
+	 * @param {Object}   flow      planCheckout config.
+	 * @param {string}   context   Post id of the page being edited.
+	 * @param {boolean}  start     True to start, false to poll.
+	 * @param {Function} onState   Receives {active, done, values, hasPassword}.
+	 * @return {number|null} Timer id while active.
+	 */
+	function watchRequest( flow, context, start, onState ) {
+		if ( ! flow.watchAction || ! flow.watchNonce ) {
+			return;
+		}
+
+		var body = new FormData();
+
+		body.append( 'action', flow.watchAction );
+		body.append( '_ajax_nonce', flow.watchNonce );
+		body.append( 'scope', flow.scope || 'block' );
+		body.append( 'context', context );
+
+		if ( start ) {
+			body.append( 'start', '1' );
+		}
+
+		window
+			.fetch( flow.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+			.then( function ( response ) {
+				return response.json();
+			} )
+			.then( function ( response ) {
+				onState( response && response.success ? response.data : null );
+			} )
+			.catch( function () {
+				onState( null );
+			} );
+	}
+
+	/**
 	 * One labelled input of the delivery form.
 	 *
 	 * @param {Object} props Component props.
@@ -1083,6 +1125,14 @@
 		var data = delivery();
 		var flow = data.planCheckout || {};
 		var t = flow.i18n || {};
+
+		var postId = useSelect( function ( select ) {
+			var editor = select( 'core/editor' );
+
+			return editor && editor.getCurrentPostId ? editor.getCurrentPostId() || 0 : 0;
+		}, [] );
+		var watchTimer = useRef( null );
+		var watchContext = String( postId || '' );
 
 		var stepState = useState( 'domain' );
 		var step = stepState[ 0 ];
@@ -1301,6 +1351,22 @@
 						href: url,
 						target: '_blank',
 						rel: 'noopener noreferrer',
+						onClick: function () {
+							watchRequest( flow, watchContext, true, function ( state ) {
+								if ( ! state || ! state.active || watchTimer.current ) {
+									return;
+								}
+
+								watchTimer.current = window.setInterval( function () {
+									watchRequest( flow, watchContext, false, function ( next ) {
+										if ( ! next || ! next.active ) {
+											window.clearInterval( watchTimer.current );
+											watchTimer.current = null;
+										}
+									} );
+								}, flow.watchInterval || 10000 );
+							} );
+						},
 					},
 					t.openCheckout
 				)
@@ -1783,13 +1849,64 @@
 	 */
 	function DeliveryPanel() {
 		var data = delivery();
+		var flow = data.planCheckout || {};
 		var t = data.i18n || {};
-		var values = data.values || {};
-		var isSmtp = 'smtp' === values.delivery;
+		var initial = data.values || {};
+
+		var postId = useSelect( function ( select ) {
+			var editor = select( 'core/editor' );
+
+			return editor && editor.getCurrentPostId ? editor.getCurrentPostId() || 0 : 0;
+		}, [] );
+		var watchContext = String( postId || '' );
+
+		var saved = useState( initial );
+		var values = saved[ 0 ];
+		var setValues = saved[ 1 ];
 
 		var open = useState( false );
 		var isOpen = open[ 0 ];
 		var setOpen = open[ 1 ];
+
+		// A refresh resumes the watch only on the page that started it; the
+		// flag on the server lasts five minutes and scopes the polling.
+		wp.element.useEffect(
+			function () {
+				var timer = null;
+
+				function poll() {
+					watchRequest( flow, watchContext, false, function ( state ) {
+						if ( ! state ) {
+							return;
+						}
+
+						if ( state.done && state.values ) {
+							setValues( state.values );
+
+							if ( timer ) {
+								window.clearInterval( timer );
+								timer = null;
+							}
+						}
+
+						if ( state.active && ! timer ) {
+							timer = window.setInterval( poll, flow.watchInterval || 10000 );
+						}
+					} );
+				}
+
+				poll();
+
+				return function () {
+					if ( timer ) {
+						window.clearInterval( timer );
+					}
+				};
+			},
+			[]
+		);
+
+		var isSmtp = 'smtp' === values.delivery;
 
 		return el(
 			components.PanelBody,

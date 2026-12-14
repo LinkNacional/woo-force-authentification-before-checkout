@@ -476,6 +476,109 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertSame( 'store-secret', get_option( $prefix . 'smtp_password' ), 'the store password is untouched' );
 	}
 
+	public function test_watch_requires_an_authorized_user(): void {
+		wp_set_current_user( 0 );
+		$_POST                   = array( 'scope' => 'store', 'context' => 'store' );
+		$_REQUEST['_ajax_nonce'] = wp_create_nonce( WcForceAuthPlanCheckout::AJAX_WATCH );
+
+		$response = $this->invoke_ajax(
+			static function () {
+				( new WcForceAuthPlanCheckout() )->ajax_watch();
+			}
+		);
+
+		$_POST = array();
+		unset( $_REQUEST['_ajax_nonce'] );
+
+		$this->assertFalse( ! empty( $response['success'] ), 'a logged-out visitor cannot start the watch' );
+	}
+
+	public function test_watch_flag_lives_five_minutes_and_matches_its_context(): void {
+		$this->as_admin();
+
+		$started = WcForceAuthPlanCheckout::start_watch( 'block', '123' );
+
+		$this->assertTrue( ! empty( $started['active'] ), 'the watch starts active' );
+
+		$flag = get_option( WcForceAuthPlanCheckout::watch_option( 'block' ) );
+
+		$this->assertTrue( is_array( $flag ), 'the watch flag is stored' );
+		$this->assertSame( '123', (string) ( $flag['context'] ?? '' ), 'the flag keeps the page that started it' );
+		$this->assertGreaterThan( time() + 280, (int) ( $flag['expires_at'] ?? 0 ), 'the flag lives about five minutes' );
+		$this->assertTrue( (int) ( $flag['expires_at'] ?? 0 ) <= time() + 300, 'the flag does not live longer than five minutes' );
+
+		$this->assertTrue( ! empty( WcForceAuthPlanCheckout::watch_state( 'block', '123' )['active'] ), 'the same page sees the watch' );
+		$this->assertFalse( ! empty( WcForceAuthPlanCheckout::watch_state( 'block', '456' )['active'] ), 'another page does not see the watch' );
+		$this->assertTrue( is_array( get_option( WcForceAuthPlanCheckout::watch_option( 'block' ) ) ), 'another page does not clear the flag' );
+
+		$flag['expires_at'] = time() - 5;
+		update_option( WcForceAuthPlanCheckout::watch_option( 'block' ), $flag, false );
+
+		$this->assertFalse( ! empty( WcForceAuthPlanCheckout::watch_state( 'block', '123' )['active'] ), 'an expired watch is off' );
+		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::watch_option( 'block' ) ) ), 'the expired flag is dropped' );
+	}
+
+	public function test_watch_reports_the_credentials_in_real_time_and_stops_after_done(): void {
+		$this->as_admin();
+
+		$issued = $this->issue_plan_token( 'block', 'www.site5.com.br', '195' );
+
+		WcForceAuthPlanCheckout::start_watch( 'block', '321' );
+
+		$before = WcForceAuthPlanCheckout::watch_state( 'block', '321' );
+
+		$this->assertTrue( ! empty( $before['active'] ), 'the watch is active while waiting' );
+		$this->assertFalse( ! empty( $before['done'] ), 'nothing was saved yet' );
+
+		$response = Wp::rest(
+			'/plan-token',
+			array(
+				'token'         => $issued['token'],
+				'smtp_host'     => 'smtp.site5.local',
+				'smtp_user'     => 'site5@www.site5.com.br',
+				'smtp_password' => 'secret-site5',
+				'smtp_port'     => '587',
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status(), 'the credentials are accepted' );
+
+		$after = WcForceAuthPlanCheckout::watch_state( 'block', '321' );
+
+		$this->assertTrue( ! empty( $after['done'] ), 'the watch sees the credentials arrive' );
+		$this->assertFalse( ! empty( $after['active'] ), 'the watch stops once done' );
+		$this->assertSame( 'smtp', $after['values']['delivery'] ?? '', 'the delivery is reported as smtp' );
+		$this->assertSame( 'smtp.site5.local', $after['values']['host'] ?? '', 'the host is reported live' );
+		$this->assertSame( 'site5@www.site5.com.br', $after['values']['user'] ?? '', 'the user is reported live' );
+		$this->assertSame( '587', (string) ( $after['values']['port'] ?? '' ), 'the port is reported live' );
+		$this->assertTrue( ! empty( $after['hasPassword'] ), 'the watch knows a password exists' );
+		$this->assertFalse( array_key_exists( 'password', (array) $after['values'] ), 'the password is never reported' );
+
+		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::watch_option( 'block' ) ) ), 'the flag is cleared when done' );
+	}
+
+	public function test_the_flow_config_carries_the_watch_route(): void {
+		foreach ( array( 'store', 'block' ) as $scope ) {
+			$data = WcForceAuthPlanCheckout::script_data( $scope );
+
+			$this->assertSame( WcForceAuthPlanCheckout::AJAX_WATCH, $data['watchAction'] ?? '', $scope . ' knows the watch action' );
+			$this->assertNotEmpty( $data['watchNonce'] ?? '', $scope . ' sends a watch nonce' );
+			$this->assertSame( 10000, (int) ( $data['watchInterval'] ?? 0 ), $scope . ' polls every ten seconds' );
+		}
+	}
+
+	public function test_both_surfaces_poll_the_watch_from_the_checkout_link(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'watchAction', $js, $name . ' reads the watch action' );
+			$this->assertContains( 'watchNonce', $js, $name . ' reads the watch nonce' );
+			$this->assertContains( 'watchInterval', $js, $name . ' reads the poll interval' );
+			$this->assertContains( 'context', $js, $name . ' scopes the watch to its page' );
+		}
+	}
+
 	public function test_the_block_payload_carries_the_site_and_email(): void {
 		$this->as_admin();
 		$plan = (array) ( WcForceAuthBlockSmtp::payload()['planCheckout'] ?? array() );
