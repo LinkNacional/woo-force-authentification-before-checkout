@@ -1608,3 +1608,72 @@ body.wcfa-preview-modal-open {
     text-decoration: underline;
     cursor: pointer;
 }
+
+/* Header actions of a settings card (e.g. the inline watch spinner and the
+   shortcut back to the checkout-link dialog). */
+.wcfa-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.wcfa-card-head__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.wcfa-card-head__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.wcfa-plan-watch[hidden],
+.wcfa-plan-reopen[hidden] {
+    display: none;
+}
+
+.wcfa-plan-watch__spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #CBD5E1;
+    border-top-color: #0368BC;
+    border-radius: 50%;
+    animation: wcfa-plan-watch-spin 0.8s linear infinite;
+}
+
+@keyframes wcfa-plan-watch-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.wcfa-plan-reopen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    cursor: pointer;
+}
+
+.wcfa-plan-reopen:hover,
+.wcfa-plan-reopen:focus {
+    border-color: #4B91CC;
+    background: #EAF3FB;
+}
+
+.wcfa-plan-reopen .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}

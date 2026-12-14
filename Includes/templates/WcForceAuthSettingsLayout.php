@@ -94,6 +94,10 @@ foreach ($form_fields as $wcfa_field) {
                                 <?php endif; ?>
                             </div>
                             <div class="admin-layout-field-component-bg">
+                                <?php if (!empty($field['header_actions'])): ?>
+                                <div class="wcfa-card-head">
+                                    <div class="wcfa-card-head__text">
+                                <?php endif; ?>
                                 <span class="admin-layout-label">
                                     <?php
                                     if (!empty($field['block_title'])) {
@@ -110,6 +114,11 @@ foreach ($form_fields as $wcfa_field) {
                                     <span class="admin-layout-description">
                                         <?php echo wp_kses_post($sub); ?>
                                     </span>
+                                <?php endif; ?>
+                                <?php if (!empty($field['header_actions'])): ?>
+                                    </div>
+                                    <div class="wcfa-card-head__actions"><?php echo wp_kses_post($field['header_actions']); ?></div>
+                                </div>
                                 <?php endif; ?>
                                 <hr class="admin-layout-hr">
                                 <div class="admin-layout-field-input-wrapper">

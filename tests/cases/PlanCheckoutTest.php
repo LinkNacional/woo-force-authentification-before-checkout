@@ -673,4 +673,43 @@ class PlanCheckoutTest extends WpTestCase {
 			$this->assertContains( 'useEmail', $js, $name . ' draws the use-my-e-mail button' );
 		}
 	}
+
+	public function test_the_checkout_link_closes_the_dialog_and_exposes_the_inline_status(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+
+		$this->assertContains( 'sessionStorage', $admin, 'the checkout link survives a refresh so the dialog can be reopened' );
+		$this->assertContains( 'data-wcfa-plan-watch', $admin, 'the delivery card carries the inline watch indicator' );
+		$this->assertContains( 'data-wcfa-plan-reopen', $admin, 'the delivery card offers a shortcut back to the dialog' );
+		$this->assertMatches(
+			'/\$modal\.on\(\s*\'click\',\s*\'\[data-field="checkout-link"\]\'[\s\S]*?closeModal\(\s*\$modal\s*\)/',
+			$admin,
+			'the dialog closes itself when the checkout link is clicked'
+		);
+	}
+
+	public function test_the_delivery_header_renders_the_watch_spinner_and_reopen_control(): void {
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+
+		$page = new WcForceAuthSettings( 'x', '2' );
+
+		ob_start();
+		$page->render_page();
+		$html = (string) ob_get_clean();
+
+		wp_set_current_user( 0 );
+
+		$this->assertContains( 'data-wcfa-plan-watch', $html, 'the card header has the watch indicator' );
+		$this->assertContains( 'wcfa-plan-watch__spinner', $html, 'the indicator is a spinner' );
+		$this->assertContains( 'data-wcfa-plan-reopen', $html, 'the card header has the reopen control' );
+		$this->assertMatches( '/data-wcfa-plan-watch[^>]*hidden/', $html, 'the spinner starts hidden' );
+		$this->assertMatches( '/data-wcfa-plan-reopen[^>]*hidden/', $html, 'the reopen control starts hidden' );
+	}
+
+	public function test_the_inline_watch_indicator_spins(): void {
+		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+
+		$this->assertMatches( '/@keyframes\s+wcfa-plan-watch-spin/', $css, 'the spinner has its own keyframes' );
+		$this->assertMatches( '/\.wcfa-plan-watch__spinner\s*\{[^}]*animation:[^;]*wcfa-plan-watch-spin/', $css, 'the spinner element runs the animation' );
+	}
 }

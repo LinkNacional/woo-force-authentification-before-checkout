@@ -219,6 +219,54 @@
 	}
 
 	var watchTimer = null;
+	var CHECKOUT_KEY = 'wcfaPlanCheckoutUrl';
+
+	function storeGet() {
+		try {
+			return window.sessionStorage || null;
+		} catch (e) {
+			return null;
+		}
+	}
+
+	function rememberCheckout(url) {
+		var store = storeGet();
+
+		if (!store) {
+			return;
+		}
+
+		if (url) {
+			store.setItem(CHECKOUT_KEY, url);
+		} else {
+			store.removeItem(CHECKOUT_KEY);
+		}
+	}
+
+	function rememberedCheckout() {
+		var store = storeGet();
+
+		return (store && store.getItem(CHECKOUT_KEY)) || '';
+	}
+
+	/**
+	 * Shows the spinner in the delivery card header while the watch is active,
+	 * and the shortcut button back to the dialog once a link has been generated.
+	 */
+	function setWatchIndicator(active) {
+		$('[data-wcfa-plan-watch]').prop('hidden', !active);
+	}
+
+	function setReopenVisible(visible) {
+		var i18n = planConfig().i18n || {};
+		var $btn = $('[data-wcfa-plan-reopen]');
+
+		$btn.prop('hidden', !visible);
+
+		if (visible) {
+			$btn.attr({ 'aria-label': i18n.openCheckout || '', title: i18n.openCheckout || '' });
+		}
+	}
 
 	function watchStop() {
 		if (watchTimer) {
@@ -274,14 +322,22 @@
 
 			if (data.done) {
 				watchStop();
+				setWatchIndicator(false);
+				rememberCheckout('');
+				setReopenVisible(false);
 				watchApply(cfg, data.values || {});
 				return;
 			}
 
 			if (!data.active) {
 				watchStop();
+				setWatchIndicator(false);
+				rememberCheckout('');
+				setReopenVisible(false);
 				return;
 			}
+
+			setWatchIndicator(true);
 
 			if (!watchTimer) {
 				watchTimer = setInterval(function () {
@@ -308,8 +364,11 @@
 			var data = response && response.success ? response.data : null;
 
 			if (!data || !data.active) {
+				setWatchIndicator(false);
 				return;
 			}
+
+			setWatchIndicator(true);
 
 			if (!watchTimer) {
 				watchTimer = setInterval(function () {
@@ -322,6 +381,10 @@
 	// A refresh on the page that started the watch resumes it while the flag lasts.
 	$(function () {
 		var cfg = planConfig();
+
+		if (rememberedCheckout()) {
+			setReopenVisible(true);
+		}
 
 		if (cfg.watchAction) {
 			watchPoll(cfg, 'store');
@@ -385,18 +448,21 @@
 		);
 	}
 
-	$(document).on('click', '[data-wcfa-plan-cta]', function (e) {
+	$(document).on('click', '[data-wcfa-plan-cta], [data-wcfa-plan-reopen]', function (e) {
 		e.preventDefault();
 
 		var cfg = planConfig();
 		var i18n = cfg.i18n || {};
+		var reopen = $(this).is('[data-wcfa-plan-reopen]');
+		var stored = reopen ? rememberedCheckout() : '';
+		reopen = reopen && !!stored;
 		var state = {
-			step: 'domain',
+			step: reopen ? 'link' : 'domain',
 			productId: String($(this).data('plan-id') || ''),
 			domain: '',
 			email: '',
 			code: '',
-			url: '',
+			url: stored,
 			busy: false,
 		};
 
@@ -420,6 +486,11 @@
 			var $actions = $modal.find('.wcfa-plan-modal__actions');
 
 			$body.html(stepMarkup(state.step, i18n, cfg));
+
+			if (state.step === 'link') {
+				$modal.find('[data-field="checkout-link"]').attr('href', state.url || '#');
+			}
+
 			$modal.find('.wcfa-plan-modal__error').text('');
 			$actions.html('');
 
@@ -528,7 +599,13 @@
 		});
 
 		$modal.on('click', '[data-field="checkout-link"]', function () {
+			if (state.url) {
+				rememberCheckout(state.url);
+				setReopenVisible(true);
+			}
+
 			watchStart(cfg, 'store');
+			closeModal($modal);
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {
@@ -586,6 +663,9 @@
 		});
 
 		render();
-		$modal.find('[data-field="domain"]').trigger('focus');
+
+		if (!reopen) {
+			$modal.find('[data-field="domain"]').trigger('focus');
+		}
 	});
 })(jQuery);

@@ -393,6 +393,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				// elements, which is why the provider keeps heading and body apart.
 				'input_warning'     => '<strong>' . esc_html( WcForceAuthSmtpCopy::warning_title() ) . '</strong><br>' . esc_html( WcForceAuthSmtpCopy::warning_text() ),
 				'input_warning_when' => 'php',
+				// Inline status for the post-checkout watch: the spinner shows while
+				// the page polls for the webhook, and the popup button reopens the
+				// checkout-link dialog that closed when the link was clicked.
+				'header_actions'    => '<span class="wcfa-plan-watch" data-wcfa-plan-watch hidden><span class="wcfa-plan-watch__spinner" aria-hidden="true"></span></span>'
+					. '<button type="button" class="wcfa-plan-reopen" data-wcfa-plan-reopen hidden aria-label="' . esc_attr__( 'Open the checkout link', 'woo-force-authentification-before-checkout' ) . '" title="' . esc_attr__( 'Open the checkout link', 'woo-force-authentification-before-checkout' ) . '"><span class="dashicons dashicons-external" aria-hidden="true"></span></button>',
 			),
 			$p . 'smtp_import' => array(
 				'title'       => WcForceAuthSmtpCopy::import_label(),
