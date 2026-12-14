@@ -666,19 +666,24 @@ class WcForceAuthPlanCheckout {
 				);
 			}
 
+			// The token that matched tells which surface owns the purchase:
+			// the plugin screen or the block editor. Credentials delivered here
+			// are written to that surface's own options, never to the other.
+			$saved = self::save_smtp_credentials( $scope, $request );
+
 			// Single use: a successful validation consumes the token.
 			delete_option( $option );
 
-			return new \WP_REST_Response(
-				array(
-					'success'    => true,
-					'scope'      => $scope,
-					'domain'     => (string) $stored['domain'],
-					'email'      => (string) $stored['email'],
-					'product_id' => (string) $stored['product_id'],
-				),
-				200
+			$response = array(
+				'success'    => true,
+				'scope'      => $scope,
+				'domain'     => (string) $stored['domain'],
+				'email'      => (string) $stored['email'],
+				'product_id' => (string) $stored['product_id'],
+				'smtpSaved'  => $saved,
 			);
+
+			return new \WP_REST_Response( $response, 200 );
 		}
 
 		return new \WP_REST_Response(
@@ -688,6 +693,50 @@ class WcForceAuthPlanCheckout {
 			),
 			403
 		);
+	}
+
+	/**
+	 * Store the SMTP credentials delivered with a validated token.
+	 *
+	 * The password is accepted, saved and never returned. When the request
+	 * carries no credential at all nothing is touched and the surface keeps
+	 * whatever it had before.
+	 *
+	 * @param string           $scope   store|block.
+	 * @param \WP_REST_Request $request Request.
+	 * @return bool Whether credentials were saved.
+	 */
+	private static function save_smtp_credentials( string $scope, $request ): bool {
+		$fields = array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port' );
+		$values = array();
+		$given  = false;
+
+		foreach ( $fields as $field ) {
+			$value = $request->get_param( $field );
+
+			if ( null === $value ) {
+				continue;
+			}
+
+			$given            = true;
+			$values[ $field ] = WcForceAuthBlockSmtp::sanitize( $field, (string) $value );
+		}
+
+		if ( ! $given ) {
+			return false;
+		}
+
+		$prefix = ( 'block' === $scope )
+			? WcForceAuthBlockSmtp::OPTION_PREFIX
+			: WcForceAuthOtp::OPTION_PREFIX;
+
+		foreach ( $values as $field => $value ) {
+			update_option( $prefix . $field, $value, false );
+		}
+
+		update_option( $prefix . 'mail_delivery', 'smtp', false );
+
+		return true;
 	}
 
 	/**

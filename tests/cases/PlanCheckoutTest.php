@@ -390,6 +390,92 @@ class PlanCheckoutTest extends WpTestCase {
 		}
 	}
 
+	/**
+	 * Issue a valid token for a scope through the public flow.
+	 *
+	 * @param string $scope  store|block.
+	 * @param string $domain Domain.
+	 * @param string $pid    Product id.
+	 * @return array{token:string,email:string}
+	 */
+	private function issue_plan_token( string $scope, string $domain, string $pid ): array {
+		$email = $this->trackEmail( 'wcfa-plan-creds-' . uniqid() . '@wpengine.local' );
+
+		$this->send_plan_code( $scope, $email, $domain, $pid );
+		$code = $this->emailed_code( $this->last_subject );
+
+		$verified = WcForceAuthPlanCheckout::verify_code( $scope, $pid, $domain, $email, $code );
+		parse_str( (string) parse_url( (string) $verified['url'], PHP_URL_QUERY ), $query );
+
+		return array(
+			'token' => (string) $query['token'],
+			'email' => $email,
+		);
+	}
+
+	public function test_rest_route_fills_the_store_smtp_credentials_from_the_token(): void {
+		$issued = $this->issue_plan_token( 'store', 'www.site3.com.br', '193' );
+
+		$response = Wp::rest(
+			'/plan-token',
+			array(
+				'token'        => $issued['token'],
+				'smtp_host'    => 'smtp.linknacional.com.br',
+				'smtp_user'    => 'no-reply@www.site3.com.br',
+				'smtp_password' => 'segredo-do-smtp',
+				'smtp_port'    => '465',
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status(), 'the token is accepted' );
+		$this->assertTrue( ! empty( $response->get_data()['smtpSaved'] ), 'the route reports the credentials were saved' );
+		$this->assertTrue( ! array_key_exists( 'smtp_password', (array) $response->get_data() ), 'the password is never echoed back' );
+
+		$prefix = WcForceAuthOtp::OPTION_PREFIX;
+
+		$this->assertSame( 'smtp', get_option( $prefix . 'mail_delivery' ), 'the store switches to authenticated SMTP' );
+		$this->assertSame( 'smtp.linknacional.com.br', get_option( $prefix . 'smtp_host' ), 'the store host is stored' );
+		$this->assertSame( 'no-reply@www.site3.com.br', get_option( $prefix . 'smtp_user' ), 'the store user is stored' );
+		$this->assertSame( 'segredo-do-smtp', get_option( $prefix . 'smtp_password' ), 'the store password is stored' );
+		$this->assertSame( '465', get_option( $prefix . 'smtp_port' ), 'the store port is stored' );
+
+		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'the token is consumed' );
+	}
+
+	public function test_rest_route_fills_block_credentials_without_touching_the_store(): void {
+		$prefix = WcForceAuthOtp::OPTION_PREFIX;
+
+		update_option( $prefix . 'smtp_host', 'store.existing.local' );
+		update_option( $prefix . 'smtp_password', 'store-secret' );
+
+		$issued = $this->issue_plan_token( 'block', 'www.site4.com.br', '195' );
+
+		$response = Wp::rest(
+			'/plan-token',
+			array(
+				'token'        => $issued['token'],
+				'smtp_host'    => 'smtp.block.local',
+				'smtp_user'    => 'block@www.site4.com.br',
+				'smtp_password' => 'block-secret',
+				'smtp_port'    => '587',
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status(), 'the block token is accepted' );
+		$this->assertSame( 'block', $response->get_data()['scope'] ?? '', 'the matching scope is reported' );
+
+		$block = WcForceAuthBlockSmtp::OPTION_PREFIX;
+
+		$this->assertSame( 'smtp', get_option( $block . 'mail_delivery' ), 'the block switches to authenticated SMTP' );
+		$this->assertSame( 'smtp.block.local', get_option( $block . 'smtp_host' ), 'the block host is stored' );
+		$this->assertSame( 'block@www.site4.com.br', get_option( $block . 'smtp_user' ), 'the block user is stored' );
+		$this->assertSame( 'block-secret', get_option( $block . 'smtp_password' ), 'the block password is stored' );
+		$this->assertSame( '587', get_option( $block . 'smtp_port' ), 'the block port is stored' );
+
+		$this->assertSame( 'store.existing.local', get_option( $prefix . 'smtp_host' ), 'the store host is untouched' );
+		$this->assertSame( 'store-secret', get_option( $prefix . 'smtp_password' ), 'the store password is untouched' );
+	}
+
 	public function test_the_block_payload_carries_the_site_and_email(): void {
 		$this->as_admin();
 		$plan = (array) ( WcForceAuthBlockSmtp::payload()['planCheckout'] ?? array() );
