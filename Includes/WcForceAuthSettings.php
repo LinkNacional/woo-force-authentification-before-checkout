@@ -451,12 +451,13 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_sub_title'   => '',
 				'compact'           => true,
 				'input_description' => WcForceAuthSmtpCopy::password_hint(),
-				// A stored password is never printed back, so the field says so
-				// instead of leaving the user unsure whether it is set.
+				// A stored password is never printed back: the field only learns how
+				// long it is, so it can look filled (blue background + one asterisk
+				// per character) without the secret ever reaching the page.
 				'custom_attributes' => array(
-					'placeholder' => '' !== (string) get_option( $p . 'smtp_password', '' )
-						? WcForceAuthSmtpCopy::password_saved_placeholder()
-						: '',
+					'placeholder'               => ( strlen( (string) get_option( $p . 'smtp_password', '' ) ) > 0 ? str_repeat( '*', strlen( (string) get_option( $p . 'smtp_password', '' ) ) ) : '' ),
+					'data-wcfa-password-saved'  => strlen( (string) get_option( $p . 'smtp_password', '' ) ) > 0 ? '1' : '0',
+					'data-wcfa-password-length' => (string) strlen( (string) get_option( $p . 'smtp_password', '' ) ),
 				),
 			),
 			$p . 'smtp_port' => array(
@@ -516,6 +517,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			'testNonce'                => wp_create_nonce( self::AJAX_TEST_ACTION ),
 			'planCheckout'             => WcForceAuthPlanCheckout::script_data( 'store' ),
 			'passwordSavedPlaceholder' => WcForceAuthSmtpCopy::password_saved_placeholder(),
+			// Only the length travels: never the stored secret.
+			'passwordLength'           => strlen( (string) get_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_password', '' ) ),
 		);
 	}
 

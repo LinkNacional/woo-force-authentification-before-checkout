@@ -827,7 +827,8 @@ class WcForceAuthPlanCheckout {
 				'user'     => $config['user'],
 				'port'     => (string) $config['port'],
 			),
-			'hasPassword' => '' !== $config['password'],
+			'hasPassword'    => '' !== $config['password'],
+			'passwordLength' => strlen( (string) $config['password'] ),
 		);
 	}
 

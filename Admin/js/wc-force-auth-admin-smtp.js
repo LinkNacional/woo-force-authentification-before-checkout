@@ -311,20 +311,94 @@
 	}
 
 	/**
+	 * One asterisk per stored character.
+	 *
+	 * @param {number} length Length.
+	 * @return {string} Mask.
+	 */
+	function passwordMask(length) {
+		var n = parseInt(length, 10) || 0;
+
+		return new Array(n + 1).join('*');
+	}
+
+	/**
+	 * Marks the password field as filled (light blue background + mask) while
+	 * its value is empty and a stored password exists.
+	 *
+	 * @param {jQuery} $input Password input.
+	 */
+	function passwordRefresh($input) {
+		var length = parseInt($input.attr('data-wcfa-password-length'), 10) || 0;
+		var empty = '' === String($input.val() || '');
+
+		if (length > 0 && empty) {
+			$input.attr({
+				'data-wcfa-password-saved': '1',
+				placeholder: passwordMask(length),
+			});
+			return;
+		}
+
+		$input.attr({
+			'data-wcfa-password-saved': '0',
+			placeholder: '',
+		});
+	}
+
+	// Focusing drops the filled-like look so the user sees the empty field;
+	// leaving it empty (or deleting what was typed) brings the mask back.
+	$(document).on('focus', '[data-wcfa-password-length]', function () {
+		$(this).attr({
+			'data-wcfa-password-saved': '0',
+			placeholder: '',
+		});
+	});
+
+	$(document).on('blur', '[data-wcfa-password-length]', function () {
+		passwordRefresh($(this));
+	});
+
+	$(document).on('input', '[data-wcfa-password-length]', function () {
+		passwordRefresh($(this));
+	});
+
+	// Initial state of the password field: only the stored length comes from the
+	// screen config, never the secret itself.
+	$(function () {
+		var config = window.wcForceAuthSettings || {};
+		var prefix = config.prefix || 'wc_force_auth_otp_';
+		var $password = $('[name="' + prefix + 'smtp_password"]');
+
+		if (!$password.length) {
+			return;
+		}
+
+		if (!$password.attr('data-wcfa-password-length')) {
+			var length = (window.wcForceAuthSettings && window.wcForceAuthSettings.passwordLength) || 0;
+
+			$password.attr('data-wcfa-password-length', String(parseInt(length, 10) || 0));
+		}
+
+		passwordRefresh($password);
+	});
+
+	/**
 	 * Mirrors the credentials delivered by the webhook into the SMTP form.
 	 */
-	function watchApply(cfg, values, hasPassword) {
+	function watchApply(cfg, values, hasPassword, passwordLength) {
 		var prefix = (window.wcForceAuthSettings && window.wcForceAuthSettings.prefix) || 'wc_force_auth_otp_';
 		var map = { delivery: 'mail_delivery', host: 'smtp_host', user: 'smtp_user', port: 'smtp_port' };
 
 		// The password never comes back in the payload: the field only learns
-		// that one is stored, so it can hint "saved — leave empty to keep".
-		// The hint lives on the screen config, not on the plan sub-object.
+		// how long the stored secret is, so it can look filled without exposing it.
 		var $password = $('[name="' + prefix + 'smtp_password"]');
-		var savedHint = (window.wcForceAuthSettings && window.wcForceAuthSettings.passwordSavedPlaceholder) || '';
 
 		if ($password.length) {
-			$password.attr('placeholder', hasPassword ? savedHint : '');
+			var length = hasPassword ? (parseInt(passwordLength, 10) || 0) : 0;
+
+			$password.attr('data-wcfa-password-length', String(length));
+			passwordRefresh($password);
 		}
 
 		Object.keys(map).forEach(function (key) {
@@ -370,7 +444,7 @@
 				setWatchIndicator(false);
 				rememberCheckout('');
 				setReopenVisible(false);
-				watchApply(cfg, data.values || {}, !!data.hasPassword);
+				watchApply(cfg, data.values || {}, !!data.hasPassword, data.passwordLength || 0);
 				return;
 			}
 

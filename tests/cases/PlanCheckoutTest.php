@@ -599,6 +599,7 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertSame( 'site5@www.site5.com.br', $after['values']['user'] ?? '', 'the user is reported live' );
 		$this->assertSame( '587', (string) ( $after['values']['port'] ?? '' ), 'the port is reported live' );
 		$this->assertTrue( ! empty( $after['hasPassword'] ), 'the watch knows a password exists' );
+		$this->assertSame( strlen( 'secret-site5' ), (int) ( $after['passwordLength'] ?? 0 ), 'the watch reports the password length without the secret' );
 		$this->assertFalse( array_key_exists( 'password', (array) $after['values'] ), 'the password is never reported' );
 
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::watch_option( 'block' ) ) ), 'the flag is cleared when done' );

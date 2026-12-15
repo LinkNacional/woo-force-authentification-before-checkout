@@ -1677,3 +1677,11 @@ body.wcfa-preview-modal-open {
     width: 16px;
     height: 16px;
 }
+
+/* Password field when a secret is stored: the value is never printed back, so
+   the input looks filled (light blue + one asterisk per stored character) until
+   the user focuses or types. */
+input[type="password"].admin-layout-input[data-wcfa-password-saved="1"] {
+    background-color: #EAF3FB;
+    border-color: #4B91CC;
+}
