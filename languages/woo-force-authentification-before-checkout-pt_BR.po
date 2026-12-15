@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Force Authentification Before Checkout for WooCommerce 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-authentification-before-checkout\n"
-"POT-Creation-Date: 2026-12-15T15:10:49+00:00\n"
+"POT-Creation-Date: 2026-12-15T15:36:03+00:00\n"
 "PO-Revision-Date: 2026-10-02T19:55:45+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -64,7 +64,7 @@ msgid "Force"
 msgstr "Forçar"
 
 #: Admin/WcForceAuthMenu.php:101 Admin/WcForceAuthMenu.php:102
-#: Includes/WcForceAuth.php:226 Includes/WcForceAuthRedirectSettings.php:77
+#: Includes/WcForceAuth.php:225 Includes/WcForceAuthRedirectSettings.php:77
 msgid "Settings"
 msgstr "Configurações"
 
@@ -387,7 +387,6 @@ msgid "Only the store manager can change these settings."
 msgstr "Só o gerente da loja pode alterar estas configurações."
 
 #: Includes/WcForceAuthBlockPanel.php:268
-#: Includes/WcForceAuthPlanCheckout.php:945
 msgid "Code"
 msgstr "Código"
 
@@ -547,7 +546,7 @@ msgid "Save settings"
 msgstr "Salvar configurações"
 
 #: Includes/WcForceAuthBlockSmtp.php:170 Includes/WcForceAuthOtp.php:2252
-#: Includes/WcForceAuthPlanCheckout.php:951
+#: Includes/WcForceAuthPlanCheckout.php:783
 #: Includes/WcForceAuthSettingsPage.php:340
 msgid "Cancel"
 msgstr "Cancelar"
@@ -557,15 +556,13 @@ msgid "Settings saved."
 msgstr "Configurações salvas."
 
 #: Includes/WcForceAuthBlockSmtp.php:173
-#: Includes/WcForceAuthPlanCheckout.php:952
 msgid "Sending…"
 msgstr "Enviando…"
 
 #: Includes/WcForceAuthBlockSmtp.php:188 Includes/WcForceAuthBlockSmtp.php:223
 #: Includes/WcForceAuthLoginPage.php:367
-#: Includes/WcForceAuthPlanCheckout.php:541
-#: Includes/WcForceAuthPlanCheckout.php:567
-#: Includes/WcForceAuthPlanCheckout.php:842
+#: Includes/WcForceAuthPlanCheckout.php:406
+#: Includes/WcForceAuthPlanCheckout.php:680
 #: Includes/WcForceAuthSettings.php:756
 #: Includes/WcForceAuthSettingsPage.php:375
 msgid "Permission denied."
@@ -823,12 +820,12 @@ msgid "Email not registered."
 msgstr "E-mail não cadastrado."
 
 #. translators: %d: seconds to wait before requesting a new code.
-#: Includes/WcForceAuthOtp.php:1020 Includes/WcForceAuthPlanCheckout.php:326
+#: Includes/WcForceAuthOtp.php:1020
 #, php-format
 msgid "Please wait %d seconds before requesting a new code."
 msgstr "Aguarde %d segundos antes de solicitar um novo código."
 
-#: Includes/WcForceAuthOtp.php:1040 Includes/WcForceAuthPlanCheckout.php:360
+#: Includes/WcForceAuthOtp.php:1040
 msgid "Could not send the code. Please try again."
 msgstr "Não foi possível enviar o código. Tente novamente."
 
@@ -836,12 +833,7 @@ msgstr "Não foi possível enviar o código. Tente novamente."
 msgid "A one-time password (OTP) has been sent to your email."
 msgstr "Uma senha de uso único (OTP) foi enviada para o seu e-mail."
 
-#: Includes/WcForceAuthOtp.php:1442 Includes/WcForceAuthPlanCheckout.php:437
-#: Includes/WcForceAuthPlanCheckout.php:449
-#: Includes/WcForceAuthPlanCheckout.php:456
-#: Includes/WcForceAuthPlanCheckout.php:467
-#: Includes/WcForceAuthPlanCheckout.php:477
-#: Includes/WcForceAuthPlanCheckout.php:958
+#: Includes/WcForceAuthOtp.php:1442
 msgid "Invalid or expired code."
 msgstr "Código inválido ou expirado."
 
@@ -951,109 +943,88 @@ msgstr "Código de acesso OTP"
 msgid "One-time password (OTP) code sent to customers so they can sign in to their account."
 msgstr "Código de senha de uso único (OTP) enviado aos clientes para que possam acessar a própria conta."
 
-#: Includes/WcForceAuthPlanCheckout.php:291
-#: Includes/WcForceAuthPlanCheckout.php:957
+#: Includes/WcForceAuthPlanCheckout.php:249
+#: Includes/WcForceAuthPlanCheckout.php:275
+#: Includes/WcForceAuthPlanCheckout.php:788
 msgid "Enter a valid e-mail address."
 msgstr "Informe um e-mail válido."
 
-#: Includes/WcForceAuthPlanCheckout.php:298
-#: Includes/WcForceAuthPlanCheckout.php:956
+#: Includes/WcForceAuthPlanCheckout.php:256
+#: Includes/WcForceAuthPlanCheckout.php:787
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr "Informe um domínio válido, por exemplo www.site.com.br."
 
-#: Includes/WcForceAuthPlanCheckout.php:307
+#: Includes/WcForceAuthPlanCheckout.php:265
 msgid "The selected plan was not found."
 msgstr "O plano selecionado não foi encontrado."
 
-#: Includes/WcForceAuthPlanCheckout.php:385
-msgid "Your plan confirmation code: {code}"
-msgstr "Seu código de confirmação de plano: {code}"
+#: Includes/WcForceAuthPlanCheckout.php:276
+msgid "Could not validate the e-mail. Please try again."
+msgstr "Não foi possível validar o e-mail. Tente novamente."
 
-#. translators: %s: plan name.
-#: Includes/WcForceAuthPlanCheckout.php:397
-#, php-format
-msgid "Your confirmation code for the %s plan is below."
-msgstr "Seu código de confirmação do plano %s está abaixo."
-
-#: Includes/WcForceAuthPlanCheckout.php:403
-msgid "The code expires in 10 minutes. If you did not request it, ignore this message."
-msgstr "O código expira em 10 minutos. Se você não o solicitou, ignore esta mensagem."
-
-#: Includes/WcForceAuthPlanCheckout.php:647
+#: Includes/WcForceAuthPlanCheckout.php:485
 msgid "Origin not allowed."
 msgstr "Origem não permitida."
 
-#: Includes/WcForceAuthPlanCheckout.php:659
-#: Includes/WcForceAuthPlanCheckout.php:685
-#: Includes/WcForceAuthPlanCheckout.php:699
-#: Includes/WcForceAuthPlanCheckout.php:709
-#: Includes/WcForceAuthPlanCheckout.php:719
-#: Includes/WcForceAuthPlanCheckout.php:748
+#: Includes/WcForceAuthPlanCheckout.php:497
+#: Includes/WcForceAuthPlanCheckout.php:523
+#: Includes/WcForceAuthPlanCheckout.php:537
+#: Includes/WcForceAuthPlanCheckout.php:547
+#: Includes/WcForceAuthPlanCheckout.php:557
+#: Includes/WcForceAuthPlanCheckout.php:586
 msgid "Invalid or expired token."
 msgstr "Token inválido ou expirado."
 
-#: Includes/WcForceAuthPlanCheckout.php:936
+#: Includes/WcForceAuthPlanCheckout.php:772
 msgid "Authenticated SMTP plan"
 msgstr "Plano SMTP Autenticado"
 
-#: Includes/WcForceAuthPlanCheckout.php:937
+#: Includes/WcForceAuthPlanCheckout.php:773
 msgid "Inform the domain you will authenticate"
 msgstr "Informe o domínio que será autenticado"
 
-#: Includes/WcForceAuthPlanCheckout.php:938
+#: Includes/WcForceAuthPlanCheckout.php:774
 msgid "Only the root host, for example www.site.com.br."
 msgstr "Apenas o host raiz, por exemplo www.site.com.br."
 
-#: Includes/WcForceAuthPlanCheckout.php:940
+#: Includes/WcForceAuthPlanCheckout.php:776
 msgid "Inform your e-mail"
 msgstr "Informe o seu e-mail"
 
-#: Includes/WcForceAuthPlanCheckout.php:941
-msgid "We send a code to confirm this address is yours."
-msgstr "Enviamos um código para confirmar que este endereço é seu."
+#: Includes/WcForceAuthPlanCheckout.php:777
+msgid "We validate this e-mail address before opening the checkout."
+msgstr "Validamos este e-mail antes de abrir o checkout."
 
-#: Includes/WcForceAuthPlanCheckout.php:943
-msgid "Confirm the code sent to your e-mail"
-msgstr "Confirme o código enviado para o seu e-mail"
-
-#: Includes/WcForceAuthPlanCheckout.php:944
-msgid "Enter the 6-digit code."
-msgstr "Digite o código de 6 dígitos."
-
-#: Includes/WcForceAuthPlanCheckout.php:946
+#: Includes/WcForceAuthPlanCheckout.php:779
 msgid "Use this site"
 msgstr "Usar este site"
 
-#: Includes/WcForceAuthPlanCheckout.php:947
+#: Includes/WcForceAuthPlanCheckout.php:780
 msgid "Use my e-mail"
 msgstr "Usar meu e-mail"
 
-#: Includes/WcForceAuthPlanCheckout.php:948
+#: Includes/WcForceAuthPlanCheckout.php:781
 msgid "Continue"
 msgstr "Continuar"
 
-#: Includes/WcForceAuthPlanCheckout.php:949
-msgid "Confirm"
-msgstr "Confirmar"
-
-#: Includes/WcForceAuthPlanCheckout.php:950
+#: Includes/WcForceAuthPlanCheckout.php:782
 msgid "Back"
 msgstr "Voltar"
 
-#: Includes/WcForceAuthPlanCheckout.php:953
+#: Includes/WcForceAuthPlanCheckout.php:784
 msgid "Verifying…"
 msgstr "Verificando…"
 
-#: Includes/WcForceAuthPlanCheckout.php:954
+#: Includes/WcForceAuthPlanCheckout.php:785
 #: Includes/WcForceAuthSettings.php:400
 msgid "Open the checkout link"
 msgstr "Abrir o link de checkout"
 
-#: Includes/WcForceAuthPlanCheckout.php:955
-msgid "E-mail confirmed. Use the link below to finish the purchase."
-msgstr "E-mail confirmado. Use o link abaixo para concluir a compra."
+#: Includes/WcForceAuthPlanCheckout.php:786
+msgid "E-mail valid. Use the link below to finish the purchase."
+msgstr "E-mail válido. Use o link abaixo para finalizar a compra."
 
-#: Includes/WcForceAuthPlanCheckout.php:959
+#: Includes/WcForceAuthPlanCheckout.php:789
 msgid "Could not complete the request. Please try again."
 msgstr "Não foi possível concluir a solicitação. Tente novamente."
 
@@ -1553,6 +1524,28 @@ msgstr "Ocorreu um erro ao salvar as configurações."
 #: Includes/WcForceAuthSettingsPage.php:339
 msgid "Save"
 msgstr "Salvar"
+
+#~ msgid "Your plan confirmation code: {code}"
+#~ msgstr "Seu código de confirmação de plano: {code}"
+
+#, php-format
+#~ msgid "Your confirmation code for the %s plan is below."
+#~ msgstr "Seu código de confirmação do plano %s está abaixo."
+
+#~ msgid "The code expires in 10 minutes. If you did not request it, ignore this message."
+#~ msgstr "O código expira em 10 minutos. Se você não o solicitou, ignore esta mensagem."
+
+#~ msgid "We send a code to confirm this address is yours."
+#~ msgstr "Enviamos um código para confirmar que este endereço é seu."
+
+#~ msgid "Confirm the code sent to your e-mail"
+#~ msgstr "Confirme o código enviado para o seu e-mail"
+
+#~ msgid "Enter the 6-digit code."
+#~ msgstr "Digite o código de 6 dígitos."
+
+#~ msgid "Confirm"
+#~ msgstr "Confirmar"
 
 #, php-format
 #~ msgid "\"%s\" is currently the WooCommerce login page. Turning this on replaces it."

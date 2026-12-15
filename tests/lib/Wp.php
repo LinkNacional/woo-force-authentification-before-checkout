@@ -6,6 +6,7 @@ use Lkn\WcForceAuth\Includes\WcForceAuthBlockSmtp;
 use Lkn\WcForceAuth\Includes\WcForceAuthCheckoutSettings;
 use Lkn\WcForceAuth\Includes\WcForceAuthOtp;
 use Lkn\WcForceAuth\Includes\WcForceAuthLoginPage;
+use Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout;
 use Lkn\WcForceAuth\Includes\WcForceAuthRedirectSettings;
 use Lkn\WcForceAuth\Includes\WcForceAuthSettings;
 
@@ -49,6 +50,13 @@ class Wp {
 		// they have to be snapshotted too, or one case leaks them into the next.
 		foreach ( array_keys( WcForceAuthBlockSmtp::defaults() ) as $key ) {
 			$names[] = WcForceAuthBlockSmtp::OPTION_PREFIX . $key;
+		}
+
+		// The plan purchase flow stores a token and a watch flag per surface;
+		// snapshot them too so one test never leaks a pending purchase into the next.
+		foreach ( array( 'store', 'block' ) as $scope ) {
+			$names[] = WcForceAuthPlanCheckout::token_option( $scope );
+			$names[] = WcForceAuthPlanCheckout::watch_option( $scope );
 		}
 
 		// The login page is not a "config" option (it is a page id written by the

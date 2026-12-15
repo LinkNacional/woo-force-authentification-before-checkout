@@ -1114,7 +1114,7 @@
 	}
 
 	/**
-	 * The "Choose plan" multi-step dialog: domain, e-mail, code, checkout link.
+	 * The "Choose plan" multi-step dialog: domain, e-mail, checkout link.
 	 *
 	 * @param {Object}   props         Component props.
 	 * @param {Function} props.onClose Closes the dialog.
@@ -1145,10 +1145,6 @@
 		var emailState = useState( '' );
 		var email = emailState[ 0 ];
 		var setEmail = emailState[ 1 ];
-
-		var codeState = useState( '' );
-		var code = codeState[ 0 ];
-		var setCode = codeState[ 1 ];
 
 		var urlState = useState( '' );
 		var url = urlState[ 0 ];
@@ -1191,13 +1187,8 @@
 						return;
 					}
 
-					if ( action === flow.sendAction ) {
-						if ( response.data && response.data.domain ) {
-							setDomain( response.data.domain );
-						}
-
-						setStep( 'code' );
-						return;
+					if ( response.data && response.data.domain ) {
+						setDomain( response.data.domain );
 					}
 
 					setUrl( ( response.data && response.data.url ) || '' );
@@ -1235,24 +1226,7 @@
 					return;
 				}
 
-				post( flow.sendAction, flow.sendNonce, { domain: domain, email: email.trim() } );
-				return;
-			}
-
-			if ( 'code' === step ) {
-				var digits = code.replace( /\D/g, '' );
-
-				if ( ! /^\d{6}$/.test( digits ) ) {
-					setError( t.errorCode || '' );
-
-					return;
-				}
-
-				post( flow.verifyAction, flow.verifyNonce, {
-					domain: domain,
-					email: email.trim(),
-					code: digits,
-				} );
+				post( flow.validateAction, flow.validateNonce, { domain: domain, email: email.trim() } );
 			}
 		}
 
@@ -1322,23 +1296,6 @@
 					)
 				);
 			}
-		} else if ( 'code' === step ) {
-			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.codeHint ) );
-			fields.push( el( 'label', { key: 'label', className: 'wcfa-plan-modal__label' }, t.codeLabel ) );
-			fields.push(
-				el( 'input', {
-					key: 'code',
-					type: 'text',
-					inputMode: 'numeric',
-					maxLength: 6,
-					className: 'wcfa-plan-modal__input',
-					'data-field': 'code',
-					value: code,
-					onChange: function ( event ) {
-						setCode( event.target.value );
-					},
-				} )
-			);
 		} else {
 			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.linkReady ) );
 			fields.push(
@@ -1376,7 +1333,6 @@
 		var titles = {
 			domain: t.stepDomain,
 			email: t.stepEmail,
-			code: t.stepCode,
 			link: t.linkReady,
 		};
 
@@ -1397,7 +1353,7 @@
 			);
 		}
 
-		if ( 'email' === step || 'code' === step ) {
+		if ( 'email' === step ) {
 			actions.push(
 				el(
 					'button',
@@ -1407,7 +1363,7 @@
 						className: 'button',
 						disabled: busy,
 						onClick: function () {
-							setStep( 'code' === step ? 'email' : 'domain' );
+							setStep( 'domain' );
 						},
 					},
 					t.back
@@ -1426,7 +1382,7 @@
 						disabled: busy,
 						onClick: submit,
 					},
-					busy ? ( 'code' === step ? t.verifying : t.sending ) : ( 'code' === step ? t.confirm : t.continue )
+					busy ? t.verifying : t.continue
 				)
 			);
 		}

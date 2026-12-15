@@ -552,15 +552,6 @@
 			);
 		}
 
-		if (step === 'code') {
-			return (
-				'<h3 class="wcfa-plan-modal__title">' + i18n.stepCode + '</h3>' +
-				'<p class="wcfa-plan-modal__hint">' + i18n.codeHint + '</p>' +
-				'<label class="wcfa-plan-modal__label">' + i18n.codeLabel + '</label>' +
-				'<input type="text" inputmode="numeric" maxlength="6" class="wcfa-plan-modal__input" data-field="code" />'
-			);
-		}
-
 		return (
 			'<h3 class="wcfa-plan-modal__title">' + i18n.linkReady + '</h3>' +
 			'<a class="wcfa-plan-modal__link" data-field="checkout-link" href="#" target="_blank" rel="noopener noreferrer">' + i18n.openCheckout + '</a>'
@@ -580,7 +571,6 @@
 			productId: String($(this).data('plan-id') || ''),
 			domain: '',
 			email: '',
-			code: '',
 			url: stored,
 			busy: false,
 		};
@@ -617,20 +607,12 @@
 				$actions.append('<button type="button" class="button" data-action="cancel">' + (i18n.cancel || '') + '</button>');
 			}
 
-			if (state.step === 'email' || state.step === 'code') {
+			if (state.step === 'email') {
 				$actions.append('<button type="button" class="button" data-action="back">' + (i18n.back || '') + '</button>');
 			}
 
-			if (state.step === 'domain') {
+			if (state.step === 'domain' || state.step === 'email') {
 				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.continue || '') + '</button>');
-			} else if (state.step === 'email') {
-				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.continue || '') + '</button>');
-			} else if (state.step === 'code') {
-				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.confirm || '') + '</button>');
-			}
-
-			if (state.step === 'code') {
-				$modal.find('[data-field="code"]').val(state.code).trigger('focus');
 			}
 		}
 
@@ -643,12 +625,12 @@
 			$modal.find('button').prop('disabled', on);
 		}
 
-		function sendCode() {
+		function validateEmail() {
 			busy(true);
 
 			post(cfg.ajaxUrl, {
-				action: cfg.sendAction,
-				_ajax_nonce: cfg.sendNonce,
+				action: cfg.validateAction,
+				_ajax_nonce: cfg.validateNonce,
 				scope: cfg.scope,
 				product_id: state.productId,
 				domain: state.domain,
@@ -663,30 +645,6 @@
 
 				if (response.data && response.data.domain) {
 					state.domain = response.data.domain;
-				}
-
-				state.step = 'code';
-				render();
-			});
-		}
-
-		function verifyCode() {
-			busy(true);
-
-			post(cfg.ajaxUrl, {
-				action: cfg.verifyAction,
-				_ajax_nonce: cfg.verifyNonce,
-				scope: cfg.scope,
-				product_id: state.productId,
-				domain: state.domain,
-				email: state.email,
-				code: state.code,
-			}, function (response) {
-				busy(false);
-
-				if (!response || !response.success) {
-					fail(response && response.data && response.data.message ? response.data.message : i18n.error);
-					return;
 				}
 
 				state.url = (response.data && response.data.url) || '';
@@ -728,7 +686,7 @@
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {
-			state.step = state.step === 'code' ? 'email' : 'domain';
+			state.step = 'domain';
 			render();
 		});
 
@@ -758,20 +716,7 @@
 				}
 
 				state.email = String($modal.find('[data-field="email"]').val()).trim();
-				sendCode();
-				return;
-			}
-
-			if (state.step === 'code') {
-				var code = String($modal.find('[data-field="code"]').val() || '').replace(/\D/g, '');
-
-				if (!/^\d{6}$/.test(code)) {
-					fail(i18n.errorCode);
-					return;
-				}
-
-				state.code = code;
-				verifyCode();
+				validateEmail();
 			}
 		});
 

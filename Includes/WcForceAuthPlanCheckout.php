@@ -7,33 +7,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The "Choose plan" purchase flow: domain, e-mail, OTP code, token and the
+ * The "Choose plan" purchase flow: domain, e-mail validation, token and the
  * signed checkout link.
  *
  * The purchase starts on one of the plan cards shown on the plugin screen or
  * in the Gutenberg block editor. The customer confirms the domain they will
- * authenticate, proves ownership of the e-mail with a one-time code and gets
- * back a checkout link carrying a temporary token. Link Nacional's WHMCS
- * receives that token and calls the open REST route to validate it; a valid
- * validation consumes the token so it cannot be replayed.
+ * authenticate, the e-mail is validated by the Link Nacional API (syntax, MX
+ * and reachability) and the customer gets back a checkout link carrying a
+ * temporary token. Link Nacional's WHMCS receives that token and calls the
+ * open REST route to validate it; a valid validation consumes the token so it
+ * cannot be replayed.
  *
  * The plugin screen and the block editor are separate resources: each one has
- * its own scope, its own pending code and its own token option. The two never
- * read or overwrite each other.
+ * its own scope and its own token option. The two never read or overwrite each
+ * other.
  *
  * @package Lkn\WcForceAuth
  */
 class WcForceAuthPlanCheckout {
 
 	/**
-	 * AJAX action that sends the purchase confirmation code.
+	 * AJAX action that validates the e-mail and returns the checkout link.
 	 */
-	public const AJAX_SEND = 'wc_force_auth_plan_send_code';
-
-	/**
-	 * AJAX action that verifies the code and returns the checkout link.
-	 */
-	public const AJAX_VERIFY = 'wc_force_auth_plan_verify_code';
+	public const AJAX_VALIDATE = 'wc_force_auth_plan_validate_email';
 
 	/**
 	 * AJAX action that watches for the credentials delivered by the webhook.
@@ -68,24 +64,14 @@ class WcForceAuthPlanCheckout {
 	public const CHECKOUT_BASE = 'https://cliente.linknacional.com.br/cart.php';
 
 	/**
-	 * Default seconds between two code requests for the same address.
-	 */
-	public const RESEND_INTERVAL = 30;
-
-	/**
-	 * Minutes a purchase code stays valid.
-	 */
-	public const CODE_TTL_MINUTES = 10;
-
-	/**
 	 * Minutes a generated token stays valid.
 	 */
 	public const TOKEN_TTL_MINUTES = 15;
 
 	/**
-	 * Maximum verification attempts per pending code.
+	 * Link Nacional API that validates an e-mail address.
 	 */
-	public const MAX_ATTEMPTS = 5;
+	public const VALIDATE_EMAIL_URL = 'https://api.linknacional.com/v1/validate/email_info';
 
 	/**
 	 * Hosts allowed to call the open token route.
@@ -110,19 +96,6 @@ class WcForceAuthPlanCheckout {
 		$scope = is_string( $scope ) ? $scope : '';
 
 		return in_array( $scope, self::SCOPES, true ) ? $scope : 'store';
-	}
-
-	/**
-	 * Option that holds the pending code of a scope/e-mail pair.
-	 *
-	 * @param string $scope Scope.
-	 * @param string $email E-mail address.
-	 * @return string
-	 */
-	public static function code_option( string $scope, string $email ): string {
-		$scope = self::normalize_scope( $scope );
-
-		return 'wc_force_auth_plan_code_' . $scope . '_' . md5( strtolower( $email ) );
 	}
 
 	/**
@@ -157,7 +130,7 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
-	 * Hash used for stored codes and stored tokens.
+	 * Hash used for stored tokens.
 	 *
 	 * The plain value never touches the database: the option keeps the hash.
 	 *
@@ -251,27 +224,12 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
-	 * Generate a numeric code of the given length.
+	 * Validate a customer e-mail through the Link Nacional API and issue the
+	 * signed checkout link.
 	 *
-	 * @param int $length Digits.
-	 * @return string
-	 */
-	private static function generate_code( int $length = 6 ): string {
-		$code = '';
-
-		for ( $i = 0; $i < $length; $i++ ) {
-			$code .= (string) random_int( 0, 9 );
-		}
-
-		return $code;
-	}
-
-	/**
-	 * Send a purchase confirmation code and remember the pending choice.
-	 *
-	 * Any token the same surface had generated before is dropped: starting the
-	 * flow again (another card, another e-mail, a closed and reopened page)
-	 * issues a new token later on instead of reviving the old link.
+	 * The API check replaces the old confirmation code: syntax, MX records and
+	 * reachability are validated before the token is issued. A new validation
+	 * on the same surface retires the token issued by a previous one.
 	 *
 	 * @param string $scope  store|block.
 	 * @param mixed  $pid    Product id.
@@ -279,7 +237,7 @@ class WcForceAuthPlanCheckout {
 	 * @param mixed  $email  Raw e-mail.
 	 * @return array<string,mixed>
 	 */
-	public static function send_code( $scope, $pid, $domain, $email ): array {
+	public static function validate_email( $scope, $pid, $domain, $email ): array {
 		$scope  = self::normalize_scope( $scope );
 		$pid    = sanitize_text_field( (string) $pid );
 		$domain = self::sanitize_domain( $domain );
@@ -308,178 +266,16 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
-		$option  = self::code_option( $scope, $email );
-		$existing = get_option( $option );
-		$now      = time();
-		$interval = (int) apply_filters( 'wc_force_auth_plan_resend_interval', self::RESEND_INTERVAL, $scope );
+		$check = self::email_check_api( $email );
 
-		if ( is_array( $existing ) && ! empty( $existing['last_sent'] ) ) {
-			$wait = $interval - ( $now - (int) $existing['last_sent'] );
-
-			if ( $wait > 0 ) {
-				return array(
-					'success'   => false,
-					'code'      => 'wcfa_rate_limited',
-					'resend_in' => $wait,
-					'message'   => sprintf(
-						/* translators: %d: seconds to wait before requesting a new code. */
-						__( 'Please wait %d seconds before requesting a new code.', 'woo-force-authentification-before-checkout' ),
-						$wait
-					),
-				);
-			}
-		}
-
-		$code = self::generate_code( 6 );
-
-		update_option(
-			$option,
-			array(
-				'code_hash'   => self::hash_token( $code ),
-				'email'       => strtolower( $email ),
-				'domain'      => $domain,
-				// The stored text can be rewritten by a Live Link host fix
-				// (tunnel host -> local host); the hash is what the code was
-				// requested with, so the verification trusts it.
-				'domain_hash' => self::hash_token( $domain ),
-				'product_id'  => $pid,
-				'expires_at' => $now + ( self::CODE_TTL_MINUTES * 60 ),
-				'attempts'   => 0,
-				'last_sent'  => $now,
-				'created_at' => $now,
-			),
-			false
-		);
-
-		// A new attempt on this surface retires the token issued by a previous one.
-		delete_option( self::token_option( $scope ) );
-
-		if ( ! self::send_code_email( $scope, $email, $code, $plan ) ) {
+		if ( 'valid' !== $check ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Could not send the code. Please try again.', 'woo-force-authentification-before-checkout' ),
+				'message' => ( 'invalid' === $check )
+					? __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' )
+					: __( 'Could not validate the e-mail. Please try again.', 'woo-force-authentification-before-checkout' ),
 			);
 		}
-
-		return array(
-			'success'   => true,
-			'domain'    => $domain,
-			'email'     => $email,
-			'resend_in' => $interval,
-			'expires_in' => self::CODE_TTL_MINUTES * 60,
-		);
-	}
-
-	/**
-	 * Deliver the purchase code e-mail.
-	 *
-	 * @param string              $scope store|block.
-	 * @param string              $email Recipient.
-	 * @param string              $code  Plain code.
-	 * @param array<string,mixed> $plan  Chosen plan.
-	 * @return bool
-	 */
-	private static function send_code_email( string $scope, string $email, string $code, array $plan ): bool {
-		$subject = apply_filters(
-			'wc_force_auth_plan_code_subject',
-			__( 'Your plan confirmation code: {code}', 'woo-force-authentification-before-checkout' ),
-			$code,
-			$scope
-		);
-
-		$subject = str_replace( '{code}', $code, (string) $subject );
-
-		$body = implode(
-			"\n",
-			array(
-				sprintf(
-					/* translators: %s: plan name. */
-					__( 'Your confirmation code for the %s plan is below.', 'woo-force-authentification-before-checkout' ),
-					(string) ( $plan['name'] ?? '' )
-				),
-				'',
-				$code,
-				'',
-				__( 'The code expires in 10 minutes. If you did not request it, ignore this message.', 'woo-force-authentification-before-checkout' ),
-			)
-		);
-
-		$smtp = WcForceAuthSmtpMailer::instance();
-		$smtp->arm( $scope );
-
-		try {
-			return (bool) wp_mail( $email, $subject, $body );
-		} finally {
-			$smtp->disarm();
-		}
-	}
-
-	/**
-	 * Verify the purchase code and issue the signed checkout link.
-	 *
-	 * @param string $scope  store|block.
-	 * @param mixed  $pid    Product id.
-	 * @param mixed  $domain Raw domain.
-	 * @param mixed  $email  Raw e-mail.
-	 * @param mixed  $code   Submitted code.
-	 * @return array<string,mixed>
-	 */
-	public static function verify_code( $scope, $pid, $domain, $email, $code ): array {
-		$scope  = self::normalize_scope( $scope );
-		$pid    = sanitize_text_field( (string) $pid );
-		$domain = self::sanitize_domain( $domain );
-		$email  = sanitize_email( (string) $email );
-		$code   = sanitize_text_field( (string) $code );
-
-		if ( ! preg_match( '/^\d{6}$/', $code ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
-			);
-		}
-
-		$option = self::code_option( $scope, $email );
-		$data   = get_option( $option );
-
-		if ( ! is_array( $data ) || (int) ( $data['expires_at'] ?? 0 ) < time() ) {
-			delete_option( $option );
-
-			return array(
-				'success' => false,
-				'message' => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
-			);
-		}
-
-		if ( ! self::domain_matches( $domain, $data ) || $pid !== (string) ( $data['product_id'] ?? '' ) ) {
-			return array(
-				'success' => false,
-				'message' => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
-			);
-		}
-
-		$attempts = (int) ( $data['attempts'] ?? 0 ) + 1;
-
-		if ( $attempts > self::MAX_ATTEMPTS ) {
-			delete_option( $option );
-
-			return array(
-				'success' => false,
-				'message' => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
-			);
-		}
-
-		if ( ! hash_equals( (string) $data['code_hash'], self::hash_token( $code ) ) ) {
-			$data['attempts'] = $attempts;
-			update_option( $option, $data, false );
-
-			return array(
-				'success' => false,
-				'message' => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
-			);
-		}
-
-		// The code is single use.
-		delete_option( $option );
 
 		$token = bin2hex( random_bytes( 16 ) );
 
@@ -492,17 +288,86 @@ class WcForceAuthPlanCheckout {
 				'domain_hash' => self::hash_token( $domain ),
 				'email'       => strtolower( $email ),
 				'product_id'  => $pid,
-				'created_at' => time(),
-				'expires_at' => time() + ( self::TOKEN_TTL_MINUTES * 60 ),
+				'created_at'  => time(),
+				'expires_at'  => time() + ( self::TOKEN_TTL_MINUTES * 60 ),
 			),
 			false
 		);
 
 		return array(
 			'success' => true,
+			'domain'  => $domain,
+			'email'   => $email,
 			'token'   => $token,
 			'url'     => self::checkout_url( $pid, $domain, $email, $token ),
 		);
+	}
+
+	/**
+	 * Ask the Link Nacional API whether an e-mail can receive messages.
+	 *
+	 * The API answers 200 with status true and syntax/MX/reachability details,
+	 * 400/404 for an invalid address, 500 when its own lookup fails; a
+	 * transport error or any other shape means the service is unavailable.
+	 *
+	 * @param string $email Sanitized e-mail.
+	 * @return string valid|invalid|error
+	 */
+	private static function email_check_api( string $email ): string {
+		$url = add_query_arg(
+			array( 'to_email' => $email ),
+			self::VALIDATE_EMAIL_URL
+		);
+
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout' => 15,
+				'headers' => array( 'Accept' => 'application/json' ),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return 'error';
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+
+		if ( 400 === $code || 404 === $code ) {
+			return 'invalid';
+		}
+
+		if ( 200 !== $code ) {
+			return 'error';
+		}
+
+		$payload = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+
+		if ( ! is_array( $payload ) ) {
+			return 'error';
+		}
+
+		if ( empty( $payload['status'] ) || empty( $payload['data'] ) || ! is_array( $payload['data'] ) ) {
+			$message = isset( $payload['message'] ) ? (string) $payload['message'] : '';
+
+			return false !== stripos( $message, 'invalid' ) ? 'invalid' : 'error';
+		}
+
+		$data   = $payload['data'];
+		$syntax = isset( $data['syntax'] ) && is_array( $data['syntax'] ) ? $data['syntax'] : array();
+		$mx     = isset( $data['mx'] ) && is_array( $data['mx'] ) ? $data['mx'] : array();
+		$reach  = isset( $data['is_reachable'] ) ? strtolower( (string) $data['is_reachable'] ) : '';
+
+		$valid_syntax = ! empty( $syntax['is_valid_syntax'] );
+		$accepts_mail = ! empty( $mx['accepts_mail'] );
+
+		if ( ! $valid_syntax || ! $accepts_mail || 'invalid' === $reach ) {
+			return 'invalid';
+		}
+
+		// safe, risky (catch-all) and unknown all mean the domain accepts mail;
+		// only an explicit invalid mailbox stops the checkout.
+		return in_array( $reach, array( 'safe', 'risky', 'unknown' ), true ) ? 'valid' : 'error';
 	}
 
 	/**
@@ -532,50 +397,23 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
-	 * AJAX handler: send the purchase confirmation code.
+	 * AJAX handler: validate the e-mail and return the checkout link.
 	 *
 	 * Hook: wp_ajax_<action>.
 	 */
-	public function ajax_send_code(): void {
+	public function ajax_validate_email(): void {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'woo-force-authentification-before-checkout' ) ) );
 		}
 
-		check_ajax_referer( self::AJAX_SEND );
+		check_ajax_referer( self::AJAX_VALIDATE );
 
 		$scope  = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'store';
 		$pid    = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
 		$domain = isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( $_POST['domain'] ) ) : '';
 		$email  = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
 
-		$result = self::send_code( $scope, $pid, $domain, $email );
-
-		if ( empty( $result['success'] ) ) {
-			wp_send_json_error( $result );
-		}
-
-		wp_send_json_success( $result );
-	}
-
-	/**
-	 * AJAX handler: verify the code and return the checkout link.
-	 *
-	 * Hook: wp_ajax_<action>.
-	 */
-	public function ajax_verify_code(): void {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'woo-force-authentification-before-checkout' ) ) );
-		}
-
-		check_ajax_referer( self::AJAX_VERIFY );
-
-		$scope  = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'store';
-		$pid    = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
-		$domain = isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( $_POST['domain'] ) ) : '';
-		$email  = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
-		$code   = isset( $_POST['code'] ) ? sanitize_text_field( wp_unslash( $_POST['code'] ) ) : '';
-
-		$result = self::verify_code( $scope, $pid, $domain, $email, $code );
+		$result = self::validate_email( $scope, $pid, $domain, $email );
 
 		if ( empty( $result['success'] ) ) {
 			wp_send_json_error( $result );
@@ -920,10 +758,8 @@ class WcForceAuthPlanCheckout {
 
 		return array(
 			'scope'        => $scope,
-			'sendAction'   => self::AJAX_SEND,
-			'verifyAction' => self::AJAX_VERIFY,
-			'sendNonce'    => wp_create_nonce( self::AJAX_SEND ),
-			'verifyNonce'  => wp_create_nonce( self::AJAX_VERIFY ),
+			'validateAction' => self::AJAX_VALIDATE,
+			'validateNonce'  => wp_create_nonce( self::AJAX_VALIDATE ),
 			'watchAction'  => self::AJAX_WATCH,
 			'watchNonce'   => wp_create_nonce( self::AJAX_WATCH ),
 			'watchInterval' => self::WATCH_INTERVAL_MS,
@@ -938,24 +774,18 @@ class WcForceAuthPlanCheckout {
 				'domainHint'   => __( 'Only the root host, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'domainPlaceholder' => 'www.site.com.br',
 				'stepEmail'    => __( 'Inform your e-mail', 'woo-force-authentification-before-checkout' ),
-				'emailHint'    => __( 'We send a code to confirm this address is yours.', 'woo-force-authentification-before-checkout' ),
+				'emailHint'    => __( 'We validate this e-mail address before opening the checkout.', 'woo-force-authentification-before-checkout' ),
 				'emailPlaceholder' => 'you@site.com.br',
-				'stepCode'     => __( 'Confirm the code sent to your e-mail', 'woo-force-authentification-before-checkout' ),
-				'codeHint'     => __( 'Enter the 6-digit code.', 'woo-force-authentification-before-checkout' ),
-				'codeLabel'    => __( 'Code', 'woo-force-authentification-before-checkout' ),
 				'useSite'      => __( 'Use this site', 'woo-force-authentification-before-checkout' ),
 				'useEmail'     => __( 'Use my e-mail', 'woo-force-authentification-before-checkout' ),
 				'continue'     => __( 'Continue', 'woo-force-authentification-before-checkout' ),
-				'confirm'      => __( 'Confirm', 'woo-force-authentification-before-checkout' ),
 				'back'         => __( 'Back', 'woo-force-authentification-before-checkout' ),
 				'cancel'       => __( 'Cancel', 'woo-force-authentification-before-checkout' ),
-				'sending'      => __( 'Sending…', 'woo-force-authentification-before-checkout' ),
 				'verifying'    => __( 'Verifying…', 'woo-force-authentification-before-checkout' ),
 				'openCheckout' => __( 'Open the checkout link', 'woo-force-authentification-before-checkout' ),
-				'linkReady'    => __( 'E-mail confirmed. Use the link below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
+				'linkReady'    => __( 'E-mail valid. Use the link below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
-				'errorCode'    => __( 'Invalid or expired code.', 'woo-force-authentification-before-checkout' ),
 				'error'        => __( 'Could not complete the request. Please try again.', 'woo-force-authentification-before-checkout' ),
 			),
 		);
