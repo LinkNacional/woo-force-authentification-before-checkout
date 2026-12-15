@@ -80,6 +80,31 @@ class SmtpPlansTest extends WpTestCase {
 		);
 	}
 
+	/**
+	 * The five features chosen for the cards: short, decision-helping and the
+	 * same on every plan (the plans differ by sending volume, shown separately).
+	 *
+	 * @return string[]
+	 */
+	private function card_features(): array {
+		return array(
+			'Live guided setup',
+			'Premium shared IP',
+			'Reports dashboard',
+			'SPF, DKIM and DMARC authentication',
+			'No commitment',
+		);
+	}
+
+	public function test_each_card_shows_at_most_five_curated_features(): void {
+		foreach ( WcForceAuthSettings::smtp_plans() as $i => $plan ) {
+			$feats = array_values( (array) ( $plan['feats'] ?? array() ) );
+
+			$this->assertSame( $this->card_features(), $feats, 'plan ' . $i . ' carries the five curated features' );
+			$this->assertTrue( count( $feats ) <= 5, 'plan ' . $i . ' never lists more than five features' );
+		}
+	}
+
 	public function test_no_mock_plan_value_survives(): void {
 		$files = array(
 			WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Includes/WcForceAuthSettings.php',

@@ -2,11 +2,9 @@
 # This file is distributed under the GPLv3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Force Authentification Before Checkout for WooCommerce "
-"1.6.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-"
-"authentification-before-checkout\n"
-"POT-Creation-Date: 2026-10-22T16:23:56+00:00\n"
+"Project-Id-Version: Force Authentification Before Checkout for WooCommerce 1.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-authentification-before-checkout\n"
+"POT-Creation-Date: 2026-12-15T15:10:49+00:00\n"
 "PO-Revision-Date: 2026-10-02T19:55:45+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -25,12 +23,8 @@ msgstr "Force Authentification Before Checkout for WooCommerce"
 
 #. Description of the plugin
 #: woo-force-authentification-before-checkout.php
-msgid ""
-"Force customer to log in or register before checkout, with optional email "
-"OTP authentication."
-msgstr ""
-"Force o cliente a fazer login ou se registrar antes da finalização, com "
-"autenticação OTP por e-mail opcional."
+msgid "Force customer to log in or register before checkout, with optional email OTP authentication."
+msgstr "Force o cliente a fazer login ou se registrar antes da finalização, com autenticação OTP por e-mail opcional."
 
 #. Author of the plugin
 #: woo-force-authentification-before-checkout.php
@@ -54,13 +48,8 @@ msgstr "Force Authentification Before Checkout for WooCommerce:"
 #. translators: %s: URL of the "Account & Privacy" settings page.
 #: Admin/WcForceAuthAdmin.php:81
 #, php-format
-msgid ""
-"customer registration on the \"My account\" page is disabled. <a "
-"href=\"%s\">Enable it</a> so customers can create an account before checkout."
-msgstr ""
-"o cadastro de clientes na página \"Minha conta\" está desativado. <a "
-"href=\"%s\">Ative-o</a> para que os clientes possam criar uma conta antes da "
-"finalização."
+msgid "customer registration on the \"My account\" page is disabled. <a href=\"%s\">Enable it</a> so customers can create an account before checkout."
+msgstr "o cadastro de clientes na página \"Minha conta\" está desativado. <a href=\"%s\">Ative-o</a> para que os clientes possam criar uma conta antes da finalização."
 
 #: Admin/WcForceAuthMenu.php:70
 msgid "Authentification"
@@ -75,11 +64,11 @@ msgid "Force"
 msgstr "Forçar"
 
 #: Admin/WcForceAuthMenu.php:101 Admin/WcForceAuthMenu.php:102
-#: Includes/WcForceAuth.php:204 Includes/WcForceAuthRedirectSettings.php:77
+#: Includes/WcForceAuth.php:226 Includes/WcForceAuthRedirectSettings.php:77
 msgid "Settings"
 msgstr "Configurações"
 
-#: Admin/WcForceAuthMenu.php:111 Includes/WcForceAuthSettings.php:81
+#: Admin/WcForceAuthMenu.php:111 Includes/WcForceAuthSettings.php:86
 msgid "Email OTP"
 msgstr "OTP por e-mail"
 
@@ -91,9 +80,7 @@ msgstr "OTP"
 #: Includes/templates/emails/wc-force-auth-otp.php:58
 #: Includes/templates/otp-email-template.php:76
 msgid "Tip: tap or click the code once to select all of it, then copy."
-msgstr ""
-"Dica: toque ou clique uma vez sobre o código para selecioná-lo por completo "
-"e depois copie."
+msgstr "Dica: toque ou clique uma vez sobre o código para selecioná-lo por completo e depois copie."
 
 #: Includes/templates/emails/block/wc-force-auth-otp.php:38
 #: Includes/templates/emails/wc-force-auth-otp.php:62
@@ -122,13 +109,13 @@ msgid "This code expires in %d minute(s). Do not share it with anyone."
 msgstr "Este código expira em %d minuto(s). Não compartilhe com ninguém."
 
 #: Includes/templates/myaccount/form-login.php:43
-#: Includes/WcForceAuthOtp.php:155 Includes/WcForceAuthOtp.php:163
-#: Includes/WcForceAuthOtp.php:213
+#: Includes/WcForceAuthOtp.php:161 Includes/WcForceAuthOtp.php:169
+#: Includes/WcForceAuthOtp.php:219
 msgid "Register"
 msgstr "Cadastre-se"
 
 #: Includes/templates/myaccount/form-login.php:44
-#: Includes/WcForceAuthOtp.php:156
+#: Includes/WcForceAuthOtp.php:162
 msgid "Create your account with your email and a password."
 msgstr "Crie sua conta com seu e-mail e uma senha."
 
@@ -141,25 +128,22 @@ msgstr "Obrigatório"
 #: Includes/templates/myaccount/form-login.php:118
 #: Includes/templates/WcForceAuthTextEditor.php:253
 msgid "A link to set a new password will be sent to your email address."
-msgstr ""
-"Um link para definir uma nova senha será enviado para o seu endereço de e-"
-"mail."
+msgstr "Um link para definir uma nova senha será enviado para o seu endereço de e-mail."
 
-#: Includes/templates/otp-email-template.php:33 Includes/WcForceAuthOtp.php:176
-#: Includes/WcForceAuthOtp.php:1293 Includes/WcForceAuthOtpEmail.php:136
+#: Includes/templates/otp-email-template.php:33 Includes/WcForceAuthOtp.php:182
+#: Includes/WcForceAuthOtp.php:1324 Includes/WcForceAuthOtpEmail.php:136
 msgid "Your access code"
 msgstr "Seu código de acesso"
 
-#: Includes/templates/otp-email-template.php:36 Includes/WcForceAuthOtp.php:177
-#: Includes/WcForceAuthOtp.php:1297 Includes/WcForceAuthOtpEmail.php:209
+#: Includes/templates/otp-email-template.php:36 Includes/WcForceAuthOtp.php:183
+#: Includes/WcForceAuthOtp.php:1328 Includes/WcForceAuthOtpEmail.php:209
 msgid "Use the code below to access your account:"
 msgstr "Use o código abaixo para acessar sua conta:"
 
-#: Includes/templates/otp-email-template.php:39 Includes/WcForceAuthOtp.php:178
-#: Includes/WcForceAuthOtp.php:1301 Includes/WcForceAuthOtpEmail.php:210
+#: Includes/templates/otp-email-template.php:39 Includes/WcForceAuthOtp.php:184
+#: Includes/WcForceAuthOtp.php:1332 Includes/WcForceAuthOtpEmail.php:210
 msgid "If you did not request this code, you can safely ignore this email."
-msgstr ""
-"Se você não solicitou este código, pode ignorar este e-mail com segurança."
+msgstr "Se você não solicitou este código, pode ignorar este e-mail com segurança."
 
 #: Includes/templates/WcForceAuthAdminSettingLinkCard.php:32
 msgid "Documentation"
@@ -189,19 +173,24 @@ msgstr "WhatsApp"
 msgid "Telegram"
 msgstr "Telegram"
 
-#: Includes/templates/WcForceAuthSettingsJoined.php:170
-#: Includes/templates/WcForceAuthSettingsLayout.php:315
+#: Includes/templates/WcForceAuthSettingsJoined.php:190
+#: Includes/templates/WcForceAuthSettingsLayout.php:385
 msgid "Last file uploaded:"
 msgstr "Último arquivo enviado:"
 
-#: Includes/templates/WcForceAuthSettingsJoined.php:181
-#: Includes/templates/WcForceAuthSettingsLayout.php:328
+#: Includes/templates/WcForceAuthSettingsJoined.php:210
+#: Includes/templates/WcForceAuthSettingsLayout.php:315
+msgid "Importar Cloud SMTP"
+msgstr "Importar Cloud SMTP"
+
+#: Includes/templates/WcForceAuthSettingsJoined.php:222
+#: Includes/templates/WcForceAuthSettingsLayout.php:398
 msgid "Visualizar"
 msgstr "Visualizar"
 
-#: Includes/templates/WcForceAuthSettingsJoined.php:194
-#: Includes/templates/WcForceAuthSettingsLayout.php:341
-#: Includes/WcForceAuthBlockPanel.php:271
+#: Includes/templates/WcForceAuthSettingsJoined.php:235
+#: Includes/templates/WcForceAuthSettingsLayout.php:411
+#: Includes/WcForceAuthBlockPanel.php:298
 msgid "Use the 'My account' page"
 msgstr "Usar a página 'Minha conta'"
 
@@ -213,70 +202,54 @@ msgstr "Anterior"
 msgid "Next"
 msgstr "Próximo"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:390
-#: Includes/templates/WcForceAuthSettingsLayout.php:392
+#: Includes/templates/WcForceAuthSettingsLayout.php:486
+#: Includes/templates/WcForceAuthSettingsLayout.php:488
 msgid "Preview"
 msgstr "Prévia"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:393
+#: Includes/templates/WcForceAuthSettingsLayout.php:489
 msgid "Close"
 msgstr "Fechar"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:401
+#: Includes/templates/WcForceAuthSettingsLayout.php:497
 msgid "Save changes"
 msgstr "Salvar alterações"
 
 #. translators: 1: plugin name and version, 2: WooCommerce version.
-#: Includes/templates/WcForceAuthSettingsLayout.php:418
+#: Includes/templates/WcForceAuthSettingsLayout.php:514
 #, php-format
 msgid "%1$s | WooCommerce v%2$s"
 msgstr "%1$s | WooCommerce v%2$s"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:429
+#: Includes/templates/WcForceAuthSettingsLayout.php:525
 msgid "NEW: Email OTP Authentication"
 msgstr "NOVO: Autenticação OTP por e-mail"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:432
-msgid ""
-"Let customers sign in and register with a one-time password sent to their "
-"email — no password required."
-msgstr ""
-"Permita que os clientes façam login e se cadastrem com uma senha de uso "
-"único enviada por e-mail — sem precisar de senha."
+#: Includes/templates/WcForceAuthSettingsLayout.php:528
+msgid "Let customers sign in and register with a one-time password sent to their email — no password required."
+msgstr "Permita que os clientes façam login e se cadastrem com uma senha de uso único enviada por e-mail — sem precisar de senha."
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:439
+#: Includes/templates/WcForceAuthSettingsLayout.php:535
 msgid "NEW: Modern Settings Interface"
 msgstr "NOVO: Interface de configurações moderna"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:442
-msgid ""
-"A brand-new, clean and organized settings screen, built for a faster and "
-"simpler configuration."
-msgstr ""
-"Uma tela de configurações totalmente nova, limpa e organizada, feita para "
-"uma configuração mais rápida e simples."
+#: Includes/templates/WcForceAuthSettingsLayout.php:538
+msgid "A brand-new, clean and organized settings screen, built for a faster and simpler configuration."
+msgstr "Uma tela de configurações totalmente nova, limpa e organizada, feita para uma configuração mais rápida e simples."
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:450
+#: Includes/templates/WcForceAuthSettingsLayout.php:546
 msgid "Plugin: Invoice Payment Link for WooCommerce"
 msgstr "Plugin: Invoice Payment Link for WooCommerce"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:453
-msgid ""
-"The Invoice Payment Plugin is the complete solution for your business. With "
-"it, you can generate payment links, split purchases across multiple cards, "
-"set up recurring charges, apply discounts and fees, and create detailed "
-"quotes."
-msgstr ""
-"O plugin Invoice Payment é a solução completa para o seu negócio. Com ele, "
-"você pode gerar links de pagamento, dividir compras em vários cartões, "
-"configurar cobranças recorrentes, aplicar descontos e taxas e criar "
-"orçamentos detalhados."
+#: Includes/templates/WcForceAuthSettingsLayout.php:549
+msgid "The Invoice Payment Plugin is the complete solution for your business. With it, you can generate payment links, split purchases across multiple cards, set up recurring charges, apply discounts and fees, and create detailed quotes."
+msgstr "O plugin Invoice Payment é a solução completa para o seu negócio. Com ele, você pode gerar links de pagamento, dividir compras em vários cartões, configurar cobranças recorrentes, aplicar descontos e taxas e criar orçamentos detalhados."
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:457
+#: Includes/templates/WcForceAuthSettingsLayout.php:553
 msgid "Learn more"
 msgstr "Saiba mais"
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:463
+#: Includes/templates/WcForceAuthSettingsLayout.php:559
 msgid "Install"
 msgstr "Instalar"
 
@@ -290,89 +263,83 @@ msgstr "Editar: %s"
 #: Includes/templates/WcForceAuthTextEditor.php:192
 #: Includes/templates/WcForceAuthTextEditor.php:217
 #: Includes/templates/WcForceAuthTextEditor.php:275
-#: Includes/WcForceAuthOtp.php:193 Includes/WcForceAuthOtp.php:204
-#: Includes/WcForceAuthOtp.php:215 Includes/WcForceAuthOtp.php:230
+#: Includes/WcForceAuthOtp.php:199 Includes/WcForceAuthOtp.php:210
+#: Includes/WcForceAuthOtp.php:221 Includes/WcForceAuthOtp.php:236
 msgid "Heading"
 msgstr "Título"
 
 #: Includes/templates/WcForceAuthTextEditor.php:161
 #: Includes/templates/WcForceAuthTextEditor.php:193
 #: Includes/templates/WcForceAuthTextEditor.php:218
-#: Includes/WcForceAuthOtp.php:194 Includes/WcForceAuthOtp.php:205
-#: Includes/WcForceAuthOtp.php:216
+#: Includes/WcForceAuthOtp.php:200 Includes/WcForceAuthOtp.php:211
+#: Includes/WcForceAuthOtp.php:222
 msgid "Subheading"
 msgstr "Subtítulo"
 
 #: Includes/templates/WcForceAuthTextEditor.php:164
 #: Includes/templates/WcForceAuthTextEditor.php:234
-#: Includes/WcForceAuthOtp.php:195 Includes/WcForceAuthOtp.php:219
+#: Includes/WcForceAuthOtp.php:201 Includes/WcForceAuthOtp.php:225
 msgid "Email label"
 msgstr "Rótulo do e-mail"
 
 #: Includes/templates/WcForceAuthTextEditor.php:169
 #: Includes/templates/WcForceAuthTextEditor.php:239
-#: Includes/WcForceAuthOtp.php:196 Includes/WcForceAuthOtp.php:220
+#: Includes/WcForceAuthOtp.php:202 Includes/WcForceAuthOtp.php:226
 msgid "Email placeholder"
 msgstr "Espaço reservado do e-mail"
 
 #: Includes/templates/WcForceAuthTextEditor.php:171
 #: Includes/templates/WcForceAuthTextEditor.php:258
-#: Includes/WcForceAuthOtp.php:197 Includes/WcForceAuthOtp.php:223
+#: Includes/WcForceAuthOtp.php:203 Includes/WcForceAuthOtp.php:229
 msgid "Button"
 msgstr "Botão"
 
 #: Includes/templates/WcForceAuthTextEditor.php:175
-#: Includes/WcForceAuthOtp.php:198
+#: Includes/WcForceAuthOtp.php:204
 msgid "Legal text"
 msgstr "Texto legal"
 
 #: Includes/templates/WcForceAuthTextEditor.php:196
-#: Includes/WcForceAuthOtp.php:206
+#: Includes/WcForceAuthOtp.php:212
 msgid "Code label"
 msgstr "Rótulo do código"
 
 #: Includes/templates/WcForceAuthTextEditor.php:197
-#: Includes/WcForceAuthOtp.php:207
+#: Includes/WcForceAuthOtp.php:213
 msgid "Verify button"
 msgstr "Botão de verificação"
 
 #: Includes/templates/WcForceAuthTextEditor.php:199
-#: Includes/WcForceAuthOtp.php:208
+#: Includes/WcForceAuthOtp.php:214
 msgid "Resend button"
 msgstr "Botão de reenvio"
 
 #: Includes/templates/WcForceAuthTextEditor.php:201
-#: Includes/WcForceAuthOtp.php:209
+#: Includes/WcForceAuthOtp.php:215
 msgid "Back button"
 msgstr "Botão de voltar"
 
 #: Includes/templates/WcForceAuthTextEditor.php:212
-msgid ""
-"Registration is disabled in WooCommerce (Settings → Accounts and Privacy). "
-"Enable \"Allow customers to create an account on the My Account page\" to "
-"use the register texts."
-msgstr ""
-"O cadastro está desativado no WooCommerce (Configurações → Contas e "
-"privacidade). Ative \"Permitir que os clientes criem uma conta na página "
-"Minha conta\" para usar os textos de cadastro."
+msgid "Registration is disabled in WooCommerce (Settings → Accounts and Privacy). Enable \"Allow customers to create an account on the My Account page\" to use the register texts."
+msgstr "O cadastro está desativado no WooCommerce (Configurações → Contas e privacidade). Ative \"Permitir que os clientes criem uma conta na página Minha conta\" para usar os textos de cadastro."
 
 #: Includes/templates/WcForceAuthTextEditor.php:224
-#: Includes/WcForceAuthOtp.php:217
+#: Includes/WcForceAuthOtp.php:223
 msgid "Username label"
 msgstr "Rótulo do nome de usuário"
 
 #: Includes/templates/WcForceAuthTextEditor.php:229
-#: Includes/WcForceAuthOtp.php:218
+#: Includes/WcForceAuthOtp.php:224
 msgid "Username placeholder"
 msgstr "Espaço reservado do nome de usuário"
 
 #: Includes/templates/WcForceAuthTextEditor.php:244
-#: Includes/WcForceAuthOtp.php:221
+#: Includes/WcForceAuthOtp.php:227
 msgid "Password label"
 msgstr "Rótulo da senha"
 
 #: Includes/templates/WcForceAuthTextEditor.php:249
-#: Includes/WcForceAuthOtp.php:222
+#: Includes/WcForceAuthOtp.php:228
 msgid "Password placeholder"
 msgstr "Espaço reservado da senha"
 
@@ -381,183 +348,265 @@ msgid "Subject:"
 msgstr "Assunto:"
 
 #: Includes/templates/WcForceAuthTextEditor.php:270
-#: Includes/WcForceAuthOtp.php:229
+#: Includes/WcForceAuthOtp.php:235
 msgid "Subject"
 msgstr "Assunto"
 
 #: Includes/templates/WcForceAuthTextEditor.php:276
-#: Includes/WcForceAuthOtp.php:231 Includes/WcForceAuthOtp.php:2218
+#: Includes/WcForceAuthOtp.php:237 Includes/WcForceAuthOtp.php:2249
 msgid "Message"
 msgstr "Mensagem"
 
 #: Includes/templates/WcForceAuthTextEditor.php:278
-#: Includes/WcForceAuthOtp.php:232
+#: Includes/WcForceAuthOtp.php:238
 msgid "Footer note"
 msgstr "Nota do rodapé"
 
 #: Includes/templates/WcForceAuthTextEditor.php:285
-msgid ""
-"Click the pencil next to any text to edit it. The value is saved together "
-"with the other settings."
-msgstr ""
-"Clique no lápis ao lado de qualquer texto para editá-lo. O valor é salvo "
-"junto com as demais configurações."
+msgid "Click the pencil next to any text to edit it. The value is saved together with the other settings."
+msgstr "Clique no lápis ao lado de qualquer texto para editá-lo. O valor é salvo junto com as demais configurações."
 
-#: Includes/WcForceAuthBlockPanel.php:236
+#: Includes/WcForceAuthBlockPanel.php:263
 msgid "Email code (OTP)"
 msgstr "Código por e-mail (OTP)"
 
-#: Includes/WcForceAuthBlockPanel.php:237
+#: Includes/WcForceAuthBlockPanel.php:264 Includes/WcForceAuthBlockSmtp.php:171
 msgid "Saving…"
 msgstr "Salvando…"
 
-#: Includes/WcForceAuthBlockPanel.php:238
+#: Includes/WcForceAuthBlockPanel.php:265
 msgid "Saved"
 msgstr "Salvo"
 
-#: Includes/WcForceAuthBlockPanel.php:239
+#: Includes/WcForceAuthBlockPanel.php:266 Includes/WcForceAuthBlockSmtp.php:174
 msgid "Could not save the settings."
 msgstr "Não foi possível salvar as configurações."
 
-#: Includes/WcForceAuthBlockPanel.php:240
+#: Includes/WcForceAuthBlockPanel.php:267 Includes/WcForceAuthBlockSmtp.php:175
 msgid "Only the store manager can change these settings."
 msgstr "Só o gerente da loja pode alterar estas configurações."
 
-#: Includes/WcForceAuthBlockPanel.php:241
+#: Includes/WcForceAuthBlockPanel.php:268
+#: Includes/WcForceAuthPlanCheckout.php:945
 msgid "Code"
 msgstr "Código"
 
-#: Includes/WcForceAuthBlockPanel.php:242 Includes/WcForceAuthSettings.php:333
-#: Includes/WcForceAuthSettings.php:340
+#: Includes/WcForceAuthBlockPanel.php:269 Includes/WcForceAuthSettings.php:338
+#: Includes/WcForceAuthSettings.php:345
 msgid "Logo URL"
 msgstr "URL do logo"
 
-#: Includes/WcForceAuthBlockPanel.php:243
+#: Includes/WcForceAuthBlockPanel.php:270
 msgid "Choose from the media library"
 msgstr "Escolher na biblioteca de mídia"
 
-#: Includes/WcForceAuthBlockPanel.php:244
+#: Includes/WcForceAuthBlockPanel.php:271
 msgid "Select the logo"
 msgstr "Selecionar o logo"
 
-#: Includes/WcForceAuthBlockPanel.php:245
+#: Includes/WcForceAuthBlockPanel.php:272
 msgid "Use this image"
 msgstr "Usar esta imagem"
 
-#: Includes/WcForceAuthBlockPanel.php:246
+#: Includes/WcForceAuthBlockPanel.php:273
 msgid "Remove"
 msgstr "Remover"
 
-#: Includes/WcForceAuthBlockPanel.php:247
+#: Includes/WcForceAuthBlockPanel.php:274
 msgid "E-mail and branding"
 msgstr "E-mail e marca"
 
-#: Includes/WcForceAuthBlockPanel.php:248
+#: Includes/WcForceAuthBlockPanel.php:275
 msgid "Store login page"
 msgstr "Página de login da loja"
 
-#: Includes/WcForceAuthBlockPanel.php:249
+#: Includes/WcForceAuthBlockPanel.php:276
 msgid "Send guests from \"My account\" to this page"
 msgstr "Enviar os visitantes de \"Minha conta\" para esta página"
 
-#: Includes/WcForceAuthBlockPanel.php:250
-msgid ""
-"A visitor who opens \"My account\" while logged out is redirected here, so "
-"this page's block is the store's login and registration screen. Customers "
-"who are already logged in stay on \"My account\", with its sections and "
-"endpoints. One page at a time: turning this on turns it off on any other "
-"page. After signing in, the destination set in Authentification → Redirect "
-"applies."
-msgstr ""
-"Um visitante que abre \"Minha conta\" sem estar logado é redirecionado para "
-"cá, então o bloco desta página é a tela de login e cadastro da loja. Quem já "
-"está logado continua em \"Minha conta\", com suas seções e endpoints. Uma "
-"página por vez: ligar aqui desliga em qualquer outra página. Depois de "
-"entrar, vale o destino definido em Autenticação → Redirecionamento."
+#: Includes/WcForceAuthBlockPanel.php:277
+msgid "A visitor who opens \"My account\" while logged out is redirected here, so this page's block is the store's login and registration screen. Customers who are already logged in stay on \"My account\", with its sections and endpoints. One page at a time: turning this on turns it off on any other page. After signing in, the destination set in Authentification → Redirect applies."
+msgstr "Um visitante que abre \"Minha conta\" sem estar logado é redirecionado para cá, então o bloco desta página é a tela de login e cadastro da loja. Quem já está logado continua em \"Minha conta\", com suas seções e endpoints. Uma página por vez: ligar aqui desliga em qualquer outra página. Depois de entrar, vale o destino definido em Autenticação → Redirecionamento."
 
-#: Includes/WcForceAuthBlockPanel.php:251
-msgid ""
-"Publish this page first: an unpublished page cannot receive the guests of "
-"\"My account\"."
-msgstr ""
-"Publique esta página primeiro: uma página não publicada não pode receber os "
-"visitantes de \"Minha conta\"."
+#: Includes/WcForceAuthBlockPanel.php:278
+msgid "Publish this page first: an unpublished page cannot receive the guests of \"My account\"."
+msgstr "Publique esta página primeiro: uma página não publicada não pode receber os visitantes de \"Minha conta\"."
 
 #. translators: %s: page title.
-#: Includes/WcForceAuthBlockPanel.php:253
+#: Includes/WcForceAuthBlockPanel.php:280
 #, php-format
-msgid ""
-"Guests are currently sent to \"%s\". Turning this on sends them here instead."
-msgstr ""
-"Hoje os visitantes são enviados para \"%s\". Ligar isto passa a enviá-los "
-"para cá."
+msgid "Guests are currently sent to \"%s\". Turning this on sends them here instead."
+msgstr "Hoje os visitantes são enviados para \"%s\". Ligar isto passa a enviá-los para cá."
 
-#: Includes/WcForceAuthBlockPanel.php:254
-msgid ""
-"Guests are currently sent to another page. Turning this on sends them here "
-"instead."
-msgstr ""
-"Hoje os visitantes são enviados para outra página. Ligar isto passa a enviá-"
-"los para cá."
+#: Includes/WcForceAuthBlockPanel.php:281
+msgid "Guests are currently sent to another page. Turning this on sends them here instead."
+msgstr "Hoje os visitantes são enviados para outra página. Ligar isto passa a enviá-los para cá."
 
-#: Includes/WcForceAuthBlockPanel.php:255
-msgid ""
-"Sending guests here needs WooCommerce: it is the \"My account\" page that "
-"hands them over, while you are logged out."
-msgstr ""
-"Enviar visitantes para cá precisa do WooCommerce: é a página \"Minha conta\" "
-"que os encaminha, enquanto você não está logado."
+#: Includes/WcForceAuthBlockPanel.php:282
+msgid "Sending guests here needs WooCommerce: it is the \"My account\" page that hands them over, while you are logged out."
+msgstr "Enviar visitantes para cá precisa do WooCommerce: é a página \"Minha conta\" que os encaminha, enquanto você não está logado."
 
-#: Includes/WcForceAuthBlockPanel.php:256
-msgid ""
-"Sending the guests of \"My account\" to this page requires a store manager."
-msgstr ""
-"Enviar os visitantes de \"Minha conta\" para esta página exige um gerente da "
-"loja."
+#: Includes/WcForceAuthBlockPanel.php:283
+msgid "Sending the guests of \"My account\" to this page requires a store manager."
+msgstr "Enviar os visitantes de \"Minha conta\" para esta página exige um gerente da loja."
 
-#: Includes/WcForceAuthBlockPanel.php:257
-msgid ""
-"Guests of \"My account\" are sent to this page. Changing that requires a "
-"store manager."
-msgstr ""
-"Os visitantes de \"Minha conta\" são enviados para esta página. Mudar isso "
-"exige um gerente da loja."
+#: Includes/WcForceAuthBlockPanel.php:284
+msgid "Guests of \"My account\" are sent to this page. Changing that requires a store manager."
+msgstr "Os visitantes de \"Minha conta\" são enviados para esta página. Mudar isso exige um gerente da loja."
 
-#: Includes/WcForceAuthBlockPanel.php:263
+#: Includes/WcForceAuthBlockPanel.php:290
 msgid "Publish this page first."
 msgstr "Publique esta página primeiro."
 
 #. translators: %s: page title.
-#: Includes/WcForceAuthBlockPanel.php:265
+#: Includes/WcForceAuthBlockPanel.php:292
 #, php-format
 msgid "Guests are sent to \"%s\" today."
 msgstr "Os visitantes são enviados para \"%s\" hoje."
 
-#: Includes/WcForceAuthBlockPanel.php:266
+#: Includes/WcForceAuthBlockPanel.php:293
 msgid "Guests are sent to another page today."
 msgstr "Os visitantes são enviados para outra página hoje."
 
-#: Includes/WcForceAuthBlockPanel.php:267
+#: Includes/WcForceAuthBlockPanel.php:294
 msgid "Requires WooCommerce."
 msgstr "Exige o WooCommerce."
 
-#: Includes/WcForceAuthBlockPanel.php:268
+#: Includes/WcForceAuthBlockPanel.php:295
 msgid "Requires a store manager."
 msgstr "Exige um gerente da loja."
 
 #. translators: %s: name of the setting the "?" belongs to.
-#: Includes/WcForceAuthBlockPanel.php:270
+#: Includes/WcForceAuthBlockPanel.php:297
 #, php-format
 msgid "More about %s"
 msgstr "Mais sobre %s"
 
-#: Includes/WcForceAuthBlockPanel.php:272
+#: Includes/WcForceAuthBlockPanel.php:299
 msgid "The field already points to \"My account\"."
 msgstr "O campo já aponta para \"Minha conta\"."
 
-#: Includes/WcForceAuthBlockPanel.php:273
+#: Includes/WcForceAuthBlockPanel.php:300
 msgid "Turn off \"Return to the previous page\" above to use this address."
 msgstr "Desligue \"Voltar à página anterior\" acima para usar este endereço."
+
+#: Includes/WcForceAuthBlockSmtp.php:155 Includes/WcForceAuthSettings.php:361
+msgid "Authenticated SMTP"
+msgstr "SMTP Autenticado"
+
+#: Includes/WcForceAuthBlockSmtp.php:156
+msgid "No authenticated SMTP"
+msgstr "Sem SMTP autenticado"
+
+#: Includes/WcForceAuthBlockSmtp.php:157
+msgid "About 95% of the messages sent this way land in spam or junk."
+msgstr "Cerca de 95% das mensagens enviadas assim caem em spam ou lixo eletrônico."
+
+#: Includes/WcForceAuthBlockSmtp.php:158
+msgid "See SMTP plans"
+msgstr "Ver planos de SMTP"
+
+#: Includes/WcForceAuthBlockSmtp.php:159
+msgid "Configure delivery"
+msgstr "Configurar entrega"
+
+#: Includes/WcForceAuthBlockSmtp.php:160
+msgid "Authenticated SMTP is on"
+msgstr "SMTP Autenticado ativo"
+
+#: Includes/WcForceAuthBlockSmtp.php:163
+msgid "Reads a .txt or .csv exported by the Link Nacional panel and fills the fields below."
+msgstr "Lê um .txt ou .csv exportado pelo painel da Link Nacional e preenche os campos abaixo."
+
+#: Includes/WcForceAuthBlockSmtp.php:164
+msgid "File read. Review the fields and save."
+msgstr "Arquivo lido. Revise os campos e salve."
+
+#: Includes/WcForceAuthBlockSmtp.php:165 Includes/WcForceAuthSettings.php:417
+#: Includes/WcForceAuthSettings.php:423
+msgid "host"
+msgstr "host"
+
+#: Includes/WcForceAuthBlockSmtp.php:166 Includes/WcForceAuthSettings.php:430
+#: Includes/WcForceAuthSettings.php:436
+msgid "user"
+msgstr "usuário"
+
+#: Includes/WcForceAuthBlockSmtp.php:167 Includes/WcForceAuthSettings.php:442
+#: Includes/WcForceAuthSettings.php:450
+msgid "password"
+msgstr "senha"
+
+#: Includes/WcForceAuthBlockSmtp.php:168 Includes/WcForceAuthSettings.php:464
+#: Includes/WcForceAuthSettings.php:470
+msgid "port"
+msgstr "porta"
+
+#: Includes/WcForceAuthBlockSmtp.php:169
+msgid "Save settings"
+msgstr "Salvar configurações"
+
+#: Includes/WcForceAuthBlockSmtp.php:170 Includes/WcForceAuthOtp.php:2252
+#: Includes/WcForceAuthPlanCheckout.php:951
+#: Includes/WcForceAuthSettingsPage.php:340
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: Includes/WcForceAuthBlockSmtp.php:172
+msgid "Settings saved."
+msgstr "Configurações salvas."
+
+#: Includes/WcForceAuthBlockSmtp.php:173
+#: Includes/WcForceAuthPlanCheckout.php:952
+msgid "Sending…"
+msgstr "Enviando…"
+
+#: Includes/WcForceAuthBlockSmtp.php:188 Includes/WcForceAuthBlockSmtp.php:223
+#: Includes/WcForceAuthLoginPage.php:367
+#: Includes/WcForceAuthPlanCheckout.php:541
+#: Includes/WcForceAuthPlanCheckout.php:567
+#: Includes/WcForceAuthPlanCheckout.php:842
+#: Includes/WcForceAuthSettings.php:756
+#: Includes/WcForceAuthSettingsPage.php:375
+msgid "Permission denied."
+msgstr "Permissão negada."
+
+#: Includes/WcForceAuthBlockSmtp.php:198
+#: Includes/WcForceAuthSettingsPage.php:385
+msgid "Invalid settings data."
+msgstr "Dados de configurações inválidos."
+
+#: Includes/WcForceAuthBlockSmtp.php:210
+#: Includes/WcForceAuthSettingsPage.php:293
+#: Includes/WcForceAuthSettingsPage.php:409
+msgid "Settings saved successfully!"
+msgstr "Configurações salvas com sucesso!"
+
+#: Includes/WcForceAuthBlockSmtp.php:231 Includes/WcForceAuthSettings.php:764
+msgid "Select Authenticated SMTP and fill in the host before testing."
+msgstr "Selecione SMTP Autenticado e preencha o host antes de testar."
+
+#: Includes/WcForceAuthBlockSmtp.php:237 Includes/WcForceAuthSettings.php:770
+msgid "The store admin e-mail is not configured."
+msgstr "O e-mail do administrador da loja não está configurado."
+
+#: Includes/WcForceAuthBlockSmtp.php:246 Includes/WcForceAuthSettings.php:778
+msgid "SMTP test from your store"
+msgstr "Teste de SMTP da sua loja"
+
+#: Includes/WcForceAuthBlockSmtp.php:247 Includes/WcForceAuthSettings.php:779
+msgid "This message was delivered through the authenticated SMTP server configured in the plugin."
+msgstr "Esta mensagem foi entregue pelo servidor SMTP autenticado configurado no plugin."
+
+#: Includes/WcForceAuthBlockSmtp.php:254 Includes/WcForceAuthSettings.php:785
+msgid "The test message could not be sent. Check the host, user, password and port."
+msgstr "Não foi possível enviar a mensagem de teste. Confira host, usuário, senha e porta."
+
+#. translators: %s: recipient e-mail address.
+#: Includes/WcForceAuthBlockSmtp.php:261 Includes/WcForceAuthSettings.php:792
+#, php-format
+msgid "Test message sent to %s."
+msgstr "Mensagem de teste enviada para %s."
 
 #: Includes/WcForceAuthCheckout.php:235
 #: Includes/WcForceAuthCheckoutSettings.php:86
@@ -566,7 +615,7 @@ msgid "Please log in or register to complete your purchase."
 msgstr "Faça login ou cadastre-se para concluir sua compra."
 
 #: Includes/WcForceAuthCheckoutSettings.php:109
-#: Includes/WcForceAuthSettings.php:110
+#: Includes/WcForceAuthSettings.php:115
 msgid "General"
 msgstr "Geral"
 
@@ -577,28 +626,19 @@ msgstr "Forçar autenticação"
 
 #: Includes/WcForceAuthCheckoutSettings.php:119
 msgid "Require customers to log in or register before checkout."
-msgstr ""
-"Exigir que os clientes façam login ou se cadastrem antes da finalização."
+msgstr "Exigir que os clientes façam login ou se cadastrem antes da finalização."
 
 #: Includes/WcForceAuthCheckoutSettings.php:120
-msgid ""
-"When enabled, guests who reach the checkout are redirected to the account "
-"page to authenticate first."
-msgstr ""
-"Quando ativado, visitantes que chegam à finalização são redirecionados para "
-"a página de conta para se autenticarem primeiro."
+msgid "When enabled, guests who reach the checkout are redirected to the account page to authenticate first."
+msgstr "Quando ativado, visitantes que chegam à finalização são redirecionados para a página de conta para se autenticarem primeiro."
 
 #: Includes/WcForceAuthCheckoutSettings.php:122
 msgid "Turns the \"login before checkout\" requirement on or off."
 msgstr "Ativa ou desativa a exigência de \"login antes da finalização\"."
 
 #: Includes/WcForceAuthCheckoutSettings.php:123
-msgid ""
-"Uncheck to let guests buy without an account. When checked, guests are sent "
-"to the account page before they can complete the purchase."
-msgstr ""
-"Desmarque para permitir que visitantes comprem sem conta. Quando marcado, os "
-"visitantes são enviados à página de conta antes de concluir a compra."
+msgid "Uncheck to let guests buy without an account. When checked, guests are sent to the account page before they can complete the purchase."
+msgstr "Desmarque para permitir que visitantes comprem sem conta. Quando marcado, os visitantes são enviados à página de conta antes de concluir a compra."
 
 #: Includes/WcForceAuthCheckoutSettings.php:126
 #: Includes/WcForceAuthCheckoutSettings.php:131
@@ -606,48 +646,28 @@ msgid "Notice message"
 msgstr "Mensagem de aviso"
 
 #: Includes/WcForceAuthCheckoutSettings.php:130
-msgid ""
-"Message shown on the account page when a guest is redirected from the "
-"checkout."
-msgstr ""
-"Mensagem exibida na página de conta quando um visitante é redirecionado da "
-"finalização."
+msgid "Message shown on the account page when a guest is redirected from the checkout."
+msgstr "Mensagem exibida na página de conta quando um visitante é redirecionado da finalização."
 
 #: Includes/WcForceAuthCheckoutSettings.php:132
 msgid "Text displayed to the redirected customer."
 msgstr "Texto exibido ao cliente redirecionado."
 
 #: Includes/WcForceAuthCheckoutSettings.php:133
-msgid ""
-"Shown as a WooCommerce notice on the account page. If left empty, the "
-"default message is used."
-msgstr ""
-"Exibida como um aviso do WooCommerce na página de conta. Se deixada em "
-"branco, a mensagem padrão é usada."
-
-#: Includes/WcForceAuthLoginPage.php:367
-#: Includes/WcForceAuthSettingsPage.php:338
-msgid "Permission denied."
-msgstr "Permissão negada."
+msgid "Shown as a WooCommerce notice on the account page. If left empty, the default message is used."
+msgstr "Exibida como um aviso do WooCommerce na página de conta. Se deixada em branco, a mensagem padrão é usada."
 
 #: Includes/WcForceAuthLoginPage.php:379
 msgid "Guests are back to the WooCommerce login form on \"My account\"."
-msgstr ""
-"Os visitantes voltam ao formulário de login do WooCommerce em \"Minha "
-"conta\"."
+msgstr "Os visitantes voltam ao formulário de login do WooCommerce em \"Minha conta\"."
 
 #: Includes/WcForceAuthLoginPage.php:392
 msgid "Only a published page can be the store login page."
 msgstr "Só uma página publicada pode ser a página de login da loja."
 
 #: Includes/WcForceAuthLoginPage.php:399
-msgid ""
-"That is a WooCommerce page that already sends guests to the login page (My "
-"account, checkout or cart), so it cannot be the login page itself."
-msgstr ""
-"Essa é uma página do WooCommerce que já envia os visitantes para a página de "
-"login (Minha conta, finalizar compra ou carrinho), então ela não pode ser a "
-"página de login."
+msgid "That is a WooCommerce page that already sends guests to the login page (My account, checkout or cart), so it cannot be the login page itself."
+msgstr "Essa é uma página do WooCommerce que já envia os visitantes para a página de login (Minha conta, finalizar compra ou carrinho), então ela não pode ser a página de login."
 
 #: Includes/WcForceAuthLoginPage.php:403
 msgid "That page has no login block: the login screen would be empty."
@@ -655,296 +675,387 @@ msgstr "Essa página não tem o bloco de login: a tela de login ficaria vazia."
 
 #: Includes/WcForceAuthLoginPage.php:410
 msgid "Guests who open \"My account\" are now sent to this page."
-msgstr ""
-"Os visitantes que abrem \"Minha conta\" agora são enviados para esta página."
+msgstr "Os visitantes que abrem \"Minha conta\" agora são enviados para esta página."
 
-#: Includes/WcForceAuthOtp.php:150
+#: Includes/WcForceAuthOtp.php:156
 msgid "Welcome back"
 msgstr "Bem-vindo de volta"
 
-#: Includes/WcForceAuthOtp.php:151
+#: Includes/WcForceAuthOtp.php:157
 msgid "Enter your email to sign up or access your account"
 msgstr "Digite seu e-mail para se cadastrar ou acessar sua conta"
 
-#: Includes/WcForceAuthOtp.php:152 Includes/WcForceAuthOtp.php:158
+#: Includes/WcForceAuthOtp.php:158 Includes/WcForceAuthOtp.php:164
 msgid "Email address"
 msgstr "Endereço de e-mail"
 
-#: Includes/WcForceAuthOtp.php:153 Includes/WcForceAuthOtp.php:161
+#: Includes/WcForceAuthOtp.php:159 Includes/WcForceAuthOtp.php:167
 msgid "Enter your email"
 msgstr "Digite seu e-mail"
 
-#: Includes/WcForceAuthOtp.php:154 Includes/WcForceAuthOtp.php:191
+#: Includes/WcForceAuthOtp.php:160 Includes/WcForceAuthOtp.php:197
 msgid "Login"
 msgstr "Login"
 
-#: Includes/WcForceAuthOtp.php:157
+#: Includes/WcForceAuthOtp.php:163
 msgid "Username"
 msgstr "Nome de usuário"
 
-#: Includes/WcForceAuthOtp.php:159
+#: Includes/WcForceAuthOtp.php:165
 msgid "Password"
 msgstr "Senha"
 
-#: Includes/WcForceAuthOtp.php:160
+#: Includes/WcForceAuthOtp.php:166
 msgid "Enter a username"
 msgstr "Digite um nome de usuário"
 
-#: Includes/WcForceAuthOtp.php:162
+#: Includes/WcForceAuthOtp.php:168
 msgid "Enter your password"
 msgstr "Digite sua senha"
 
-#: Includes/WcForceAuthOtp.php:164
+#: Includes/WcForceAuthOtp.php:170
 msgid "Verify your account"
 msgstr "Verifique sua conta"
 
-#: Includes/WcForceAuthOtp.php:165
+#: Includes/WcForceAuthOtp.php:171
 msgid "Enter the verification code sent to your email"
 msgstr "Digite o código de verificação enviado para o seu e-mail"
 
-#: Includes/WcForceAuthOtp.php:166
+#: Includes/WcForceAuthOtp.php:172
 msgid "Verification Code"
 msgstr "Código de verificação"
 
-#: Includes/WcForceAuthOtp.php:167
+#: Includes/WcForceAuthOtp.php:173
 msgid "Verify & Continue"
 msgstr "Verificar e continuar"
 
-#: Includes/WcForceAuthOtp.php:168
+#: Includes/WcForceAuthOtp.php:174
 msgid "Resend code"
 msgstr "Reenviar código"
 
-#: Includes/WcForceAuthOtp.php:169
+#: Includes/WcForceAuthOtp.php:175
 msgid "Use another email"
 msgstr "Usar outro e-mail"
 
-#: Includes/WcForceAuthOtp.php:170
+#: Includes/WcForceAuthOtp.php:176
 msgid "Didn't receive the code?"
 msgstr "Não recebeu o código?"
 
-#: Includes/WcForceAuthOtp.php:172
-msgid ""
-"A one-time password (OTP) has been sent to your registered email address."
+#: Includes/WcForceAuthOtp.php:178
+msgid "A one-time password (OTP) has been sent to your registered email address."
 msgstr "Uma senha de uso único (OTP) foi enviada para o seu e-mail cadastrado."
 
-#: Includes/WcForceAuthOtp.php:173
-msgid ""
-"By clicking on \"Login\" you agree to our Privacy Policy and Terms of "
-"Service."
-msgstr ""
-"Ao clicar em \"Login\", você concorda com nossa Política de Privacidade e "
-"Termos de Serviço."
+#: Includes/WcForceAuthOtp.php:179
+msgid "By clicking on \"Login\" you agree to our Privacy Policy and Terms of Service."
+msgstr "Ao clicar em \"Login\", você concorda com nossa Política de Privacidade e Termos de Serviço."
 
-#: Includes/WcForceAuthOtp.php:175 Includes/WcForceAuthOtp.php:1275
+#: Includes/WcForceAuthOtp.php:181 Includes/WcForceAuthOtp.php:1306
 #: Includes/WcForceAuthOtpEmail.php:127
 msgid "Your access code: {code}"
 msgstr "Seu código de acesso: {code}"
 
-#: Includes/WcForceAuthOtp.php:202
+#: Includes/WcForceAuthOtp.php:208
 msgid "Verification"
 msgstr "Verificação"
 
-#: Includes/WcForceAuthOtp.php:227
+#: Includes/WcForceAuthOtp.php:233
 msgid "Email"
 msgstr "E-mail"
 
-#: Includes/WcForceAuthOtp.php:293 Includes/WcForceAuthOtp.php:331
+#: Includes/WcForceAuthOtp.php:299 Includes/WcForceAuthOtp.php:337
 msgid "Enter your email to access your account"
 msgstr "Digite seu e-mail para acessar sua conta"
 
-#: Includes/WcForceAuthOtp.php:807 Includes/WcForceAuthOtp.php:983
+#: Includes/WcForceAuthOtp.php:813 Includes/WcForceAuthOtp.php:989
 msgid "Too many requests. Please try again later."
 msgstr "Muitas solicitações. Tente novamente mais tarde."
 
-#: Includes/WcForceAuthOtp.php:823 Includes/WcForceAuthOtp.php:873
+#: Includes/WcForceAuthOtp.php:829 Includes/WcForceAuthOtp.php:879
 msgid "Could not send the report. Please try again later."
 msgstr "Não foi possível enviar o relatório. Tente novamente mais tarde."
 
 #. translators: %s: site name.
-#: Includes/WcForceAuthOtp.php:831
+#: Includes/WcForceAuthOtp.php:837
 #, php-format
 msgid "[%s] A customer did not receive the OTP code"
 msgstr "[%s] Um cliente não recebeu o código OTP"
 
-#: Includes/WcForceAuthOtp.php:838
-msgid ""
-"A customer reported that they did not receive the one-time password (OTP) "
-"code."
-msgstr ""
-"Um cliente relatou que não recebeu o código de senha de uso único (OTP)."
+#: Includes/WcForceAuthOtp.php:844
+msgid "A customer reported that they did not receive the one-time password (OTP) code."
+msgstr "Um cliente relatou que não recebeu o código de senha de uso único (OTP)."
 
 #. translators: %s: customer email.
-#: Includes/WcForceAuthOtp.php:842
+#: Includes/WcForceAuthOtp.php:848
 #, php-format
 msgid "Customer email: %s"
 msgstr "E-mail do cliente: %s"
 
 #. translators: %s: contact provided by the customer.
-#: Includes/WcForceAuthOtp.php:847
+#: Includes/WcForceAuthOtp.php:853
 #, php-format
 msgid "Contact: %s"
 msgstr "Contato: %s"
 
-#: Includes/WcForceAuthOtp.php:851
+#: Includes/WcForceAuthOtp.php:857
 msgid "Message:"
 msgstr "Mensagem:"
 
 #. translators: %s: site URL.
-#: Includes/WcForceAuthOtp.php:856
+#: Includes/WcForceAuthOtp.php:862
 #, php-format
 msgid "Sent from: %s"
 msgstr "Enviado de: %s"
 
-#: Includes/WcForceAuthOtp.php:882
+#: Includes/WcForceAuthOtp.php:888
 msgid "Thank you! Your report was sent and our team will look into it."
 msgstr "Obrigado! Seu relatório foi enviado e nossa equipe vai analisá-lo."
 
-#: Includes/WcForceAuthOtp.php:947
+#: Includes/WcForceAuthOtp.php:953
 msgid "OTP authentication is not enabled."
 msgstr "A autenticação OTP não está ativada."
 
-#: Includes/WcForceAuthOtp.php:953 Includes/WcForceAuthSettingsPage.php:282
+#: Includes/WcForceAuthOtp.php:959 Includes/WcForceAuthSettingsPage.php:295
 msgid "Security check failed. Please reload the page."
 msgstr "Falha na verificação de segurança. Recarregue a página."
 
-#: Includes/WcForceAuthOtp.php:995
+#: Includes/WcForceAuthOtp.php:1001
 msgid "Email not registered."
 msgstr "E-mail não cadastrado."
 
 #. translators: %d: seconds to wait before requesting a new code.
-#: Includes/WcForceAuthOtp.php:1014
+#: Includes/WcForceAuthOtp.php:1020 Includes/WcForceAuthPlanCheckout.php:326
 #, php-format
 msgid "Please wait %d seconds before requesting a new code."
 msgstr "Aguarde %d segundos antes de solicitar um novo código."
 
-#: Includes/WcForceAuthOtp.php:1034
+#: Includes/WcForceAuthOtp.php:1040 Includes/WcForceAuthPlanCheckout.php:360
 msgid "Could not send the code. Please try again."
 msgstr "Não foi possível enviar o código. Tente novamente."
 
-#: Includes/WcForceAuthOtp.php:1045
+#: Includes/WcForceAuthOtp.php:1051
 msgid "A one-time password (OTP) has been sent to your email."
 msgstr "Uma senha de uso único (OTP) foi enviada para o seu e-mail."
 
-#: Includes/WcForceAuthOtp.php:1411
+#: Includes/WcForceAuthOtp.php:1442 Includes/WcForceAuthPlanCheckout.php:437
+#: Includes/WcForceAuthPlanCheckout.php:449
+#: Includes/WcForceAuthPlanCheckout.php:456
+#: Includes/WcForceAuthPlanCheckout.php:467
+#: Includes/WcForceAuthPlanCheckout.php:477
+#: Includes/WcForceAuthPlanCheckout.php:958
 msgid "Invalid or expired code."
 msgstr "Código inválido ou expirado."
 
-#: Includes/WcForceAuthOtp.php:1421
+#: Includes/WcForceAuthOtp.php:1452
 msgid "User not found."
 msgstr "Usuário não encontrado."
 
-#: Includes/WcForceAuthOtp.php:1430
+#: Includes/WcForceAuthOtp.php:1461
 msgid "Could not create the account."
 msgstr "Não foi possível criar a conta."
 
-#: Includes/WcForceAuthOtp.php:1438
+#: Includes/WcForceAuthOtp.php:1469
 msgid "Could not log you in."
 msgstr "Não foi possível fazer seu login."
 
-#: Includes/WcForceAuthOtp.php:1444
+#: Includes/WcForceAuthOtp.php:1475
 msgid "Login successful!"
 msgstr "Login realizado com sucesso!"
 
-#: Includes/WcForceAuthOtp.php:1777
+#: Includes/WcForceAuthOtp.php:1808
 msgid "Verification code"
 msgstr "Código de verificação"
 
 #. translators: %d: digit position.
-#: Includes/WcForceAuthOtp.php:1798
+#: Includes/WcForceAuthOtp.php:1829
 #, php-format
 msgid "Digit %d"
 msgstr "Dígito %d"
 
-#: Includes/WcForceAuthOtp.php:2200
+#: Includes/WcForceAuthOtp.php:2231
 msgid "Sending code..."
 msgstr "Enviando código..."
 
-#: Includes/WcForceAuthOtp.php:2201
+#: Includes/WcForceAuthOtp.php:2232
 msgid "Verifying code..."
 msgstr "Verificando código..."
 
-#: Includes/WcForceAuthOtp.php:2202
+#: Includes/WcForceAuthOtp.php:2233
 msgid "Connection error. Please try again."
 msgstr "Erro de conexão. Tente novamente."
 
-#: Includes/WcForceAuthOtp.php:2203
+#: Includes/WcForceAuthOtp.php:2234
 msgid "Please enter a valid email address."
 msgstr "Digite um endereço de e-mail válido."
 
 #. translators: %d: number of seconds until the resend button is enabled.
-#: Includes/WcForceAuthOtp.php:2205
+#: Includes/WcForceAuthOtp.php:2236
 #, php-format
 msgid "You can resend in %ds"
 msgstr "Você pode reenviar em %ds"
 
 #. translators: %s: time when the code expires.
-#: Includes/WcForceAuthOtp.php:2207
+#: Includes/WcForceAuthOtp.php:2238
 #, php-format
 msgid "Code expires at %s"
 msgstr "O código expira às %s"
 
-#: Includes/WcForceAuthOtp.php:2209
+#: Includes/WcForceAuthOtp.php:2240
 msgid "Go back and change the email?"
 msgstr "Voltar e alterar o e-mail?"
 
-#: Includes/WcForceAuthOtp.php:2211
+#: Includes/WcForceAuthOtp.php:2242
 msgid "Something went wrong"
 msgstr "Algo deu errado"
 
-#: Includes/WcForceAuthOtp.php:2212
+#: Includes/WcForceAuthOtp.php:2243
 msgid "Code detected"
 msgstr "Código detectado"
 
-#: Includes/WcForceAuthOtp.php:2213
+#: Includes/WcForceAuthOtp.php:2244
 msgid "We found your access code in the clipboard."
 msgstr "Encontramos seu código de acesso na área de transferência."
 
-#: Includes/WcForceAuthOtp.php:2214
+#: Includes/WcForceAuthOtp.php:2245
 msgid "Use code"
 msgstr "Usar código"
 
-#: Includes/WcForceAuthOtp.php:2215
+#: Includes/WcForceAuthOtp.php:2246
 msgid "Report a problem"
 msgstr "Relatar um problema"
 
-#: Includes/WcForceAuthOtp.php:2216
+#: Includes/WcForceAuthOtp.php:2247
 msgid "Your email"
 msgstr "Seu e-mail"
 
-#: Includes/WcForceAuthOtp.php:2217
+#: Includes/WcForceAuthOtp.php:2248
 msgid "Contact (optional)"
 msgstr "Contato (opcional)"
 
-#: Includes/WcForceAuthOtp.php:2219
+#: Includes/WcForceAuthOtp.php:2250
 msgid "Send"
 msgstr "Enviar"
 
-#: Includes/WcForceAuthOtp.php:2220
+#: Includes/WcForceAuthOtp.php:2251
 msgid "I did not receive the verification code for {{email}}."
 msgstr "Não recebi o código de verificação para {{email}}."
 
-#: Includes/WcForceAuthOtp.php:2221 Includes/WcForceAuthSettingsPage.php:325
-msgid "Cancel"
-msgstr "Cancelar"
-
-#: Includes/WcForceAuthOtp.php:2240
-msgid ""
-"Traditional registration is disabled. Please use the email code to continue."
-msgstr ""
-"O cadastro tradicional está desativado. Use o código por e-mail para "
-"continuar."
+#: Includes/WcForceAuthOtp.php:2271
+msgid "Traditional registration is disabled. Please use the email code to continue."
+msgstr "O cadastro tradicional está desativado. Use o código por e-mail para continuar."
 
 #: Includes/WcForceAuthOtpEmail.php:42
 msgid "OTP access code"
 msgstr "Código de acesso OTP"
 
 #: Includes/WcForceAuthOtpEmail.php:43
-msgid ""
-"One-time password (OTP) code sent to customers so they can sign in to their "
-"account."
-msgstr ""
-"Código de senha de uso único (OTP) enviado aos clientes para que possam "
-"acessar a própria conta."
+msgid "One-time password (OTP) code sent to customers so they can sign in to their account."
+msgstr "Código de senha de uso único (OTP) enviado aos clientes para que possam acessar a própria conta."
+
+#: Includes/WcForceAuthPlanCheckout.php:291
+#: Includes/WcForceAuthPlanCheckout.php:957
+msgid "Enter a valid e-mail address."
+msgstr "Informe um e-mail válido."
+
+#: Includes/WcForceAuthPlanCheckout.php:298
+#: Includes/WcForceAuthPlanCheckout.php:956
+msgid "Enter a valid domain, for example www.site.com.br."
+msgstr "Informe um domínio válido, por exemplo www.site.com.br."
+
+#: Includes/WcForceAuthPlanCheckout.php:307
+msgid "The selected plan was not found."
+msgstr "O plano selecionado não foi encontrado."
+
+#: Includes/WcForceAuthPlanCheckout.php:385
+msgid "Your plan confirmation code: {code}"
+msgstr "Seu código de confirmação de plano: {code}"
+
+#. translators: %s: plan name.
+#: Includes/WcForceAuthPlanCheckout.php:397
+#, php-format
+msgid "Your confirmation code for the %s plan is below."
+msgstr "Seu código de confirmação do plano %s está abaixo."
+
+#: Includes/WcForceAuthPlanCheckout.php:403
+msgid "The code expires in 10 minutes. If you did not request it, ignore this message."
+msgstr "O código expira em 10 minutos. Se você não o solicitou, ignore esta mensagem."
+
+#: Includes/WcForceAuthPlanCheckout.php:647
+msgid "Origin not allowed."
+msgstr "Origem não permitida."
+
+#: Includes/WcForceAuthPlanCheckout.php:659
+#: Includes/WcForceAuthPlanCheckout.php:685
+#: Includes/WcForceAuthPlanCheckout.php:699
+#: Includes/WcForceAuthPlanCheckout.php:709
+#: Includes/WcForceAuthPlanCheckout.php:719
+#: Includes/WcForceAuthPlanCheckout.php:748
+msgid "Invalid or expired token."
+msgstr "Token inválido ou expirado."
+
+#: Includes/WcForceAuthPlanCheckout.php:936
+msgid "Authenticated SMTP plan"
+msgstr "Plano SMTP Autenticado"
+
+#: Includes/WcForceAuthPlanCheckout.php:937
+msgid "Inform the domain you will authenticate"
+msgstr "Informe o domínio que será autenticado"
+
+#: Includes/WcForceAuthPlanCheckout.php:938
+msgid "Only the root host, for example www.site.com.br."
+msgstr "Apenas o host raiz, por exemplo www.site.com.br."
+
+#: Includes/WcForceAuthPlanCheckout.php:940
+msgid "Inform your e-mail"
+msgstr "Informe o seu e-mail"
+
+#: Includes/WcForceAuthPlanCheckout.php:941
+msgid "We send a code to confirm this address is yours."
+msgstr "Enviamos um código para confirmar que este endereço é seu."
+
+#: Includes/WcForceAuthPlanCheckout.php:943
+msgid "Confirm the code sent to your e-mail"
+msgstr "Confirme o código enviado para o seu e-mail"
+
+#: Includes/WcForceAuthPlanCheckout.php:944
+msgid "Enter the 6-digit code."
+msgstr "Digite o código de 6 dígitos."
+
+#: Includes/WcForceAuthPlanCheckout.php:946
+msgid "Use this site"
+msgstr "Usar este site"
+
+#: Includes/WcForceAuthPlanCheckout.php:947
+msgid "Use my e-mail"
+msgstr "Usar meu e-mail"
+
+#: Includes/WcForceAuthPlanCheckout.php:948
+msgid "Continue"
+msgstr "Continuar"
+
+#: Includes/WcForceAuthPlanCheckout.php:949
+msgid "Confirm"
+msgstr "Confirmar"
+
+#: Includes/WcForceAuthPlanCheckout.php:950
+msgid "Back"
+msgstr "Voltar"
+
+#: Includes/WcForceAuthPlanCheckout.php:953
+msgid "Verifying…"
+msgstr "Verificando…"
+
+#: Includes/WcForceAuthPlanCheckout.php:954
+#: Includes/WcForceAuthSettings.php:400
+msgid "Open the checkout link"
+msgstr "Abrir o link de checkout"
+
+#: Includes/WcForceAuthPlanCheckout.php:955
+msgid "E-mail confirmed. Use the link below to finish the purchase."
+msgstr "E-mail confirmado. Use o link abaixo para concluir a compra."
+
+#: Includes/WcForceAuthPlanCheckout.php:959
+msgid "Could not complete the request. Please try again."
+msgstr "Não foi possível concluir a solicitação. Tente novamente."
 
 #: Includes/WcForceAuthRedirectSettings.php:115
 msgid "Pages"
@@ -974,13 +1085,8 @@ msgid "Where the guest is redirected to log in."
 msgstr "Para onde o visitante é redirecionado para fazer login."
 
 #: Includes/WcForceAuthRedirectSettings.php:132
-msgid ""
-"Choose \"WooCommerce My Account\" to use the account page set in "
-"WooCommerce, or \"Custom URL\" to point to your own login page."
-msgstr ""
-"Escolha \"WooCommerce Minha conta\" para usar a página de conta definida no "
-"WooCommerce, ou \"URL personalizada\" para apontar para a sua própria página "
-"de login."
+msgid "Choose \"WooCommerce My Account\" to use the account page set in WooCommerce, or \"Custom URL\" to point to your own login page."
+msgstr "Escolha \"WooCommerce Minha conta\" para usar a página de conta definida no WooCommerce, ou \"URL personalizada\" para apontar para a sua própria página de login."
 
 #: Includes/WcForceAuthRedirectSettings.php:135
 msgid "Login page URL"
@@ -997,12 +1103,8 @@ msgid "Used only when \"Custom URL\" is selected above."
 msgstr "Usada apenas quando \"URL personalizada\" é selecionada acima."
 
 #: Includes/WcForceAuthRedirectSettings.php:143
-msgid ""
-"Full URL of your custom login page. Leave empty to fall back to the "
-"WooCommerce My Account page."
-msgstr ""
-"URL completa da sua página de login personalizada. Deixe em branco para usar "
-"a página Minha conta do WooCommerce."
+msgid "Full URL of your custom login page. Leave empty to fall back to the WooCommerce My Account page."
+msgstr "URL completa da sua página de login personalizada. Deixe em branco para usar a página Minha conta do WooCommerce."
 
 #: Includes/WcForceAuthRedirectSettings.php:146
 #: Includes/WcForceAuthRedirectSettings.php:155
@@ -1022,14 +1124,8 @@ msgid "Where the logged-in customer returns to."
 msgstr "Para onde o cliente autenticado retorna."
 
 #: Includes/WcForceAuthRedirectSettings.php:157
-msgid ""
-"Choose \"All checkout pages\" to use the WooCommerce checkout page (works "
-"with the block and the shortcode checkout), or \"Custom URL\" for a specific "
-"page."
-msgstr ""
-"Escolha \"Todas as páginas de finalização\" para usar a página de "
-"finalização do WooCommerce (funciona com a finalização em bloco e a de "
-"shortcode), ou \"URL personalizada\" para uma página específica."
+msgid "Choose \"All checkout pages\" to use the WooCommerce checkout page (works with the block and the shortcode checkout), or \"Custom URL\" for a specific page."
+msgstr "Escolha \"Todas as páginas de finalização\" para usar a página de finalização do WooCommerce (funciona com a finalização em bloco e a de shortcode), ou \"URL personalizada\" para uma página específica."
 
 #: Includes/WcForceAuthRedirectSettings.php:160
 msgid "Checkout page URL"
@@ -1040,12 +1136,8 @@ msgid "Custom checkout URL"
 msgstr "URL de finalização personalizada"
 
 #: Includes/WcForceAuthRedirectSettings.php:168
-msgid ""
-"Full URL of your custom checkout page. Leave empty to fall back to the "
-"WooCommerce checkout page."
-msgstr ""
-"URL completa da sua página de finalização personalizada. Deixe em branco "
-"para usar a página de finalização do WooCommerce."
+msgid "Full URL of your custom checkout page. Leave empty to fall back to the WooCommerce checkout page."
+msgstr "URL completa da sua página de finalização personalizada. Deixe em branco para usar a página de finalização do WooCommerce."
 
 #: Includes/WcForceAuthRedirectSettings.php:172
 msgid "After login"
@@ -1069,28 +1161,16 @@ msgid "Previous page (where the customer came from)"
 msgstr "Página anterior (de onde o cliente veio)"
 
 #: Includes/WcForceAuthRedirectSettings.php:188
-msgid ""
-"Where the customer lands right after authenticating (both the force-"
-"authentication and the OTP flows use this)."
-msgstr ""
-"Para onde o cliente vai logo após se autenticar (tanto o fluxo de forçar "
-"autenticação quanto o de OTP usam esta opção)."
+msgid "Where the customer lands right after authenticating (both the force-authentication and the OTP flows use this)."
+msgstr "Para onde o cliente vai logo após se autenticar (tanto o fluxo de forçar autenticação quanto o de OTP usam esta opção)."
 
 #: Includes/WcForceAuthRedirectSettings.php:190
 msgid "Landing page once the customer is authenticated."
 msgstr "Página de destino depois que o cliente se autentica."
 
 #: Includes/WcForceAuthRedirectSettings.php:191
-msgid ""
-"\"Back to the checkout\" sends the customer to the checkout, \"My account "
-"dashboard\" to their account area, \"Previous page\" back to the page they "
-"were on before logging in (e.g. the product they were viewing), and \"Custom "
-"URL\" to a page you choose below."
-msgstr ""
-"\"Voltar para a finalização\" envia o cliente para a finalização, \"Painel "
-"da minha conta\" para a área da conta, \"Página anterior\" de volta à página "
-"em que ele estava antes de fazer login (por exemplo, o produto que estava "
-"vendo) e \"URL personalizada\" para uma página que você escolher abaixo."
+msgid "\"Back to the checkout\" sends the customer to the checkout, \"My account dashboard\" to their account area, \"Previous page\" back to the page they were on before logging in (e.g. the product they were viewing), and \"Custom URL\" to a page you choose below."
+msgstr "\"Voltar para a finalização\" envia o cliente para a finalização, \"Painel da minha conta\" para a área da conta, \"Página anterior\" de volta à página em que ele estava antes de fazer login (por exemplo, o produto que estava vendo) e \"URL personalizada\" para uma página que você escolher abaixo."
 
 #: Includes/WcForceAuthRedirectSettings.php:194
 #: Includes/WcForceAuthRedirectSettings.php:200
@@ -1098,825 +1178,502 @@ msgid "Custom destination URL"
 msgstr "URL de destino personalizada"
 
 #: Includes/WcForceAuthRedirectSettings.php:202
-msgid ""
-"Full URL the customer is sent to after login. Leave empty to fall back to "
-"the account dashboard. The button beside the field fills it with the \"My "
-"account\" page defined in WooCommerce, so you do not have to copy the URL by "
-"hand."
-msgstr ""
-"URL completa para onde o cliente vai depois de entrar. Vazio usa o painel da "
-"conta. O botão ao lado do campo preenche com a página \"Minha conta\" "
-"definida no WooCommerce, para você não precisar copiar a URL à mão."
+msgid "Full URL the customer is sent to after login. Leave empty to fall back to the account dashboard. The button beside the field fills it with the \"My account\" page defined in WooCommerce, so you do not have to copy the URL by hand."
+msgstr "URL completa para onde o cliente vai depois de entrar. Vazio usa o painel da conta. O botão ao lado do campo preenche com a página \"Minha conta\" definida no WooCommerce, para você não precisar copiar a URL à mão."
 
-#: Includes/WcForceAuthSettings.php:91
+#: Includes/WcForceAuthSettings.php:96
 msgid "Email delivery"
 msgstr "Entrega de e-mail"
 
-#: Includes/WcForceAuthSettings.php:93
-msgid ""
-"The one-time passwords are sent by email through your store's email system "
-"(WooCommerce). Make sure the store email address is correctly configured in "
-"WooCommerce → Settings → Emails."
-msgstr ""
-"As senhas de uso único são enviadas por e-mail pelo sistema de e-mail da sua "
-"loja (WooCommerce). Certifique-se de que o endereço de e-mail da loja está "
-"configurado corretamente em WooCommerce → Configurações → E-mails."
+#: Includes/WcForceAuthSettings.php:98
+msgid "The one-time passwords are sent by email through your store's email system (WooCommerce). Make sure the store email address is correctly configured in WooCommerce → Settings → Emails."
+msgstr "As senhas de uso único são enviadas por e-mail pelo sistema de e-mail da sua loja (WooCommerce). Certifique-se de que o endereço de e-mail da loja está configurado corretamente em WooCommerce → Configurações → E-mails."
 
-#: Includes/WcForceAuthSettings.php:94
-msgid ""
-"If your customers are not receiving the codes — or if your store is not "
-"sending emails at all — it usually is a mail delivery problem, not a plugin "
-"issue."
-msgstr ""
-"Se os seus clientes não estão recebendo os códigos — ou se a sua loja não "
-"está enviando e-mails de forma alguma — geralmente é um problema de entrega "
-"de e-mail, não do plugin."
+#: Includes/WcForceAuthSettings.php:99
+msgid "If your customers are not receiving the codes — or if your store is not sending emails at all — it usually is a mail delivery problem, not a plugin issue."
+msgstr "Se os seus clientes não estão recebendo os códigos — ou se a sua loja não está enviando e-mails de forma alguma — geralmente é um problema de entrega de e-mail, não do plugin."
 
-#: Includes/WcForceAuthSettings.php:95
-msgid ""
-"In that case, install and configure an SMTP plugin (such as \"WP Mail "
-"SMTP\", \"Fluent SMTP\" or \"Post SMTP\") so WordPress can deliver emails "
-"reliably."
-msgstr ""
-"Nesse caso, instale e configure um plugin de SMTP (como \"WP Mail SMTP\", "
-"\"Fluent SMTP\" ou \"Post SMTP\") para que o WordPress entregue os e-mails "
-"com confiabilidade."
+#: Includes/WcForceAuthSettings.php:100
+msgid "In that case, install and configure an SMTP plugin (such as \"WP Mail SMTP\", \"Fluent SMTP\" or \"Post SMTP\") so WordPress can deliver emails reliably."
+msgstr "Nesse caso, instale e configure um plugin de SMTP (como \"WP Mail SMTP\", \"Fluent SMTP\" ou \"Post SMTP\") para que o WordPress entregue os e-mails com confiabilidade."
 
-#: Includes/WcForceAuthSettings.php:116 Includes/WcForceAuthSettings.php:133
+#: Includes/WcForceAuthSettings.php:121 Includes/WcForceAuthSettings.php:138
 msgid "Authentication mode"
 msgstr "Modo de autenticação"
 
-#: Includes/WcForceAuthSettings.php:120
+#: Includes/WcForceAuthSettings.php:125
 msgid "Disabled"
 msgstr "Desativado"
 
-#: Includes/WcForceAuthSettings.php:124
+#: Includes/WcForceAuthSettings.php:129
 msgid "Login only + Register"
 msgstr "Somente login + Cadastro"
 
-#: Includes/WcForceAuthSettings.php:126
+#: Includes/WcForceAuthSettings.php:131
 msgid "Login and register"
 msgstr "Login e cadastro"
 
 #. translators: %s: the WooCommerce setting name.
-#: Includes/WcForceAuthSettings.php:128
+#: Includes/WcForceAuthSettings.php:133
 #, php-format
 msgid "Login and register (unavailable: enable “%s” in WooCommerce first)"
 msgstr "Login e cadastro (indisponível: ative “%s” no WooCommerce primeiro)"
 
-#: Includes/WcForceAuthSettings.php:132
-msgid ""
-"Turns email OTP (one-time password) authentication on and chooses how it "
-"behaves. While disabled, the default WooCommerce login and registration "
-"forms are used."
-msgstr ""
-"Ativa a autenticação por OTP (senha de uso único) por e-mail e escolhe como "
-"ela se comporta. Enquanto desativada, os formulários padrão de login e "
-"cadastro do WooCommerce são usados."
+#: Includes/WcForceAuthSettings.php:137
+msgid "Turns email OTP (one-time password) authentication on and chooses how it behaves. While disabled, the default WooCommerce login and registration forms are used."
+msgstr "Ativa a autenticação por OTP (senha de uso único) por e-mail e escolhe como ela se comporta. Enquanto desativada, os formulários padrão de login e cadastro do WooCommerce são usados."
 
-#: Includes/WcForceAuthSettings.php:134
-msgid ""
-"Defines whether customers sign in with an emailed code and whether new "
-"accounts can be created."
-msgstr ""
-"Define se os clientes fazem login com um código enviado por e-mail e se "
-"novas contas podem ser criadas."
+#: Includes/WcForceAuthSettings.php:139
+msgid "Defines whether customers sign in with an emailed code and whether new accounts can be created."
+msgstr "Define se os clientes fazem login com um código enviado por e-mail e se novas contas podem ser criadas."
 
-#: Includes/WcForceAuthSettings.php:135
-msgid ""
-"\"Disabled\": keeps the standard WooCommerce login/registration. \"Login "
-"only + Register\": only customers that already have an account can sign in "
-"with a code, and the native registration form stays available for new "
-"customers. \"Login and register\": the 2-in-1 flow — the customer types "
-"their email, and we log them in if the account exists or create a "
-"passwordless account with the same code if it does not."
-msgstr ""
-"\"Desativado\": mantém o login/cadastro padrão do WooCommerce. \"Somente "
-"login + Cadastro\": somente clientes que já possuem conta podem fazer login "
-"com um código, e o formulário de cadastro nativo continua disponível para "
-"novos clientes. \"Login e cadastro\": o fluxo 2 em 1 — o cliente digita o e-"
-"mail e fazemos o login se a conta existir, ou criamos uma conta sem senha "
-"com o mesmo código se ela não existir."
+#: Includes/WcForceAuthSettings.php:140
+msgid "\"Disabled\": keeps the standard WooCommerce login/registration. \"Login only + Register\": only customers that already have an account can sign in with a code, and the native registration form stays available for new customers. \"Login and register\": the 2-in-1 flow — the customer types their email, and we log them in if the account exists or create a passwordless account with the same code if it does not."
+msgstr "\"Desativado\": mantém o login/cadastro padrão do WooCommerce. \"Somente login + Cadastro\": somente clientes que já possuem conta podem fazer login com um código, e o formulário de cadastro nativo continua disponível para novos clientes. \"Login e cadastro\": o fluxo 2 em 1 — o cliente digita o e-mail e fazemos o login se a conta existir, ou criamos uma conta sem senha com o mesmo código se ela não existir."
 
-#: Includes/WcForceAuthSettings.php:138 Includes/WcForceAuthSettings.php:143
+#: Includes/WcForceAuthSettings.php:143 Includes/WcForceAuthSettings.php:148
 msgid "Code expiration in Minutes"
 msgstr "Validade do código em minutos"
 
-#: Includes/WcForceAuthSettings.php:142
-msgid ""
-"How long, in minutes, a code stays valid after it is sent to the customer."
-msgstr ""
-"Por quanto tempo, em minutos, um código permanece válido após ser enviado ao "
-"cliente."
+#: Includes/WcForceAuthSettings.php:147
+msgid "How long, in minutes, a code stays valid after it is sent to the customer."
+msgstr "Por quanto tempo, em minutos, um código permanece válido após ser enviado ao cliente."
 
-#: Includes/WcForceAuthSettings.php:144
+#: Includes/WcForceAuthSettings.php:149
 msgid "Lifetime of each verification code."
 msgstr "Tempo de vida de cada código de verificação."
 
-#: Includes/WcForceAuthSettings.php:145
-msgid ""
-"Accepts 1 to 60 minutes. If left empty, 10 minutes is used. After this time "
-"the code stops working and the customer must request a new one."
-msgstr ""
-"Aceita de 1 a 60 minutos. Se deixado em branco, 10 minutos é usado. Após "
-"esse tempo o código para de funcionar e o cliente deve solicitar um novo."
+#: Includes/WcForceAuthSettings.php:150
+msgid "Accepts 1 to 60 minutes. If left empty, 10 minutes is used. After this time the code stops working and the customer must request a new one."
+msgstr "Aceita de 1 a 60 minutos. Se deixado em branco, 10 minutos é usado. Após esse tempo o código para de funcionar e o cliente deve solicitar um novo."
 
-#: Includes/WcForceAuthSettings.php:153 Includes/WcForceAuthSettings.php:158
+#: Includes/WcForceAuthSettings.php:158 Includes/WcForceAuthSettings.php:163
 msgid "Resend interval"
 msgstr "Intervalo de reenvio"
 
-#: Includes/WcForceAuthSettings.php:157
-msgid ""
-"How long, in seconds, the customer must wait before requesting a new code."
-msgstr ""
-"Por quanto tempo, em segundos, o cliente deve aguardar antes de solicitar um "
-"novo código."
+#: Includes/WcForceAuthSettings.php:162
+msgid "How long, in seconds, the customer must wait before requesting a new code."
+msgstr "Por quanto tempo, em segundos, o cliente deve aguardar antes de solicitar um novo código."
 
-#: Includes/WcForceAuthSettings.php:159
+#: Includes/WcForceAuthSettings.php:164
 msgid "Countdown shown until the \"Resend\" button is enabled."
 msgstr "Contagem regressiva exibida até o botão \"Reenviar\" ser habilitado."
 
-#: Includes/WcForceAuthSettings.php:160
-msgid ""
-"Accepts 0 to 600 seconds. If left empty, 30 seconds is used. This value also "
-"drives the countdown timer on the verification screen and prevents rapid "
-"repeated requests."
-msgstr ""
-"Aceita de 0 a 600 segundos. Se deixado em branco, 30 segundos é usado. Este "
-"valor também controla o cronômetro na tela de verificação e evita "
-"solicitações repetidas rapidamente."
+#: Includes/WcForceAuthSettings.php:165
+msgid "Accepts 0 to 600 seconds. If left empty, 30 seconds is used. This value also drives the countdown timer on the verification screen and prevents rapid repeated requests."
+msgstr "Aceita de 0 a 600 segundos. Se deixado em branco, 30 segundos é usado. Este valor também controla o cronômetro na tela de verificação e evita solicitações repetidas rapidamente."
 
-#: Includes/WcForceAuthSettings.php:168 Includes/WcForceAuthSettings.php:178
+#: Includes/WcForceAuthSettings.php:173 Includes/WcForceAuthSettings.php:183
 msgid "Code length"
 msgstr "Tamanho do código"
 
-#: Includes/WcForceAuthSettings.php:172
+#: Includes/WcForceAuthSettings.php:177
 msgid "4 digits"
 msgstr "4 dígitos"
 
-#: Includes/WcForceAuthSettings.php:173
+#: Includes/WcForceAuthSettings.php:178
 msgid "6 digits"
 msgstr "6 dígitos"
 
-#: Includes/WcForceAuthSettings.php:174
+#: Includes/WcForceAuthSettings.php:179
 msgid "8 digits"
 msgstr "8 dígitos"
 
-#: Includes/WcForceAuthSettings.php:177
+#: Includes/WcForceAuthSettings.php:182
 msgid "How many digits the generated one-time password contains."
 msgstr "Quantos dígitos a senha de uso único gerada contém."
 
-#: Includes/WcForceAuthSettings.php:179
+#: Includes/WcForceAuthSettings.php:184
 msgid "Number of digits in the emailed code."
 msgstr "Número de dígitos no código enviado por e-mail."
 
-#: Includes/WcForceAuthSettings.php:180
-msgid ""
-"Choose 4, 6 or 8 digits. More digits are more secure but take longer to "
-"type. Default: 6."
-msgstr ""
-"Escolha 4, 6 ou 8 dígitos. Mais dígitos são mais seguros, mas levam mais "
-"tempo para digitar. Padrão: 6."
+#: Includes/WcForceAuthSettings.php:185
+msgid "Choose 4, 6 or 8 digits. More digits are more secure but take longer to type. Default: 6."
+msgstr "Escolha 4, 6 ou 8 dígitos. Mais dígitos são mais seguros, mas levam mais tempo para digitar. Padrão: 6."
 
-#: Includes/WcForceAuthSettings.php:183 Includes/WcForceAuthSettings.php:194
+#: Includes/WcForceAuthSettings.php:188 Includes/WcForceAuthSettings.php:199
 msgid "Code format"
 msgstr "Formato do código"
 
-#: Includes/WcForceAuthSettings.php:187
+#: Includes/WcForceAuthSettings.php:192
 msgid "Plain (123456)"
 msgstr "Simples (123456)"
 
-#: Includes/WcForceAuthSettings.php:188
+#: Includes/WcForceAuthSettings.php:193
 msgid "Groups with space (123 456)"
 msgstr "Grupos com espaço (123 456)"
 
-#: Includes/WcForceAuthSettings.php:189
+#: Includes/WcForceAuthSettings.php:194
 msgid "Groups with dash (123-456)"
 msgstr "Grupos com hífen (123-456)"
 
-#: Includes/WcForceAuthSettings.php:190
+#: Includes/WcForceAuthSettings.php:195
 msgid "Pairs (12 34 56)"
 msgstr "Pares (12 34 56)"
 
-#: Includes/WcForceAuthSettings.php:193
+#: Includes/WcForceAuthSettings.php:198
 msgid "Visual grouping of the code field, matching common OTP layouts."
 msgstr "Agrupamento visual do campo do código, seguindo layouts comuns de OTP."
 
-#: Includes/WcForceAuthSettings.php:195
+#: Includes/WcForceAuthSettings.php:200
 msgid "How the digits are grouped in the field."
 msgstr "Como os dígitos são agrupados no campo."
 
-#: Includes/WcForceAuthSettings.php:196
-msgid ""
-"The separator is only visual: the code is sent without it. \"Plain\" keeps a "
-"single unbroken value (best for the browser one-time-code autofill)."
-msgstr ""
-"O separador é apenas visual: o código é enviado sem ele. \"Simples\" mantém "
-"um valor único e contínuo (melhor para o preenchimento automático de one-"
-"time-code do navegador)."
+#: Includes/WcForceAuthSettings.php:201
+msgid "The separator is only visual: the code is sent without it. \"Plain\" keeps a single unbroken value (best for the browser one-time-code autofill)."
+msgstr "O separador é apenas visual: o código é enviado sem ele. \"Simples\" mantém um valor único e contínuo (melhor para o preenchimento automático de one-time-code do navegador)."
 
-#: Includes/WcForceAuthSettings.php:199 Includes/WcForceAuthSettings.php:208
+#: Includes/WcForceAuthSettings.php:204 Includes/WcForceAuthSettings.php:213
 msgid "Code input style"
 msgstr "Estilo do campo do código"
 
-#: Includes/WcForceAuthSettings.php:203
+#: Includes/WcForceAuthSettings.php:208
 msgid "Single field"
 msgstr "Campo único"
 
-#: Includes/WcForceAuthSettings.php:204
+#: Includes/WcForceAuthSettings.php:209
 msgid "One box per digit"
 msgstr "Uma caixa por dígito"
 
-#: Includes/WcForceAuthSettings.php:207
+#: Includes/WcForceAuthSettings.php:212
 msgid "How the verification code is entered."
 msgstr "Como o código de verificação é inserido."
 
-#: Includes/WcForceAuthSettings.php:209
+#: Includes/WcForceAuthSettings.php:214
 msgid "Single input, or a separate box for each digit."
 msgstr "Campo único ou uma caixa separada para cada dígito."
 
-#: Includes/WcForceAuthSettings.php:210
-msgid ""
-"\"Single field\": one input for the whole code (supports the \"Code format\" "
-"grouping). \"One box per digit\": a PIN-style row of boxes, one per digit "
-"(ignores the \"Code format\" grouping)."
-msgstr ""
-"\"Campo único\": um campo para o código inteiro (respeita o agrupamento do "
-"\"Formato do código\"). \"Uma caixa por dígito\": uma fileira de caixas "
-"estilo PIN, uma por dígito (ignora o agrupamento do \"Formato do código\")."
+#: Includes/WcForceAuthSettings.php:215
+msgid "\"Single field\": one input for the whole code (supports the \"Code format\" grouping). \"One box per digit\": a PIN-style row of boxes, one per digit (ignores the \"Code format\" grouping)."
+msgstr "\"Campo único\": um campo para o código inteiro (respeita o agrupamento do \"Formato do código\"). \"Uma caixa por dígito\": uma fileira de caixas estilo PIN, uma por dígito (ignora o agrupamento do \"Formato do código\")."
 
-#: Includes/WcForceAuthSettings.php:213 Includes/WcForceAuthSettings.php:222
+#: Includes/WcForceAuthSettings.php:218 Includes/WcForceAuthSettings.php:227
 msgid "Notification style"
 msgstr "Estilo de notificação"
 
-#: Includes/WcForceAuthSettings.php:217
+#: Includes/WcForceAuthSettings.php:222
 msgid "Floating (toasts)"
 msgstr "Flutuante (toasts)"
 
-#: Includes/WcForceAuthSettings.php:218
+#: Includes/WcForceAuthSettings.php:223
 msgid "Inline (inside the component)"
 msgstr "Em linha (dentro do componente)"
 
-#: Includes/WcForceAuthSettings.php:221
-msgid ""
-"Where the feedback messages (code sent, errors, confirmations) are shown."
-msgstr ""
-"Onde as mensagens de retorno (código enviado, erros, confirmações) são "
-"exibidas."
-
-#: Includes/WcForceAuthSettings.php:223
-msgid ""
-"Floating uses corner pop-ups; inline shows the messages inside the form."
-msgstr ""
-"Flutuante usa pop-ups nos cantos; em linha exibe as mensagens dentro do "
-"formulário."
-
-#: Includes/WcForceAuthSettings.php:224
-msgid ""
-"\"Floating\": messages appear as floating pop-ups (top/bottom corner). "
-"\"Inline\": messages appear inside the form. The \"code detected\" alert "
-"always stays floating."
-msgstr ""
-"\"Flutuante\": as mensagens aparecem como pop-ups flutuantes (canto superior/"
-"inferior). \"Em linha\": as mensagens aparecem dentro do formulário. O "
-"alerta de \"código detectado\" permanece sempre flutuante."
+#: Includes/WcForceAuthSettings.php:226
+msgid "Where the feedback messages (code sent, errors, confirmations) are shown."
+msgstr "Onde as mensagens de retorno (código enviado, erros, confirmações) são exibidas."
 
 #: Includes/WcForceAuthSettings.php:228
+msgid "Floating uses corner pop-ups; inline shows the messages inside the form."
+msgstr "Flutuante usa pop-ups nos cantos; em linha exibe as mensagens dentro do formulário."
+
+#: Includes/WcForceAuthSettings.php:229
+msgid "\"Floating\": messages appear as floating pop-ups (top/bottom corner). \"Inline\": messages appear inside the form. The \"code detected\" alert always stays floating."
+msgstr "\"Flutuante\": as mensagens aparecem como pop-ups flutuantes (canto superior/inferior). \"Em linha\": as mensagens aparecem dentro do formulário. O alerta de \"código detectado\" permanece sempre flutuante."
+
+#: Includes/WcForceAuthSettings.php:233
 msgid "Appearance"
 msgstr "Aparência"
 
-#: Includes/WcForceAuthSettings.php:234 Includes/WcForceAuthSettings.php:240
+#: Includes/WcForceAuthSettings.php:239 Includes/WcForceAuthSettings.php:245
 msgid "Primary color"
 msgstr "Cor primária"
 
-#: Includes/WcForceAuthSettings.php:239
+#: Includes/WcForceAuthSettings.php:244
 msgid "Accent color applied to the buttons and highlights on the OTP screens."
 msgstr "Cor de destaque aplicada aos botões e realces nas telas de OTP."
 
-#: Includes/WcForceAuthSettings.php:241
+#: Includes/WcForceAuthSettings.php:246
 msgid "Color of the \"Login\", \"Resend\" and \"Verify & Continue\" buttons."
 msgstr "Cor dos botões \"Login\", \"Reenviar\" e \"Verificar e continuar\"."
 
-#: Includes/WcForceAuthSettings.php:242
-msgid ""
-"Pick a color or type a hex value (for example #22C1DC). If left empty or "
-"invalid, the default #22C1DC is used."
-msgstr ""
-"Escolha uma cor ou digite um valor hexadecimal (por exemplo #22C1DC). Se "
-"ficar vazio ou inválido, o padrão #22C1DC é usado."
+#: Includes/WcForceAuthSettings.php:247
+msgid "Pick a color or type a hex value (for example #22C1DC). If left empty or invalid, the default #22C1DC is used."
+msgstr "Escolha uma cor ou digite um valor hexadecimal (por exemplo #22C1DC). Se ficar vazio ou inválido, o padrão #22C1DC é usado."
 
-#: Includes/WcForceAuthSettings.php:245 Includes/WcForceAuthSettings.php:251
+#: Includes/WcForceAuthSettings.php:250 Includes/WcForceAuthSettings.php:256
 msgid "Card background"
 msgstr "Fundo do card"
 
-#: Includes/WcForceAuthSettings.php:250
+#: Includes/WcForceAuthSettings.php:255
 msgid "Background color of the authentication card."
 msgstr "Cor de fundo do card de autenticação."
 
-#: Includes/WcForceAuthSettings.php:252
+#: Includes/WcForceAuthSettings.php:257
 msgid "Surface behind the whole form."
 msgstr "Superfície atrás de todo o formulário."
 
-#: Includes/WcForceAuthSettings.php:253
+#: Includes/WcForceAuthSettings.php:258
 msgid "The text color adapts automatically for legibility. Default: white."
-msgstr ""
-"A cor do texto se adapta automaticamente para facilitar a leitura. Padrão: "
-"branco."
+msgstr "A cor do texto se adapta automaticamente para facilitar a leitura. Padrão: branco."
 
-#: Includes/WcForceAuthSettings.php:256 Includes/WcForceAuthSettings.php:262
+#: Includes/WcForceAuthSettings.php:261 Includes/WcForceAuthSettings.php:267
 msgid "Input background"
 msgstr "Fundo dos campos"
 
-#: Includes/WcForceAuthSettings.php:261
+#: Includes/WcForceAuthSettings.php:266
 msgid "Background color of the input fields and the code boxes."
 msgstr "Cor de fundo dos campos de entrada e das caixas do código."
 
-#: Includes/WcForceAuthSettings.php:263
+#: Includes/WcForceAuthSettings.php:268
 msgid "Surface of the e-mail / password / code fields."
 msgstr "Superfície dos campos de e-mail / senha / código."
 
-#: Includes/WcForceAuthSettings.php:264
-msgid ""
-"The typed text color adapts automatically for legibility. Default: white."
-msgstr ""
-"A cor do texto digitado se adapta automaticamente para facilitar a leitura. "
-"Padrão: branco."
+#: Includes/WcForceAuthSettings.php:269
+msgid "The typed text color adapts automatically for legibility. Default: white."
+msgstr "A cor do texto digitado se adapta automaticamente para facilitar a leitura. Padrão: branco."
 
-#: Includes/WcForceAuthSettings.php:267 Includes/WcForceAuthSettings.php:276
+#: Includes/WcForceAuthSettings.php:272 Includes/WcForceAuthSettings.php:281
 msgid "Display brand name"
 msgstr "Exibir nome da marca"
 
-#: Includes/WcForceAuthSettings.php:271 Includes/WcForceAuthSettings.php:297
-#: Includes/WcForceAuthSettings.php:323
+#: Includes/WcForceAuthSettings.php:276 Includes/WcForceAuthSettings.php:302
+#: Includes/WcForceAuthSettings.php:328
 msgid "Show"
 msgstr "Mostrar"
 
-#: Includes/WcForceAuthSettings.php:272 Includes/WcForceAuthSettings.php:298
-#: Includes/WcForceAuthSettings.php:324
+#: Includes/WcForceAuthSettings.php:277 Includes/WcForceAuthSettings.php:303
+#: Includes/WcForceAuthSettings.php:329
 msgid "Hide"
 msgstr "Ocultar"
 
-#: Includes/WcForceAuthSettings.php:275
+#: Includes/WcForceAuthSettings.php:280
 msgid "Controls whether the brand name is shown on the authentication forms."
 msgstr "Controla se o nome da marca é exibido nos formulários de autenticação."
 
-#: Includes/WcForceAuthSettings.php:277
+#: Includes/WcForceAuthSettings.php:282
 msgid "Show or hide the brand name on the forms."
 msgstr "Mostra ou oculta o nome da marca nos formulários."
 
-#: Includes/WcForceAuthSettings.php:278
-msgid ""
-"When \"Hide\" is selected, the brand name is removed from the card and the "
-"email."
-msgstr ""
-"Quando \"Ocultar\" é selecionado, o nome da marca é removido do card e do e-"
-"mail."
+#: Includes/WcForceAuthSettings.php:283
+msgid "When \"Hide\" is selected, the brand name is removed from the card and the email."
+msgstr "Quando \"Ocultar\" é selecionado, o nome da marca é removido do card e do e-mail."
 
-#: Includes/WcForceAuthSettings.php:281 Includes/WcForceAuthSettings.php:288
+#: Includes/WcForceAuthSettings.php:286 Includes/WcForceAuthSettings.php:293
 msgid "Brand name"
 msgstr "Nome da marca"
 
-#: Includes/WcForceAuthSettings.php:289
+#: Includes/WcForceAuthSettings.php:294
 msgid "Text displayed above the sign-in form."
 msgstr "Texto exibido acima do formulário de acesso."
 
-#: Includes/WcForceAuthSettings.php:290
+#: Includes/WcForceAuthSettings.php:295
 msgid "Pre-filled with the site name (Settings → General)."
 msgstr "Preenchido automaticamente com o nome do site (Configurações → Geral)."
 
-#: Includes/WcForceAuthSettings.php:293 Includes/WcForceAuthSettings.php:302
+#: Includes/WcForceAuthSettings.php:298 Includes/WcForceAuthSettings.php:307
 msgid "Display tagline"
 msgstr "Exibir slogan"
 
-#: Includes/WcForceAuthSettings.php:301
+#: Includes/WcForceAuthSettings.php:306
 msgid "Controls whether the tagline is shown on the authentication forms."
 msgstr "Controla se o slogan é exibido nos formulários de autenticação."
 
-#: Includes/WcForceAuthSettings.php:303
+#: Includes/WcForceAuthSettings.php:308
 msgid "Show or hide the tagline on the forms."
 msgstr "Mostra ou oculta o slogan nos formulários."
 
-#: Includes/WcForceAuthSettings.php:304
+#: Includes/WcForceAuthSettings.php:309
 msgid "When \"Hide\" is selected, the tagline is removed from the card."
 msgstr "Quando \"Ocultar\" é selecionado, o slogan é removido do card."
 
-#: Includes/WcForceAuthSettings.php:307 Includes/WcForceAuthSettings.php:314
+#: Includes/WcForceAuthSettings.php:312 Includes/WcForceAuthSettings.php:319
 msgid "Tagline"
 msgstr "Slogan"
 
-#: Includes/WcForceAuthSettings.php:315
+#: Includes/WcForceAuthSettings.php:320
 msgid "Secondary line shown under the brand name."
 msgstr "Linha secundária exibida sob o nome da marca."
 
-#: Includes/WcForceAuthSettings.php:316
+#: Includes/WcForceAuthSettings.php:321
 msgid "Pre-filled with the site tagline (Settings → General)."
-msgstr ""
-"Preenchido automaticamente com o slogan do site (Configurações → Geral)."
+msgstr "Preenchido automaticamente com o slogan do site (Configurações → Geral)."
 
-#: Includes/WcForceAuthSettings.php:319 Includes/WcForceAuthSettings.php:328
+#: Includes/WcForceAuthSettings.php:324 Includes/WcForceAuthSettings.php:333
 msgid "Display logo"
 msgstr "Exibir logo"
 
-#: Includes/WcForceAuthSettings.php:327
+#: Includes/WcForceAuthSettings.php:332
 msgid "Controls whether the logo is shown on the authentication forms."
 msgstr "Controla se o logo é exibido nos formulários de autenticação."
 
-#: Includes/WcForceAuthSettings.php:329
+#: Includes/WcForceAuthSettings.php:334
 msgid "Show or hide the logo on the forms."
 msgstr "Mostra ou oculta o logo nos formulários."
 
-#: Includes/WcForceAuthSettings.php:330
-msgid ""
-"When \"Hide\" is selected, the logo is removed from the card and the email."
-msgstr ""
-"Quando \"Ocultar\" é selecionado, o logo é removido do card e do e-mail."
+#: Includes/WcForceAuthSettings.php:335
+msgid "When \"Hide\" is selected, the logo is removed from the card and the email."
+msgstr "Quando \"Ocultar\" é selecionado, o logo é removido do card e do e-mail."
 
-#: Includes/WcForceAuthSettings.php:341
+#: Includes/WcForceAuthSettings.php:346
 msgid "Logo displayed on the login and verification screens."
 msgstr "Logo exibido nas telas de login e verificação."
 
-#: Includes/WcForceAuthSettings.php:342
+#: Includes/WcForceAuthSettings.php:347
 msgid "Pre-filled with the site icon (Settings → General)."
-msgstr ""
-"Preenchido automaticamente com o ícone do site (Configurações → Geral)."
+msgstr "Preenchido automaticamente com o ícone do site (Configurações → Geral)."
 
-#: Includes/WcForceAuthSettings.php:345 Includes/WcForceAuthSettings.php:351
+#: Includes/WcForceAuthSettings.php:350 Includes/WcForceAuthSettings.php:356
 msgid "Texts"
 msgstr "Textos"
 
-#: Includes/WcForceAuthSettingsPage.php:280
-#: Includes/WcForceAuthSettingsPage.php:368
-msgid "Settings saved successfully!"
-msgstr "Configurações salvas com sucesso!"
-
-#: Includes/WcForceAuthSettingsPage.php:281
-msgid "An error occurred while saving the settings."
-msgstr "Ocorreu um erro ao salvar as configurações."
-
-#: Includes/WcForceAuthSettingsPage.php:324
-msgid "Save"
-msgstr "Salvar"
-
-#: Includes/WcForceAuthSettingsPage.php:348
-msgid "Invalid settings data."
-msgstr "Dados de configurações inválidos."
-
-#, php-format
-#~ msgid ""
-#~ "\"%s\" is currently the WooCommerce login page. Turning this on replaces "
-#~ "it."
-#~ msgstr ""
-#~ "\"%s\" é a página de login do WooCommerce no momento. Ligar esta "
-#~ "opçãosubstitui essa escolha."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Authenticated SMTP"
-msgstr "SMTP Autenticado"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Delivery options"
-msgstr "Opções de entrega"
-
-#: Includes/WcForceAuthSettings.php
-msgid "WordPress default"
-msgstr "Padrão WordPress"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Scenario 1"
-msgstr "Cenário 1"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Scenario 2"
-msgstr "Cenário 2"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Delivered by the native PHP mailer. There is no domain authentication."
-msgstr "Entrega pelo recurso nativo do PHP. Não há autenticação de domínio."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Delivered through authenticated SMTP, with a validated domain."
-msgstr "Entrega por SMTP autenticado, com domínio validado."
-
-#: Includes/WcForceAuthSettings.php
-msgid "How WordPress delivers your form messages today."
-msgstr "Como o WordPress entrega hoje as mensagens dos seus formulários."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Choose how WordPress delivers your e-mails."
-msgstr "Defina a sua opção de entrega de e-mails no WordPress."
-
-#: Includes/WcForceAuthSettings.php
-msgid "<strong>Using the native PHP mail() function</strong><br>There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service."
-msgstr "<strong>Usando o recurso nativo de e-mail do PHP (mail())</strong><br>Não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam ou lixo eletrônico. Selecione SMTP Autenticado para configurar um serviço confiável."
-
-#: Includes/WcForceAuthSettings.php
-msgid "host"
-msgstr "host"
-
-#: Includes/WcForceAuthSettings.php
-msgid "user"
-msgstr "usuário"
-
-#: Includes/WcForceAuthSettings.php
-msgid "password"
-msgstr "senha"
-
-#: Includes/WcForceAuthSettings.php
-msgid "port"
-msgstr "porta"
-
-#: Includes/WcForceAuthSettings.php
-msgid "SMTP server address, e.g. smtp.linknacional.com.br."
-msgstr "Endereço do servidor SMTP, ex.: smtp.linknacional.com.br."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Full mailbox user, e.g. usuario@seudominio.com."
-msgstr "Usuário completo da caixa, ex.: usuario@seudominio.com."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Password of the mailbox above."
-msgstr "Senha da caixa de e-mail acima."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Usually 587 (STARTTLS) or 465 (SSL)."
-msgstr "Normalmente 587 (STARTTLS) ou 465 (SSL)."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Import Cloud SMTP"
-msgstr "Importar Cloud SMTP"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Reads a .txt or .csv file exported by the Link Nacional panel and fills the fields above."
-msgstr "Lê um arquivo .txt ou .csv exportado pelo painel da Link Nacional e preenche os campos acima."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Accepts lines like host=... / user=... / password=... / port=..., or a CSV with those columns. The values land in the fields so you can review before saving."
-msgstr "Aceita linhas no formato host=... / usuário=... / senha=... / porta=..., ou um CSV com essas colunas. Os valores caem nos campos para você revisar antes de salvar."
-
-#: Includes/WcForceAuthSettings.php
+#: Includes/WcForceAuthSettings.php:481
 msgid "Test delivery"
 msgstr "Teste de envio"
 
-#: Includes/WcForceAuthSettings.php
-msgid "Send test"
-msgstr "Testar envio"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Sends a message to the store admin e-mail using the saved credentials."
-msgstr "Envia uma mensagem para o e-mail do administrador da loja usando as credenciais salvas."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Save the settings first: the test uses the stored values, not what is on screen."
-msgstr "Salve as configurações antes: o teste usa os valores salvos, não o que está na tela."
-
-#: Includes/WcForceAuthSettings.php
-msgid "SMTP plans"
-msgstr "Planos de SMTP"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Cloud SMTP plans"
-msgstr "Planos Cloud SMTP Autenticado"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus delivery reports."
-msgstr "Todos os planos incluem domínio autenticado com SPF, DKIM e DMARC, além de relatórios de entrega."
-
-#: Includes/WcForceAuthSettings.php
-msgid "e-mails per month"
-msgstr "e-mails por mês"
-
-#: Includes/WcForceAuthSettings.php
-msgid "/month"
-msgstr "/mês"
-
-#: Includes/WcForceAuthSettings.php
-msgid "SPF, DKIM and DMARC configured"
-msgstr "SPF, DKIM e DMARC configurados"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Delivery and rejection reports"
-msgstr "Relatórios de entrega e rejeições"
-
-#: Includes/WcForceAuthSettings.php
-msgid "E-mail support"
-msgstr "Suporte por e-mail"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Dedicated IP"
-msgstr "IP dedicado"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Priority support"
-msgstr "Suporte prioritário"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Priority support and onboarding"
-msgstr "Suporte prioritário e onboarding"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Choose plan"
-msgstr "Contratar plano"
-
-#: Includes/WcForceAuthSettings.php
-msgid "Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan."
-msgstr "Os valores são definidos pelo checkout da Link Nacional. O plugin apenas direciona o cliente ao plano escolhido."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Select Authenticated SMTP and fill in the host before testing."
-msgstr "Selecione SMTP Autenticado e preencha o host antes de testar."
-
-#: Includes/WcForceAuthSettings.php
-msgid "The store admin e-mail is not configured."
-msgstr "O e-mail do administrador da loja não está configurado."
-
-#: Includes/WcForceAuthSettings.php
-msgid "SMTP test from your store"
-msgstr "Teste de SMTP da sua loja"
-
-#: Includes/WcForceAuthSettings.php
-msgid "This message was delivered through the authenticated SMTP server configured in the plugin."
-msgstr "Esta mensagem foi entregue pelo servidor SMTP autenticado configurado no plugin."
-
-#: Includes/WcForceAuthSettings.php
-msgid "The test message could not be sent. Check the host, user, password and port."
-msgstr "Não foi possível enviar a mensagem de teste. Confira host, usuário, senha e porta."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Test message sent to %s."
-msgstr "Mensagem de teste enviada para %s."
-
-#: Includes/WcForceAuthSettings.php
-msgid "Importar Cloud SMTP"
-msgstr "Importar Cloud SMTP"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "About 95% of the messages sent this way land in spam or junk."
-msgstr "Cerca de 95% das mensagens enviadas assim caem em spam ou lixo eletrônico."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Authenticated SMTP is on"
-msgstr "SMTP Autenticado ativo"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Authenticated SMTP plans"
-msgstr "Planos de SMTP Autenticado"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Configure delivery"
-msgstr "Configurar entrega"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "File read. Review the fields and save."
-msgstr "Arquivo lido. Revise os campos e salve."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Leave it empty to keep the saved password."
-msgstr "Deixe vazio para manter a senha salva."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "No authenticated SMTP"
-msgstr "Sem SMTP autenticado"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Pick the monthly volume. The purchase happens on the Link Nacional checkout."
-msgstr "Escolha o volume mensal. A contratação é feita no checkout da Link Nacional."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Reads a .txt or .csv exported by the Link Nacional panel and fills the fields below."
-msgstr "Lê um .txt ou .csv exportado pelo painel da Link Nacional e preenche os campos abaixo."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Save settings"
-msgstr "Salvar configurações"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "See SMTP plans"
-msgstr "Ver planos de SMTP"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Sending…"
-msgstr "Enviando…"
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Set how WordPress delivers the e-mails of this page."
-msgstr "Defina como o WordPress entrega os e-mails desta página."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Settings saved."
-msgstr "Configurações salvas."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "The test uses the settings saved above, not what is on screen."
-msgstr "O teste usa as configurações salvas acima, não o que está na tela."
-
-#: Includes/WcForceAuthBlockSmtp.php
-msgid "Using the native PHP mail() function: there is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam."
-msgstr "Usando o recurso nativo de e-mail do PHP (mail()): não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam."
-
-#: Includes/WcForceAuthSmtpCopy.php
-msgid "Using the native PHP mail() function"
-msgstr "Usando a função nativa de e-mail do PHP (mail())"
-
-#: Includes/WcForceAuthSmtpCopy.php
-msgid "There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service."
-msgstr "Não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam. Selecione SMTP Autenticado para configurar um serviço confiável."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Authenticated SMTP plan"
-msgstr "Plano SMTP Autenticado"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Back"
-msgstr "Voltar"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Confirm"
-msgstr "Confirmar"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Confirm the code sent to your e-mail"
-msgstr "Confirme o código enviado para o seu e-mail"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Continue"
-msgstr "Continuar"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Could not complete the request. Please try again."
-msgstr "Não foi possível concluir a solicitação. Tente novamente."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "E-mail confirmed. Use the link below to finish the purchase."
-msgstr "E-mail confirmado. Use o link abaixo para concluir a compra."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Enter a valid domain, for example www.site.com.br."
-msgstr "Informe um domínio válido, por exemplo www.site.com.br."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Enter a valid e-mail address."
-msgstr "Informe um e-mail válido."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Enter the 6-digit code."
-msgstr "Digite o código de 6 dígitos."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Inform the domain you will authenticate"
-msgstr "Informe o domínio que será autenticado"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Inform your e-mail"
-msgstr "Informe o seu e-mail"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Invalid or expired token."
-msgstr "Token inválido ou expirado."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Only the root host, for example www.site.com.br."
-msgstr "Apenas o host raiz, por exemplo www.site.com.br."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Open the checkout link"
-msgstr "Abrir o link de checkout"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Origin not allowed."
-msgstr "Origem não permitida."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "The code expires in 10 minutes. If you did not request it, ignore this message."
-msgstr "O código expira em 10 minutos. Se você não o solicitou, ignore esta mensagem."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "The selected plan was not found."
-msgstr "O plano selecionado não foi encontrado."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Verifying…"
-msgstr "Verificando…"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "We send a code to confirm this address is yours."
-msgstr "Enviamos um código para confirmar que este endereço é seu."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Your confirmation code for the %s plan is below."
-msgstr "Seu código de confirmação do plano %s está abaixo."
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Your plan confirmation code: {code}"
-msgstr "Seu código de confirmação de plano: {code}"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Use my e-mail"
-msgstr "Usar meu e-mail"
-
-#: Includes/WcForceAuthPlanCheckout.php
-msgid "Use this site"
-msgstr "Usar este site"
-
-#: Includes/WcForceAuthSmtpCopy.php:178
-msgid "Saved — leave empty to keep"
-msgstr "Senha salva — deixe vazio para manter"
+#: Includes/WcForceAuthSettings.php:578 Includes/WcForceAuthSettings.php:594
+#: Includes/WcForceAuthSettings.php:610
+msgid "Live guided setup"
+msgstr "Setup guiado ao vivo"
+
+#: Includes/WcForceAuthSettings.php:579 Includes/WcForceAuthSettings.php:595
+#: Includes/WcForceAuthSettings.php:611
+msgid "Premium shared IP"
+msgstr "IP compartilhado premium"
+
+#: Includes/WcForceAuthSettings.php:580 Includes/WcForceAuthSettings.php:596
+#: Includes/WcForceAuthSettings.php:612
+msgid "Reports dashboard"
+msgstr "Dashboard de relatórios"
+
+#: Includes/WcForceAuthSettings.php:581 Includes/WcForceAuthSettings.php:597
+#: Includes/WcForceAuthSettings.php:613
+msgid "SPF, DKIM and DMARC authentication"
+msgstr "Autenticação SPF, DKIM e DMARC"
+
+#: Includes/WcForceAuthSettings.php:582 Includes/WcForceAuthSettings.php:598
+#: Includes/WcForceAuthSettings.php:614
+msgid "No commitment"
+msgstr "Sem fidelidade"
+
+#: Includes/WcForceAuthSettingsPage.php:294
+msgid "An error occurred while saving the settings."
+msgstr "Ocorreu um erro ao salvar as configurações."
+
+#: Includes/WcForceAuthSettingsPage.php:339
+msgid "Save"
+msgstr "Salvar"
+
+#, php-format
+#~ msgid "\"%s\" is currently the WooCommerce login page. Turning this on replaces it."
+#~ msgstr "\"%s\" é a página de login do WooCommerce no momento. Ligar esta opçãosubstitui essa escolha."
+
+#~ msgid "Delivery options"
+#~ msgstr "Opções de entrega"
+
+#~ msgid "WordPress default"
+#~ msgstr "Padrão WordPress"
+
+#~ msgid "Scenario 1"
+#~ msgstr "Cenário 1"
+
+#~ msgid "Scenario 2"
+#~ msgstr "Cenário 2"
+
+#~ msgid "Delivered by the native PHP mailer. There is no domain authentication."
+#~ msgstr "Entrega pelo recurso nativo do PHP. Não há autenticação de domínio."
+
+#~ msgid "Delivered through authenticated SMTP, with a validated domain."
+#~ msgstr "Entrega por SMTP autenticado, com domínio validado."
+
+#~ msgid "How WordPress delivers your form messages today."
+#~ msgstr "Como o WordPress entrega hoje as mensagens dos seus formulários."
+
+#~ msgid "Choose how WordPress delivers your e-mails."
+#~ msgstr "Defina a sua opção de entrega de e-mails no WordPress."
+
+#~ msgid "<strong>Using the native PHP mail() function</strong><br>There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service."
+#~ msgstr "<strong>Usando o recurso nativo de e-mail do PHP (mail())</strong><br>Não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam ou lixo eletrônico. Selecione SMTP Autenticado para configurar um serviço confiável."
+
+#~ msgid "SMTP server address, e.g. smtp.linknacional.com.br."
+#~ msgstr "Endereço do servidor SMTP, ex.: smtp.linknacional.com.br."
+
+#~ msgid "Full mailbox user, e.g. usuario@seudominio.com."
+#~ msgstr "Usuário completo da caixa, ex.: usuario@seudominio.com."
+
+#~ msgid "Password of the mailbox above."
+#~ msgstr "Senha da caixa de e-mail acima."
+
+#~ msgid "Usually 587 (STARTTLS) or 465 (SSL)."
+#~ msgstr "Normalmente 587 (STARTTLS) ou 465 (SSL)."
+
+#~ msgid "Import Cloud SMTP"
+#~ msgstr "Importar Cloud SMTP"
+
+#~ msgid "Reads a .txt or .csv file exported by the Link Nacional panel and fills the fields above."
+#~ msgstr "Lê um arquivo .txt ou .csv exportado pelo painel da Link Nacional e preenche os campos acima."
+
+#~ msgid "Accepts lines like host=... / user=... / password=... / port=..., or a CSV with those columns. The values land in the fields so you can review before saving."
+#~ msgstr "Aceita linhas no formato host=... / usuário=... / senha=... / porta=..., ou um CSV com essas colunas. Os valores caem nos campos para você revisar antes de salvar."
+
+#~ msgid "Send test"
+#~ msgstr "Testar envio"
+
+#~ msgid "Sends a message to the store admin e-mail using the saved credentials."
+#~ msgstr "Envia uma mensagem para o e-mail do administrador da loja usando as credenciais salvas."
+
+#~ msgid "Save the settings first: the test uses the stored values, not what is on screen."
+#~ msgstr "Salve as configurações antes: o teste usa os valores salvos, não o que está na tela."
+
+#~ msgid "SMTP plans"
+#~ msgstr "Planos de SMTP"
+
+#~ msgid "Cloud SMTP plans"
+#~ msgstr "Planos Cloud SMTP Autenticado"
+
+#~ msgid "Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus delivery reports."
+#~ msgstr "Todos os planos incluem domínio autenticado com SPF, DKIM e DMARC, além de relatórios de entrega."
+
+#~ msgid "e-mails per month"
+#~ msgstr "e-mails por mês"
+
+#~ msgid "/month"
+#~ msgstr "/mês"
+
+#~ msgid "Delivery and rejection reports"
+#~ msgstr "Relatórios de entrega e rejeições"
+
+#~ msgid "E-mail support"
+#~ msgstr "Suporte por e-mail"
+
+#~ msgid "Dedicated IP"
+#~ msgstr "IP dedicado"
+
+#~ msgid "Priority support"
+#~ msgstr "Suporte prioritário"
+
+#~ msgid "Priority support and onboarding"
+#~ msgstr "Suporte prioritário e onboarding"
+
+#~ msgid "Choose plan"
+#~ msgstr "Contratar plano"
+
+#~ msgid "Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan."
+#~ msgstr "Os valores são definidos pelo checkout da Link Nacional. O plugin apenas direciona o cliente ao plano escolhido."
+
+#~ msgid "Authenticated SMTP plans"
+#~ msgstr "Planos de SMTP Autenticado"
+
+#~ msgid "Leave it empty to keep the saved password."
+#~ msgstr "Deixe vazio para manter a senha salva."
+
+#~ msgid "Pick the monthly volume. The purchase happens on the Link Nacional checkout."
+#~ msgstr "Escolha o volume mensal. A contratação é feita no checkout da Link Nacional."
+
+#~ msgid "Set how WordPress delivers the e-mails of this page."
+#~ msgstr "Defina como o WordPress entrega os e-mails desta página."
+
+#~ msgid "The test uses the settings saved above, not what is on screen."
+#~ msgstr "O teste usa as configurações salvas acima, não o que está na tela."
+
+#~ msgid "Using the native PHP mail() function: there is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam."
+#~ msgstr "Usando o recurso nativo de e-mail do PHP (mail()): não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam."
+
+#~ msgid "Using the native PHP mail() function"
+#~ msgstr "Usando a função nativa de e-mail do PHP (mail())"
+
+#~ msgid "There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service."
+#~ msgstr "Não há autenticação SMTP nesta configuração. Mensagens enviadas assim têm alta chance de cair em spam. Selecione SMTP Autenticado para configurar um serviço confiável."
+
+#~ msgid "Saved — leave empty to keep"
+#~ msgstr "Senha salva — deixe vazio para manter"
