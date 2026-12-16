@@ -386,10 +386,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$response = Wp::rest(
 			'/plan-token',
-			array(
-				'token'  => $issued['token'],
-				'domain' => $domain,
-			)
+			$this->full_token_body( $issued['token'], $domain, $issued['email'], '192' )
 		);
 
 		$this->assertSame( 200, $response->get_status(), 'the token validation is not broken by the Live Link host rewrite' );
@@ -406,12 +403,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$response = Wp::rest(
 			'/plan-token',
-			array(
-				'token'      => $token,
-				'domain'     => 'www.site1.com.br',
-				'email'      => $email,
-				'product_id' => '192',
-			)
+			$this->full_token_body( $token, 'www.site1.com.br', $email, '192' )
 		);
 
 		$this->assertSame( 200, $response->get_status(), 'the Link Nacional route accepts the token' );
@@ -420,9 +412,62 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'a successful validation consumes the token' );
 
-		$again = Wp::rest( '/plan-token', array( 'token' => $token ) );
+		$again = Wp::rest( '/plan-token', $this->full_token_body( $token, 'www.site1.com.br', $email, '192' ) );
 
 		$this->assertFalse( 200 === $again->get_status(), 'a consumed token cannot be used again' );
+	}
+
+	public function test_rest_route_requires_every_field(): void {
+		$issued = $this->issue_plan_token( 'store', 'www.site6.com.br', '192' );
+		$body   = $this->full_token_body( $issued['token'], 'www.site6.com.br', $issued['email'], '192' );
+		$option = WcForceAuthPlanCheckout::token_option( 'store' );
+
+		foreach ( array_keys( $body ) as $field ) {
+			$partial = $body;
+			unset( $partial[ $field ] );
+
+			$response = Wp::rest( '/plan-token', $partial );
+
+			$this->assertSame( 400, $response->get_status(), 'missing ' . $field . ' is rejected' );
+			$this->assertTrue( is_array( get_option( $option ) ), 'missing ' . $field . ' does not consume the token' );
+		}
+
+		$ok = Wp::rest( '/plan-token', $body );
+
+		$this->assertSame( 200, $ok->get_status(), 'the complete body is accepted' );
+	}
+
+	public function test_rest_route_rejects_invalid_or_mismatched_fields(): void {
+		$issued = $this->issue_plan_token( 'store', 'www.site7.com.br', '192' );
+		$body   = $this->full_token_body( $issued['token'], 'www.site7.com.br', $issued['email'], '192' );
+		$option = WcForceAuthPlanCheckout::token_option( 'store' );
+
+		$cases = array(
+			'wrong domain'        => array( 'domain' => 'www.other.com.br' ),
+			'wrong email'         => array( 'email' => 'other@www.site7.com.br' ),
+			'wrong product'       => array( 'product_id' => '195' ),
+			'empty domain'        => array( 'domain' => '' ),
+			'empty email'         => array( 'email' => '' ),
+			'empty product'       => array( 'product_id' => '' ),
+			'bad smtp host'       => array( 'smtp_host' => 'not a host' ),
+			'empty smtp host'     => array( 'smtp_host' => '' ),
+			'empty smtp user'     => array( 'smtp_user' => '' ),
+			'empty smtp password' => array( 'smtp_password' => '' ),
+			'bad smtp port'       => array( 'smtp_port' => 'abc' ),
+			'zero smtp port'      => array( 'smtp_port' => '0' ),
+			'huge smtp port'      => array( 'smtp_port' => '70000' ),
+		);
+
+		foreach ( $cases as $label => $override ) {
+			$response = Wp::rest( '/plan-token', array_merge( $body, $override ) );
+
+			$this->assertFalse( 200 === $response->get_status(), $label . ' is rejected' );
+			$this->assertTrue( is_array( get_option( $option ) ), $label . ' does not consume the token' );
+		}
+
+		$ok = Wp::rest( '/plan-token', $body );
+
+		$this->assertSame( 200, $ok->get_status(), 'the token still works after rejected calls' );
 	}
 
 	public function test_rest_route_rejects_a_foreign_origin(): void {
@@ -433,18 +478,26 @@ class PlanCheckoutTest extends WpTestCase {
 		parse_str( (string) parse_url( (string) $validated['url'], PHP_URL_QUERY ), $query );
 		$token = (string) $query['token'];
 
+		$body = $this->full_token_body( $token, 'www.site2.com.br', $email, '193' );
+
 		$request = new \WP_REST_Request( 'POST', '/' . WcForceAuthOtp::REST_NAMESPACE . '/plan-token' );
 		$request->set_header( 'Origin', 'https://evil.example' );
-		$request->set_param( 'token', $token );
+
+		foreach ( $body as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
 
 		$blocked = rest_do_request( $request );
 
-		$this->assertFalse( 200 === $blocked->get_status(), 'a foreign origin cannot validate the token' );
+		$this->assertSame( 403, $blocked->get_status(), 'a foreign origin cannot validate the token' );
 		$this->assertTrue( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'block' ) ) ), 'the rejected call does not consume the token' );
 
 		$allowed = new \WP_REST_Request( 'POST', '/' . WcForceAuthOtp::REST_NAMESPACE . '/plan-token' );
 		$allowed->set_header( 'Origin', 'https://cliente.linknacional.com.br' );
-		$allowed->set_param( 'token', $token );
+
+		foreach ( $body as $key => $value ) {
+			$allowed->set_param( $key, $value );
+		}
 
 		$ok = rest_do_request( $allowed );
 
@@ -542,6 +595,32 @@ class PlanCheckoutTest extends WpTestCase {
 	}
 
 	/**
+	 * Build a complete plan-token body; every field is required by the route.
+	 *
+	 * @param string               $token       Token.
+	 * @param string               $domain      Domain.
+	 * @param string               $email       E-mail.
+	 * @param string|int           $product_id  Product id.
+	 * @param array<string,string> $overrides   SMTP overrides.
+	 * @return array<string,string>
+	 */
+	private function full_token_body( string $token, string $domain, string $email, $product_id, array $overrides = array() ): array {
+		return array_merge(
+			array(
+				'token'         => $token,
+				'domain'        => $domain,
+				'email'         => $email,
+				'product_id'    => (string) $product_id,
+				'smtp_host'     => 'smtp.linknacional.com.br',
+				'smtp_user'     => 'no-reply@' . $domain,
+				'smtp_password' => 'secret-smtp',
+				'smtp_port'     => '465',
+			),
+			$overrides
+		);
+	}
+
+	/**
 	 * Issue a valid token for a scope through the public flow.
 	 *
 	 * @param string $scope  store|block.
@@ -570,12 +649,17 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$response = Wp::rest(
 			'/plan-token',
-			array(
-				'token'        => $issued['token'],
-				'smtp_host'    => 'smtp.linknacional.com.br',
-				'smtp_user'    => 'no-reply@www.site3.com.br',
-				'smtp_password' => 'segredo-do-smtp',
-				'smtp_port'    => '465',
+			$this->full_token_body(
+				$issued['token'],
+				'www.site3.com.br',
+				$issued['email'],
+				'193',
+				array(
+					'smtp_host'     => 'smtp.linknacional.com.br',
+					'smtp_user'     => 'no-reply@www.site3.com.br',
+					'smtp_password' => 'segredo-do-smtp',
+					'smtp_port'     => '465',
+				)
 			)
 		);
 
@@ -604,12 +688,17 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$response = Wp::rest(
 			'/plan-token',
-			array(
-				'token'        => $issued['token'],
-				'smtp_host'    => 'smtp.block.local',
-				'smtp_user'    => 'block@www.site4.com.br',
-				'smtp_password' => 'block-secret',
-				'smtp_port'    => '587',
+			$this->full_token_body(
+				$issued['token'],
+				'www.site4.com.br',
+				$issued['email'],
+				'195',
+				array(
+					'smtp_host'     => 'smtp.block.local',
+					'smtp_user'     => 'block@www.site4.com.br',
+					'smtp_password' => 'block-secret',
+					'smtp_port'     => '587',
+				)
 			)
 		);
 
@@ -684,12 +773,17 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$response = Wp::rest(
 			'/plan-token',
-			array(
-				'token'         => $issued['token'],
-				'smtp_host'     => 'smtp.site5.local',
-				'smtp_user'     => 'site5@www.site5.com.br',
-				'smtp_password' => 'secret-site5',
-				'smtp_port'     => '587',
+			$this->full_token_body(
+				$issued['token'],
+				'www.site5.com.br',
+				$issued['email'],
+				195,
+				array(
+					'smtp_host'     => 'smtp.site5.local',
+					'smtp_user'     => 'site5@www.site5.com.br',
+					'smtp_password' => 'secret-site5',
+					'smtp_port'     => '587',
+				)
 			)
 		);
 

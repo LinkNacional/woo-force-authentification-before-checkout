@@ -437,11 +437,57 @@ class WcForceAuthPlanCheckout {
 				// Open route: the single-use token is the authentication. The
 				// origin is checked before the token is consumed.
 				'permission_callback' => '__return_true',
+				// Every field is required and validated: the webhook body has to
+				// describe the purchase and the delivered SMTP account completely,
+				// so a partial body is rejected before the token is consumed.
 				'args'                => array(
-					'token' => array(
+					'token'         => array(
 						'required'          => true,
 						'validate_callback' => static function ( $param ) {
 							return is_string( $param ) && (bool) preg_match( '/^[a-f0-9]{32,}$/', $param );
+						},
+					),
+					'domain'        => array(
+						'required'          => true,
+						'validate_callback' => static function ( $param ) {
+							return '' !== self::sanitize_domain( $param );
+						},
+					),
+					'email'         => array(
+						'required'          => true,
+						'validate_callback' => static function ( $param ) {
+							return is_string( $param ) && is_email( $param );
+						},
+					),
+					'product_id'    => array(
+						'required'          => true,
+						'validate_callback' => static function ( $param ) {
+							return is_scalar( $param ) && (bool) preg_match( '/^\d+$/', (string) $param );
+						},
+					),
+					'smtp_host'     => array(
+						'required'          => true,
+						'validate_callback' => static function ( $param ) {
+							return '' !== WcForceAuthBlockSmtp::sanitize( 'smtp_host', $param );
+						},
+					),
+					'smtp_user'     => array(
+						'required'          => true,
+						'validate_callback' => static function ( $param ) {
+							return '' !== WcForceAuthBlockSmtp::sanitize( 'smtp_user', $param );
+						},
+					),
+					'smtp_password' => array(
+						'required'          => true,
+						'validate_callback' => static function ( $param ) {
+							return '' !== WcForceAuthBlockSmtp::sanitize( 'smtp_password', $param );
+						},
+					),
+					'smtp_port'     => array(
+						'required'          => true,
+						'validate_callback' => static function ( $param ) {
+							return is_scalar( $param ) && (bool) preg_match( '/^\d+$/', (string) $param )
+								&& (int) $param >= 1 && (int) $param <= 65535;
 						},
 					),
 				),
@@ -530,7 +576,7 @@ class WcForceAuthPlanCheckout {
 			$email   = $request->get_param( 'email' );
 			$product = $request->get_param( 'product_id' );
 
-			if ( null !== $domain && ! self::domain_matches( self::sanitize_domain( $domain ), $stored ) ) {
+			if ( ! self::domain_matches( self::sanitize_domain( $domain ), $stored ) ) {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
@@ -540,7 +586,7 @@ class WcForceAuthPlanCheckout {
 				);
 			}
 
-			if ( null !== $email && strtolower( sanitize_email( (string) $email ) ) !== (string) $stored['email'] ) {
+			if ( strtolower( sanitize_email( (string) $email ) ) !== (string) $stored['email'] ) {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
@@ -550,7 +596,7 @@ class WcForceAuthPlanCheckout {
 				);
 			}
 
-			if ( null !== $product && sanitize_text_field( (string) $product ) !== (string) $stored['product_id'] ) {
+			if ( sanitize_text_field( (string) $product ) !== (string) $stored['product_id'] ) {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
@@ -696,9 +742,8 @@ class WcForceAuthPlanCheckout {
 	/**
 	 * Store the SMTP credentials delivered with a validated token.
 	 *
-	 * The password is accepted, saved and never returned. When the request
-	 * carries no credential at all nothing is touched and the surface keeps
-	 * whatever it had before.
+	 * The password is accepted, saved and never returned. All four credentials
+	 * are required: a partial delivery is rejected before the token is touched.
 	 *
 	 * @param string           $scope   store|block.
 	 * @param \WP_REST_Request $request Request.
@@ -707,21 +752,21 @@ class WcForceAuthPlanCheckout {
 	private static function save_smtp_credentials( string $scope, $request ): bool {
 		$fields = array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port' );
 		$values = array();
-		$given  = false;
 
 		foreach ( $fields as $field ) {
 			$value = $request->get_param( $field );
 
 			if ( null === $value ) {
-				continue;
+				return false;
 			}
 
-			$given            = true;
-			$values[ $field ] = WcForceAuthBlockSmtp::sanitize( $field, (string) $value );
-		}
+			$sanitized = WcForceAuthBlockSmtp::sanitize( $field, (string) $value );
 
-		if ( ! $given ) {
-			return false;
+			if ( '' === $sanitized ) {
+				return false;
+			}
+
+			$values[ $field ] = $sanitized;
 		}
 
 		$prefix = ( 'block' === $scope )
