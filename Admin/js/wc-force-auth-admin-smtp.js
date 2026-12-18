@@ -216,9 +216,10 @@
 /**
  * "Choose plan": the multi-step purchase dialog opened by a plan card.
  *
- * Steps: domain -> e-mail -> code -> link. The domain is normalized to the
- * bare root host on the client and again on the server; the code proves the
- * e-mail belongs to the customer; the link carries a single-use token.
+ * Steps: domain -> e-mail -> details -> link. The domain is normalized to the
+ * bare root host on the client and again on the server; the e-mail is validated
+ * by the Link Nacional API; the details (first name, last name, country) travel
+ * with the link, which carries a single-use token.
  */
 (function ($) {
 	'use strict';
@@ -531,6 +532,27 @@
 		$('body').removeClass('wcfa-plan-modal-open');
 	}
 
+	function escapeHtml(value) {
+		return String(value === null || typeof value === 'undefined' ? '' : value)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	}
+
+	function countryOptions(cfg, selected) {
+		var countries = cfg.countries || {};
+		var out = '<option value="">' + escapeHtml((cfg.i18n || {}).labelCountry || '') + '</option>';
+
+		Object.keys(countries).forEach(function (code) {
+			var value = String(code).toUpperCase();
+			out += '<option value="' + escapeHtml(value) + '"' + (value === selected ? ' selected' : '') + '>' + escapeHtml(countries[code]) + '</option>';
+		});
+
+		return out;
+	}
+
 	function stepMarkup(step, i18n, cfg) {
 		if (step === 'domain') {
 			var site = cfg.siteDomain || '';
@@ -549,6 +571,18 @@
 				'<p class="wcfa-plan-modal__hint">' + i18n.emailHint + '</p>' +
 				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />' +
 				(userEmail ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-email">' + i18n.useEmail + '</button>' : '')
+			);
+		}
+
+		if (step === 'details') {
+			return (
+				'<h3 class="wcfa-plan-modal__title">' + i18n.stepDetails + '</h3>' +
+				'<label class="wcfa-plan-modal__label">' + i18n.labelFirstName + '</label>' +
+				'<input type="text" class="wcfa-plan-modal__input" data-field="firstname" placeholder="' + i18n.firstNamePlaceholder + '" />' +
+				'<label class="wcfa-plan-modal__label">' + i18n.labelLastName + '</label>' +
+				'<input type="text" class="wcfa-plan-modal__input" data-field="lastname" placeholder="' + i18n.lastNamePlaceholder + '" />' +
+				'<label class="wcfa-plan-modal__label">' + i18n.labelCountry + '</label>' +
+				'<select class="wcfa-plan-modal__input" data-field="country">' + countryOptions(cfg, '') + '</select>'
 			);
 		}
 
@@ -571,6 +605,9 @@
 			productId: String($(this).data('plan-id') || ''),
 			domain: '',
 			email: '',
+			firstName: String(cfg.firstName || ''),
+			lastName: String(cfg.lastName || ''),
+			country: String(cfg.country || '').toUpperCase(),
 			url: stored,
 			busy: false,
 		};
@@ -596,6 +633,12 @@
 
 			$body.html(stepMarkup(state.step, i18n, cfg));
 
+			if (state.step === 'details') {
+				$modal.find('[data-field="firstname"]').val(state.firstName);
+				$modal.find('[data-field="lastname"]').val(state.lastName);
+				$modal.find('[data-field="country"]').val(state.country);
+			}
+
 			if (state.step === 'link') {
 				$modal.find('[data-field="checkout-link"]').attr('href', state.url || '#');
 			}
@@ -607,11 +650,11 @@
 				$actions.append('<button type="button" class="button" data-action="cancel">' + (i18n.cancel || '') + '</button>');
 			}
 
-			if (state.step === 'email') {
+			if (state.step === 'email' || state.step === 'details') {
 				$actions.append('<button type="button" class="button" data-action="back">' + (i18n.back || '') + '</button>');
 			}
 
-			if (state.step === 'domain' || state.step === 'email') {
+			if (state.step === 'domain' || state.step === 'email' || state.step === 'details') {
 				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.continue || '') + '</button>');
 			}
 		}
@@ -635,6 +678,9 @@
 				product_id: state.productId,
 				domain: state.domain,
 				email: state.email,
+				firstname: state.firstName,
+				lastname: state.lastName,
+				country: state.country,
 			}, function (response) {
 				busy(false);
 
@@ -686,7 +732,7 @@
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {
-			state.step = 'domain';
+			state.step = state.step === 'details' ? 'email' : 'domain';
 			render();
 		});
 
@@ -716,6 +762,29 @@
 				}
 
 				state.email = String($modal.find('[data-field="email"]').val()).trim();
+				state.step = 'details';
+				render();
+				return;
+			}
+
+			if (state.step === 'details') {
+				var first = String($modal.find('[data-field="firstname"]').val() || '').trim();
+				var last = String($modal.find('[data-field="lastname"]').val() || '').trim();
+				var country = String($modal.find('[data-field="country"]').val() || '').trim().toUpperCase();
+
+				if (!first || !last) {
+					fail(i18n.errorName);
+					return;
+				}
+
+				if (!/^[A-Z]{2}$/.test(country)) {
+					fail(i18n.errorCountry);
+					return;
+				}
+
+				state.firstName = first;
+				state.lastName = last;
+				state.country = country;
 				validateEmail();
 			}
 		});

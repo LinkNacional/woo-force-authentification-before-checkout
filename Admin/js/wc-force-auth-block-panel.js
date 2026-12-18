@@ -1114,7 +1114,7 @@
 	}
 
 	/**
-	 * The "Choose plan" multi-step dialog: domain, e-mail, checkout link.
+	 * The "Choose plan" multi-step dialog: domain, e-mail, details, checkout link.
 	 *
 	 * @param {Object}   props         Component props.
 	 * @param {Function} props.onClose Closes the dialog.
@@ -1145,6 +1145,18 @@
 		var emailState = useState( '' );
 		var email = emailState[ 0 ];
 		var setEmail = emailState[ 1 ];
+
+		var firstNameState = useState( String( flow.firstName || '' ) );
+		var firstName = firstNameState[ 0 ];
+		var setFirstName = firstNameState[ 1 ];
+
+		var lastNameState = useState( String( flow.lastName || '' ) );
+		var lastName = lastNameState[ 0 ];
+		var setLastName = lastNameState[ 1 ];
+
+		var countryState = useState( String( flow.country || '' ).toUpperCase() );
+		var country = countryState[ 0 ];
+		var setCountry = countryState[ 1 ];
 
 		var urlState = useState( '' );
 		var url = urlState[ 0 ];
@@ -1226,7 +1238,34 @@
 					return;
 				}
 
-				post( flow.validateAction, flow.validateNonce, { domain: domain, email: email.trim() } );
+				setStep( 'details' );
+				return;
+			}
+
+			if ( 'details' === step ) {
+				var first = String( firstName || '' ).trim();
+				var last = String( lastName || '' ).trim();
+				var cleanCountry = String( country || '' ).trim().toUpperCase();
+
+				if ( ! first || ! last ) {
+					setError( t.errorName || '' );
+
+					return;
+				}
+
+				if ( ! /^[A-Z]{2}$/.test( cleanCountry ) ) {
+					setError( t.errorCountry || '' );
+
+					return;
+				}
+
+				post( flow.validateAction, flow.validateNonce, {
+					domain: domain,
+					email: email.trim(),
+					firstname: first,
+					lastname: last,
+					country: cleanCountry,
+				} );
 			}
 		}
 
@@ -1296,6 +1335,52 @@
 					)
 				);
 			}
+		} else if ( 'details' === step ) {
+			fields.push(
+				el( 'label', { key: 'first-label', className: 'wcfa-plan-modal__label' }, t.labelFirstName ),
+				el( 'input', {
+					key: 'firstname',
+					type: 'text',
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'firstname',
+					placeholder: t.firstNamePlaceholder,
+					value: firstName,
+					onChange: function ( event ) {
+						setFirstName( event.target.value );
+					},
+				} ),
+				el( 'label', { key: 'last-label', className: 'wcfa-plan-modal__label' }, t.labelLastName ),
+				el( 'input', {
+					key: 'lastname',
+					type: 'text',
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'lastname',
+					placeholder: t.lastNamePlaceholder,
+					value: lastName,
+					onChange: function ( event ) {
+						setLastName( event.target.value );
+					},
+				} ),
+				el( 'label', { key: 'country-label', className: 'wcfa-plan-modal__label' }, t.labelCountry ),
+				el(
+					'select',
+					{
+						key: 'country',
+						className: 'wcfa-plan-modal__input',
+						'data-field': 'country',
+						value: String( country || '' ).toUpperCase(),
+						onChange: function ( event ) {
+							setCountry( String( event.target.value ).toUpperCase() );
+						},
+					},
+					el( 'option', { key: '', value: '' }, t.labelCountry || '' ),
+					Object.keys( flow.countries || {} ).map( function ( code ) {
+						var value = String( code ).toUpperCase();
+
+						return el( 'option', { key: value, value: value }, flow.countries[ code ] );
+					} )
+				)
+			);
 		} else {
 			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.linkReady ) );
 			fields.push(
@@ -1333,6 +1418,7 @@
 		var titles = {
 			domain: t.stepDomain,
 			email: t.stepEmail,
+			details: t.stepDetails,
 			link: t.linkReady,
 		};
 
@@ -1353,7 +1439,7 @@
 			);
 		}
 
-		if ( 'email' === step ) {
+		if ( 'email' === step || 'details' === step ) {
 			actions.push(
 				el(
 					'button',
@@ -1363,7 +1449,7 @@
 						className: 'button',
 						disabled: busy,
 						onClick: function () {
-							setStep( 'domain' );
+							setStep( 'details' === step ? 'email' : 'domain' );
 						},
 					},
 					t.back

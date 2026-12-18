@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Force Authentification Before Checkout for WooCommerce 1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-authentification-before-checkout\n"
-"POT-Creation-Date: 2026-12-15T15:36:03+00:00\n"
+"POT-Creation-Date: 2026-12-18T19:39:11+00:00\n"
 "PO-Revision-Date: 2026-10-02T19:55:45+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -546,7 +546,7 @@ msgid "Save settings"
 msgstr "Salvar configurações"
 
 #: Includes/WcForceAuthBlockSmtp.php:170 Includes/WcForceAuthOtp.php:2252
-#: Includes/WcForceAuthPlanCheckout.php:783
+#: Includes/WcForceAuthPlanCheckout.php:952
 #: Includes/WcForceAuthSettingsPage.php:340
 msgid "Cancel"
 msgstr "Cancelar"
@@ -561,8 +561,8 @@ msgstr "Enviando…"
 
 #: Includes/WcForceAuthBlockSmtp.php:188 Includes/WcForceAuthBlockSmtp.php:223
 #: Includes/WcForceAuthLoginPage.php:367
-#: Includes/WcForceAuthPlanCheckout.php:406
-#: Includes/WcForceAuthPlanCheckout.php:680
+#: Includes/WcForceAuthPlanCheckout.php:502
+#: Includes/WcForceAuthPlanCheckout.php:825
 #: Includes/WcForceAuthSettings.php:756
 #: Includes/WcForceAuthSettingsPage.php:375
 msgid "Permission denied."
@@ -943,88 +943,114 @@ msgstr "Código de acesso OTP"
 msgid "One-time password (OTP) code sent to customers so they can sign in to their account."
 msgstr "Código de senha de uso único (OTP) enviado aos clientes para que possam acessar a própria conta."
 
-#: Includes/WcForceAuthPlanCheckout.php:249
-#: Includes/WcForceAuthPlanCheckout.php:275
-#: Includes/WcForceAuthPlanCheckout.php:788
+#: Includes/WcForceAuthPlanCheckout.php:319
+#: Includes/WcForceAuthPlanCheckout.php:958
+msgid "Enter your first and last name."
+msgstr "Informe seu nome e sobrenome."
+
+#: Includes/WcForceAuthPlanCheckout.php:326
+#: Includes/WcForceAuthPlanCheckout.php:959
+msgid "Select a valid country."
+msgstr "Selecione um país válido."
+
+#: Includes/WcForceAuthPlanCheckout.php:333
+#: Includes/WcForceAuthPlanCheckout.php:359
+#: Includes/WcForceAuthPlanCheckout.php:957
 msgid "Enter a valid e-mail address."
 msgstr "Informe um e-mail válido."
 
-#: Includes/WcForceAuthPlanCheckout.php:256
-#: Includes/WcForceAuthPlanCheckout.php:787
+#: Includes/WcForceAuthPlanCheckout.php:340
+#: Includes/WcForceAuthPlanCheckout.php:956
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr "Informe um domínio válido, por exemplo www.site.com.br."
 
-#: Includes/WcForceAuthPlanCheckout.php:265
+#: Includes/WcForceAuthPlanCheckout.php:349
 msgid "The selected plan was not found."
 msgstr "O plano selecionado não foi encontrado."
 
-#: Includes/WcForceAuthPlanCheckout.php:276
+#: Includes/WcForceAuthPlanCheckout.php:360
 msgid "Could not validate the e-mail. Please try again."
 msgstr "Não foi possível validar o e-mail. Tente novamente."
 
-#: Includes/WcForceAuthPlanCheckout.php:485
+#: Includes/WcForceAuthPlanCheckout.php:630
 msgid "Origin not allowed."
 msgstr "Origem não permitida."
 
-#: Includes/WcForceAuthPlanCheckout.php:497
-#: Includes/WcForceAuthPlanCheckout.php:523
-#: Includes/WcForceAuthPlanCheckout.php:537
-#: Includes/WcForceAuthPlanCheckout.php:547
-#: Includes/WcForceAuthPlanCheckout.php:557
-#: Includes/WcForceAuthPlanCheckout.php:586
+#: Includes/WcForceAuthPlanCheckout.php:642
+#: Includes/WcForceAuthPlanCheckout.php:668
+#: Includes/WcForceAuthPlanCheckout.php:682
+#: Includes/WcForceAuthPlanCheckout.php:692
+#: Includes/WcForceAuthPlanCheckout.php:702
+#: Includes/WcForceAuthPlanCheckout.php:731
 msgid "Invalid or expired token."
 msgstr "Token inválido ou expirado."
 
-#: Includes/WcForceAuthPlanCheckout.php:772
+#: Includes/WcForceAuthPlanCheckout.php:935
 msgid "Authenticated SMTP plan"
 msgstr "Plano SMTP Autenticado"
 
-#: Includes/WcForceAuthPlanCheckout.php:773
+#: Includes/WcForceAuthPlanCheckout.php:936
 msgid "Inform the domain you will authenticate"
 msgstr "Informe o domínio que será autenticado"
 
-#: Includes/WcForceAuthPlanCheckout.php:774
+#: Includes/WcForceAuthPlanCheckout.php:937
 msgid "Only the root host, for example www.site.com.br."
 msgstr "Apenas o host raiz, por exemplo www.site.com.br."
 
-#: Includes/WcForceAuthPlanCheckout.php:776
+#: Includes/WcForceAuthPlanCheckout.php:939
 msgid "Inform your e-mail"
 msgstr "Informe o seu e-mail"
 
-#: Includes/WcForceAuthPlanCheckout.php:777
+#: Includes/WcForceAuthPlanCheckout.php:940
 msgid "We validate this e-mail address before opening the checkout."
 msgstr "Validamos este e-mail antes de abrir o checkout."
 
-#: Includes/WcForceAuthPlanCheckout.php:779
+#: Includes/WcForceAuthPlanCheckout.php:942
 msgid "Use this site"
 msgstr "Usar este site"
 
-#: Includes/WcForceAuthPlanCheckout.php:780
+#: Includes/WcForceAuthPlanCheckout.php:943
 msgid "Use my e-mail"
 msgstr "Usar meu e-mail"
 
-#: Includes/WcForceAuthPlanCheckout.php:781
+#: Includes/WcForceAuthPlanCheckout.php:944
+msgid "Inform your name and country"
+msgstr "Informe seu nome e país"
+
+#: Includes/WcForceAuthPlanCheckout.php:945
+msgid "First name"
+msgstr "Nome"
+
+#: Includes/WcForceAuthPlanCheckout.php:946
+msgid "Last name"
+msgstr "Sobrenome"
+
+#: Includes/WcForceAuthPlanCheckout.php:947
+msgid "Country"
+msgstr "País"
+
+#: Includes/WcForceAuthPlanCheckout.php:950
 msgid "Continue"
 msgstr "Continuar"
 
-#: Includes/WcForceAuthPlanCheckout.php:782
+#: Includes/WcForceAuthPlanCheckout.php:951
 msgid "Back"
 msgstr "Voltar"
 
-#: Includes/WcForceAuthPlanCheckout.php:784
+#: Includes/WcForceAuthPlanCheckout.php:953
 msgid "Verifying…"
 msgstr "Verificando…"
 
-#: Includes/WcForceAuthPlanCheckout.php:785
+#: Includes/WcForceAuthPlanCheckout.php:954
 #: Includes/WcForceAuthSettings.php:400
 msgid "Open the checkout link"
 msgstr "Abrir o link de checkout"
 
-#: Includes/WcForceAuthPlanCheckout.php:786
+#: Includes/WcForceAuthPlanCheckout.php:955
 msgid "E-mail valid. Use the link below to finish the purchase."
 msgstr "E-mail válido. Use o link abaixo para finalizar a compra."
 
-#: Includes/WcForceAuthPlanCheckout.php:789
+#: Includes/WcForceAuthPlanCheckout.php:960
 msgid "Could not complete the request. Please try again."
 msgstr "Não foi possível concluir a solicitação. Tente novamente."
 

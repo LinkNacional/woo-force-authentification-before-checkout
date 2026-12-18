@@ -208,6 +208,70 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
+	 * ISO 3166-1 alpha-2 country codes from WooCommerce, code => name.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function countries(): array {
+		$list = array();
+
+		if ( function_exists( 'WC' ) && WC() && isset( WC()->countries ) && method_exists( WC()->countries, 'get_countries' ) ) {
+			$list = (array) WC()->countries->get_countries();
+		}
+
+		$out = array();
+
+		foreach ( $list as $code => $name ) {
+			$code = strtoupper( (string) $code );
+
+			if ( preg_match( '/^[A-Z]{2}$/', $code ) ) {
+				$out[ $code ] = (string) $name;
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Normalize a person name: trimmed, single-spaced, letters only.
+	 *
+	 * @param mixed $raw Raw name.
+	 * @return string
+	 */
+	public static function sanitize_name( $raw ): string {
+		$value = sanitize_text_field( (string) $raw );
+		$value = trim( preg_replace( '/\s+/', ' ', $value ) );
+
+		if ( '' === $value || strlen( $value ) > 100 ) {
+			return '';
+		}
+
+		if ( ! preg_match( '/^[\p{L}\p{M}][\p{L}\p{M}\' . -]*$/u', $value ) ) {
+			return '';
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Normalize a country to the uppercase ISO alpha-2 code WooCommerce uses.
+	 *
+	 * @param mixed $raw Raw country.
+	 * @return string
+	 */
+	public static function sanitize_country( $raw ): string {
+		$code = strtoupper( trim( sanitize_text_field( (string) $raw ) ) );
+
+		if ( ! preg_match( '/^[A-Z]{2}$/', $code ) ) {
+			return '';
+		}
+
+		$countries = self::countries();
+
+		return isset( $countries[ $code ] ) ? $code : '';
+	}
+
+	/**
 	 * Find a plan by its product id.
 	 *
 	 * @param string $pid Product id.
@@ -233,15 +297,35 @@ class WcForceAuthPlanCheckout {
 	 *
 	 * @param string $scope  store|block.
 	 * @param mixed  $pid    Product id.
-	 * @param mixed  $domain Raw domain.
-	 * @param mixed  $email  Raw e-mail.
+	 * @param mixed  $domain     Raw domain.
+	 * @param mixed  $email      Raw e-mail.
+	 * @param mixed  $first_name Raw first name.
+	 * @param mixed  $last_name  Raw last name.
+	 * @param mixed  $country    Raw country.
 	 * @return array<string,mixed>
 	 */
-	public static function validate_email( $scope, $pid, $domain, $email ): array {
-		$scope  = self::normalize_scope( $scope );
-		$pid    = sanitize_text_field( (string) $pid );
-		$domain = self::sanitize_domain( $domain );
-		$email  = sanitize_email( (string) $email );
+	public static function validate_email( $scope, $pid, $domain, $email, $first_name = '', $last_name = '', $country = '' ): array {
+		$scope      = self::normalize_scope( $scope );
+		$pid        = sanitize_text_field( (string) $pid );
+		$domain     = self::sanitize_domain( $domain );
+		$email      = sanitize_email( (string) $email );
+		$first_name = self::sanitize_name( $first_name );
+		$last_name  = self::sanitize_name( $last_name );
+		$country    = self::sanitize_country( $country );
+
+		if ( '' === $first_name || '' === $last_name ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),
+			);
+		}
+
+		if ( '' === $country ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Select a valid country.', 'woo-force-authentification-before-checkout' ),
+			);
+		}
 
 		if ( ! is_email( $email ) ) {
 			return array(
@@ -287,6 +371,9 @@ class WcForceAuthPlanCheckout {
 				'domain'      => $domain,
 				'domain_hash' => self::hash_token( $domain ),
 				'email'       => strtolower( $email ),
+				'first_name'  => $first_name,
+				'last_name'   => $last_name,
+				'country'     => $country,
 				'product_id'  => $pid,
 				'created_at'  => time(),
 				'expires_at'  => time() + ( self::TOKEN_TTL_MINUTES * 60 ),
@@ -296,10 +383,13 @@ class WcForceAuthPlanCheckout {
 
 		return array(
 			'success' => true,
-			'domain'  => $domain,
-			'email'   => $email,
-			'token'   => $token,
-			'url'     => self::checkout_url( $pid, $domain, $email, $token ),
+			'domain'     => $domain,
+			'email'      => $email,
+			'firstname'  => $first_name,
+			'lastname'   => $last_name,
+			'country'    => $country,
+			'token'      => $token,
+			'url'        => self::checkout_url( $pid, $domain, $email, $token, $first_name, $last_name, $country ),
 		);
 	}
 
@@ -375,11 +465,14 @@ class WcForceAuthPlanCheckout {
 	 *
 	 * @param string $pid    Product id.
 	 * @param string $domain Normalized domain.
-	 * @param string $email  Confirmed e-mail.
-	 * @param string $token  Temporary token.
+	 * @param string $email      Confirmed e-mail.
+	 * @param string $token      Temporary token.
+	 * @param string $first_name First name.
+	 * @param string $last_name  Last name.
+	 * @param string $country    ISO alpha-2 country, uppercase.
 	 * @return string
 	 */
-	public static function checkout_url( string $pid, string $domain, string $email, string $token ): string {
+	public static function checkout_url( string $pid, string $domain, string $email, string $token, string $first_name = '', string $last_name = '', string $country = '' ): string {
 		$base = (string) apply_filters( 'wc_force_auth_plan_checkout_base', self::CHECKOUT_BASE );
 
 		return $base . '?' . http_build_query(
@@ -388,6 +481,9 @@ class WcForceAuthPlanCheckout {
 				'product-id' => $pid,
 				'domain'     => $domain,
 				'email'      => strtolower( $email ),
+				'firstname'  => $first_name,
+				'lastname'   => $last_name,
+				'country'    => strtoupper( $country ),
 				'token'      => $token,
 			),
 			'',
@@ -412,8 +508,11 @@ class WcForceAuthPlanCheckout {
 		$pid    = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '';
 		$domain = isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( $_POST['domain'] ) ) : '';
 		$email  = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$first  = isset( $_POST['firstname'] ) ? sanitize_text_field( wp_unslash( $_POST['firstname'] ) ) : '';
+		$last   = isset( $_POST['lastname'] ) ? sanitize_text_field( wp_unslash( $_POST['lastname'] ) ) : '';
+		$country = isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '';
 
-		$result = self::validate_email( $scope, $pid, $domain, $email );
+		$result = self::validate_email( $scope, $pid, $domain, $email, $first, $last, $country );
 
 		if ( empty( $result['success'] ) ) {
 			wp_send_json_error( $result );
@@ -801,6 +900,21 @@ class WcForceAuthPlanCheckout {
 
 		$user = wp_get_current_user();
 
+		$first_name = '';
+		$last_name  = '';
+		$country    = '';
+
+		if ( $user && $user->exists() ) {
+			$first_name = (string) get_user_meta( (int) $user->ID, 'first_name', true );
+			$last_name  = (string) get_user_meta( (int) $user->ID, 'last_name', true );
+			$country    = strtoupper( (string) get_user_meta( (int) $user->ID, 'billing_country', true ) );
+		}
+
+		if ( '' === $country && function_exists( 'wc_get_base_location' ) ) {
+			$base    = (array) wc_get_base_location();
+			$country = strtoupper( (string) ( $base['country'] ?? '' ) );
+		}
+
 		return array(
 			'scope'        => $scope,
 			'validateAction' => self::AJAX_VALIDATE,
@@ -813,6 +927,10 @@ class WcForceAuthPlanCheckout {
 			// so the customer only confirms them.
 			'siteDomain'   => (string) wp_parse_url( home_url(), PHP_URL_HOST ),
 			'userEmail'    => (string) ( $user && $user->exists() ? $user->user_email : '' ),
+			'firstName'    => $first_name,
+			'lastName'     => $last_name,
+			'country'      => $country,
+			'countries'    => self::countries(),
 			'i18n'         => array(
 				'title'        => __( 'Authenticated SMTP plan', 'woo-force-authentification-before-checkout' ),
 				'stepDomain'   => __( 'Inform the domain you will authenticate', 'woo-force-authentification-before-checkout' ),
@@ -823,6 +941,12 @@ class WcForceAuthPlanCheckout {
 				'emailPlaceholder' => 'you@site.com.br',
 				'useSite'      => __( 'Use this site', 'woo-force-authentification-before-checkout' ),
 				'useEmail'     => __( 'Use my e-mail', 'woo-force-authentification-before-checkout' ),
+				'stepDetails'  => __( 'Inform your name and country', 'woo-force-authentification-before-checkout' ),
+				'labelFirstName' => __( 'First name', 'woo-force-authentification-before-checkout' ),
+				'labelLastName'  => __( 'Last name', 'woo-force-authentification-before-checkout' ),
+				'labelCountry'   => __( 'Country', 'woo-force-authentification-before-checkout' ),
+				'firstNamePlaceholder' => 'Ana',
+				'lastNamePlaceholder'  => 'Silva',
 				'continue'     => __( 'Continue', 'woo-force-authentification-before-checkout' ),
 				'back'         => __( 'Back', 'woo-force-authentification-before-checkout' ),
 				'cancel'       => __( 'Cancel', 'woo-force-authentification-before-checkout' ),
@@ -831,6 +955,8 @@ class WcForceAuthPlanCheckout {
 				'linkReady'    => __( 'E-mail valid. Use the link below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
+				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),
+				'errorCountry' => __( 'Select a valid country.', 'woo-force-authentification-before-checkout' ),
 				'error'        => __( 'Could not complete the request. Please try again.', 'woo-force-authentification-before-checkout' ),
 			),
 		);

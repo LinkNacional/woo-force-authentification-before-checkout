@@ -1509,7 +1509,7 @@ body.wcfa-preview-modal-open {
     color: #64748B;
 }
 
-/* "Choose plan" purchase dialog: domain -> e-mail -> code -> checkout link. */
+/* "Choose plan" purchase dialog: domain -> e-mail -> details -> checkout link. */
 .wcfa-plan-modal {
     position: fixed;
     inset: 0;
