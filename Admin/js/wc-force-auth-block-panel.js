@@ -1238,6 +1238,33 @@
 			} );
 		}
 
+		function submitToAction( payload, tabName ) {
+			var form = document.createElement( 'form' );
+
+			form.method = 'POST';
+			form.action = payload.action;
+			form.target = tabName || 'wcfaPlanCheckout';
+			form.style.display = 'none';
+
+			[ 'domain', 'email', 'token' ].forEach( function ( name ) {
+				var input = document.createElement( 'input' );
+
+				input.type = 'hidden';
+				input.name = name;
+				input.value = payload[ name ] || '';
+				form.appendChild( input );
+			} );
+
+			document.body.appendChild( form );
+			form.submit();
+
+			window.setTimeout( function () {
+				if ( form.parentNode ) {
+					form.parentNode.removeChild( form );
+				}
+			}, 100 );
+		}
+
 		function finish() {
 			return postCall( flow.validateAction, flow.validateNonce, {
 				domain: domain,
@@ -1256,7 +1283,12 @@
 
 				setAction( result.action || '' );
 				setToken( result.token || '' );
-				setStep( 'link' );
+				submitToAction( {
+					action: result.action || '',
+					domain: result.domain || domain,
+					email: email.trim(),
+					token: result.token || '',
+				}, 'wcfaPlanCheckout' );
 			} );
 		}
 
@@ -1306,7 +1338,7 @@
 				}
 
 				setCountry( code );
-				finish();
+				setStep( 'link' );
 			}
 		}
 
@@ -1454,7 +1486,27 @@
 							type: 'submit',
 							className: 'button button-primary wcfa-plan-modal__finish',
 							'data-field': 'checkout-submit',
-							onClick: function () {
+							onClick: function ( event ) {
+								event.preventDefault();
+
+								if ( busy ) {
+									return;
+								}
+
+								// Opened during the click so the browser allows the tab.
+								window.open( '', 'wcfaPlanCheckout' );
+
+								if ( ! token ) {
+									finish();
+								} else {
+									submitToAction( {
+										action: action,
+										domain: domain,
+										email: email.trim(),
+										token: token,
+									}, 'wcfaPlanCheckout' );
+								}
+
 								watchRequest( flow, watchContext, true, function ( state ) {
 									if ( ! state || ! state.active || watchTimer.current ) {
 										return;

@@ -998,6 +998,16 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertContains( 'data-field="checkout-submit"', $admin, 'the submit starts the watch' );
 	}
 
+	public function test_the_final_step_requests_the_token_only_when_the_button_is_clicked(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertContains( "window.open('', 'wcfaPlanCheckout')", $admin, 'admin opens the new tab on the button click' );
+		$this->assertContains( "window.open( '', 'wcfaPlanCheckout' )", $block, 'block opens the new tab on the button click' );
+		$this->assertMatches( '/state\.step === \'country\'[\s\S]{0,400}state\.step = \'link\'/', $admin, 'admin advances to the final step without requesting the token' );
+		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
+	}
+
 	public function test_the_delivery_header_renders_the_watch_spinner_and_reopen_control(): void {
 		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );

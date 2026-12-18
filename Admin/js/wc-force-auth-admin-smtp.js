@@ -750,6 +750,44 @@
 			});
 		}
 
+		function submitToAction(tabName) {
+			var form = document.createElement('form');
+
+			form.method = 'POST';
+			form.action = state.action;
+			form.target = tabName || 'wcfaPlanCheckout';
+			form.style.display = 'none';
+
+			['domain', 'email', 'token'].forEach(function (name) {
+				var input = document.createElement('input');
+
+				input.type = 'hidden';
+				input.name = name;
+				input.value = name === 'token' ? state.token : (name === 'domain' ? state.domain : state.email);
+				form.appendChild(input);
+			});
+
+			document.body.appendChild(form);
+			form.submit();
+
+			window.setTimeout(function () {
+				if (form.parentNode) {
+					form.parentNode.removeChild(form);
+				}
+			}, 100);
+
+			rememberCheckout({
+				action: state.action,
+				domain: state.domain,
+				email: state.email,
+				token: state.token,
+				productId: state.productId,
+			});
+			setReopenVisible(true);
+			watchStart(cfg, 'store');
+			closeModal($modal);
+		}
+
 		function validateEmail() {
 			busy(true);
 
@@ -777,10 +815,7 @@
 
 				state.action = (response.data && response.data.action) || '';
 				state.token = (response.data && response.data.token) || '';
-				state.step = 'link';
-				render();
-
-				$modal.find('[data-field="checkout-submit"]').trigger('focus');
+				submitToAction('wcfaPlanCheckout');
 			});
 		}
 
@@ -817,24 +852,24 @@
 			$modal.find('[data-field="email"]').trigger('focus');
 		});
 
-		$modal.on('click', '[data-field="checkout-submit"]', function () {
-			if (!state.token) {
+		$modal.on('click', '[data-field="checkout-submit"]', function (e) {
+			e.preventDefault();
+
+			if (state.busy) {
 				return;
 			}
 
-			rememberCheckout({
-				action: state.action,
-				domain: state.domain,
-				email: state.email,
-				token: state.token,
-				productId: state.productId,
-			});
-			setReopenVisible(true);
-			watchStart(cfg, 'store');
+			// The new tab is opened inside the click so the browser does not
+			// treat it as a popup; it receives the form POST once the token
+			// is ready.
+			window.open('', 'wcfaPlanCheckout');
 
-			window.setTimeout(function () {
-				closeModal($modal);
-			}, 50);
+			if (state.token) {
+				submitToAction('wcfaPlanCheckout');
+				return;
+			}
+
+			validateEmail();
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {
@@ -892,7 +927,9 @@
 				}
 
 				state.country = country;
-				validateEmail();
+				state.step = 'link';
+				render();
+				$modal.find('[data-field="checkout-submit"]').trigger('focus');
 			}
 		});
 
