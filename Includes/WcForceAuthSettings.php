@@ -569,11 +569,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		$plans = array(
 			array(
 				'name'       => 'Starter SMTP 50k',
-				'product_id' => '192',
+				'product_id' => '51920',
 				'volume'     => '50k',
 				'price'    => 'R$74,95',
 				'badge'    => '',
-				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=192&billingcycle=monthly&skipconfig=1',
+				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=51920&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
 					__( 'Live guided setup', 'woo-force-authentification-before-checkout' ),
 					__( 'Premium shared IP', 'woo-force-authentification-before-checkout' ),
@@ -585,11 +585,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			),
 			array(
 				'name'       => 'Starter II SMTP 100K',
-				'product_id' => '195',
+				'product_id' => '110095',
 				'volume'     => '100k',
 				'price'    => 'R$149,95',
 				'badge'    => '',
-				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=195&billingcycle=monthly&skipconfig=1',
+				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=110095&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
 					__( 'Live guided setup', 'woo-force-authentification-before-checkout' ),
 					__( 'Premium shared IP', 'woo-force-authentification-before-checkout' ),
@@ -601,11 +601,11 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			),
 			array(
 				'name'       => 'Growth SMTP 200K',
-				'product_id' => '193',
+				'product_id' => '120093',
 				'volume'     => '200k',
 				'price'    => 'R$299,95',
 				'badge'    => '',
-				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=193&billingcycle=monthly&skipconfig=1',
+				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=120093&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
 					__( 'Live guided setup', 'woo-force-authentification-before-checkout' ),
 					__( 'Premium shared IP', 'woo-force-authentification-before-checkout' ),

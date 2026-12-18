@@ -28,19 +28,19 @@ class SmtpPlansTest extends WpTestCase {
 				'name'   => 'Starter SMTP 50k',
 				'volume' => '50k',
 				'price'  => 'R$74,95',
-				'url'    => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=192&billingcycle=monthly&skipconfig=1',
+				'url'    => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=51920&billingcycle=monthly&skipconfig=1',
 			),
 			array(
 				'name'   => 'Starter II SMTP 100K',
 				'volume' => '100k',
 				'price'  => 'R$149,95',
-				'url'    => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=195&billingcycle=monthly&skipconfig=1',
+				'url'    => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=110095&billingcycle=monthly&skipconfig=1',
 			),
 			array(
 				'name'   => 'Growth SMTP 200K',
 				'volume' => '200k',
 				'price'  => 'R$299,95',
-				'url'    => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=193&billingcycle=monthly&skipconfig=1',
+				'url'    => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=120093&billingcycle=monthly&skipconfig=1',
 			),
 		);
 	}

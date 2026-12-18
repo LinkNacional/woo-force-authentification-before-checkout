@@ -207,7 +207,7 @@ class PlanCheckoutTest extends WpTestCase {
 		);
 
 		wp_set_current_user( 0 );
-		$_POST                   = array( 'scope' => 'store', 'product_id' => '192', 'domain' => 'site.com.br', 'email' => 'a@b.com' );
+		$_POST                   = array( 'scope' => 'store', 'product_id' => '51920', 'domain' => 'site.com.br', 'email' => 'a@b.com' );
 		$_REQUEST['_ajax_nonce'] = wp_create_nonce( WcForceAuthPlanCheckout::AJAX_VALIDATE );
 
 		$response = $this->invoke_ajax(
@@ -240,7 +240,7 @@ class PlanCheckoutTest extends WpTestCase {
 		};
 		add_filter( 'pre_wp_mail', $mail_mock );
 
-		$result = WcForceAuthPlanCheckout::validate_email( 'store', '192', 'https://www.site1.com.br/loja?x=1', $email );
+		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'https://www.site1.com.br/loja?x=1', $email );
 
 		remove_filter( 'pre_wp_mail', $mail_mock );
 
@@ -261,7 +261,7 @@ class PlanCheckoutTest extends WpTestCase {
 		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
 
 		$this->assertSame( 'checkout', $query['a'] ?? '', 'a=checkout' );
-		$this->assertSame( '192', (string) ( $query['product-id'] ?? '' ), 'the chosen card product id travels in the link' );
+		$this->assertSame( '51920', (string) ( $query['product-id'] ?? '' ), 'the chosen card product id travels in the link' );
 		$this->assertSame( 'www.site1.com.br', $query['domain'] ?? '', 'the normalized domain travels in the link' );
 		$this->assertSame( $email, $query['email'] ?? '', 'the validated e-mail travels in the link' );
 		$this->assertMatches( '/^[a-f0-9]{32,}$/', (string) ( $query['token'] ?? '' ), 'the link carries a generated token' );
@@ -281,7 +281,7 @@ class PlanCheckoutTest extends WpTestCase {
 		$email = $this->trackEmail( 'wcfa-plan-unknown-' . uniqid() . '@wpengine.local' );
 		$this->mock_http_json( $this->api_payload( $email, 'unknown' ) );
 
-		$result = WcForceAuthPlanCheckout::validate_email( 'store', '192', 'www.site1.com.br', $email );
+		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email );
 
 		$this->assertTrue( ! empty( $result['success'] ), 'an unknown reachability with valid syntax and MX is accepted' );
 	}
@@ -302,7 +302,7 @@ class PlanCheckoutTest extends WpTestCase {
 			$email = $this->trackEmail( 'wcfa-plan-invalid-' . uniqid() . '@wpengine.local' );
 			$this->mock_http_json( $payload );
 
-			$result = WcForceAuthPlanCheckout::validate_email( 'store', '192', 'www.site1.com.br', $email );
+			$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email );
 
 			$this->assertFalse( ! empty( $result['success'] ), $label . ' is rejected' );
 			$this->assertContains( 'valid e-mail', (string) ( $result['message'] ?? '' ), $label . ' explains the invalid e-mail' );
@@ -336,7 +336,7 @@ class PlanCheckoutTest extends WpTestCase {
 				$this->mock_http_json( $case[0], $case[1] );
 			}
 
-			$result = WcForceAuthPlanCheckout::validate_email( 'store', '192', 'www.site1.com.br', $email );
+			$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email );
 
 			$this->assertFalse( ! empty( $result['success'] ), $label . ' does not create a purchase' );
 			$this->assertNotEmpty( $result['message'] ?? '', $label . ' returns an error message' );
@@ -352,7 +352,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->mock_http_valid();
 
-		$store = WcForceAuthPlanCheckout::validate_email( 'store', '192', 'www.site1.com.br', $store_email );
+		$store = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $store_email );
 
 		$this->assertTrue( ! empty( $store['success'] ), 'the store validation succeeds' );
 
@@ -362,7 +362,7 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertSame( 'store', $store_option['scope'] ?? '', 'the token knows its surface' );
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'block' ) ) ), 'the block token is not written by the store flow' );
 
-		$block = WcForceAuthPlanCheckout::validate_email( 'block', '195', 'block-site.com.br', $block_email );
+		$block = WcForceAuthPlanCheckout::validate_email( 'block', '110095', 'block-site.com.br', $block_email );
 
 		$this->assertTrue( ! empty( $block['success'] ), 'the block flow is separate' );
 
@@ -376,7 +376,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 	public function test_rest_route_accepts_the_domain_when_live_link_rewrote_the_token_option(): void {
 		$domain = 'tunnel-site.localsite.io';
-		$issued = $this->issue_plan_token( 'store', $domain, '192' );
+		$issued = $this->issue_plan_token( 'store', $domain, '51920' );
 
 		$option = WcForceAuthPlanCheckout::token_option( 'store' );
 		$stored = get_option( $option );
@@ -386,7 +386,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$response = Wp::rest(
 			'/plan-token',
-			$this->full_token_body( $issued['token'], $domain, $issued['email'], '192' )
+			$this->full_token_body( $issued['token'], $domain, $issued['email'], '51920' )
 		);
 
 		$this->assertSame( 200, $response->get_status(), 'the token validation is not broken by the Live Link host rewrite' );
@@ -397,13 +397,13 @@ class PlanCheckoutTest extends WpTestCase {
 		$email = $this->trackEmail( 'wcfa-plan-rest-' . uniqid() . '@wpengine.local' );
 
 		$this->mock_http_valid();
-		$validated = WcForceAuthPlanCheckout::validate_email( 'store', '192', 'www.site1.com.br', $email );
+		$validated = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email );
 		parse_str( (string) parse_url( (string) $validated['url'], PHP_URL_QUERY ), $query );
 		$token = (string) $query['token'];
 
 		$response = Wp::rest(
 			'/plan-token',
-			$this->full_token_body( $token, 'www.site1.com.br', $email, '192' )
+			$this->full_token_body( $token, 'www.site1.com.br', $email, '51920' )
 		);
 
 		$this->assertSame( 200, $response->get_status(), 'the Link Nacional route accepts the token' );
@@ -412,14 +412,14 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'a successful validation consumes the token' );
 
-		$again = Wp::rest( '/plan-token', $this->full_token_body( $token, 'www.site1.com.br', $email, '192' ) );
+		$again = Wp::rest( '/plan-token', $this->full_token_body( $token, 'www.site1.com.br', $email, '51920' ) );
 
 		$this->assertFalse( 200 === $again->get_status(), 'a consumed token cannot be used again' );
 	}
 
 	public function test_rest_route_requires_every_field(): void {
-		$issued = $this->issue_plan_token( 'store', 'www.site6.com.br', '192' );
-		$body   = $this->full_token_body( $issued['token'], 'www.site6.com.br', $issued['email'], '192' );
+		$issued = $this->issue_plan_token( 'store', 'www.site6.com.br', '51920' );
+		$body   = $this->full_token_body( $issued['token'], 'www.site6.com.br', $issued['email'], '51920' );
 		$option = WcForceAuthPlanCheckout::token_option( 'store' );
 
 		foreach ( array_keys( $body ) as $field ) {
@@ -438,14 +438,14 @@ class PlanCheckoutTest extends WpTestCase {
 	}
 
 	public function test_rest_route_rejects_invalid_or_mismatched_fields(): void {
-		$issued = $this->issue_plan_token( 'store', 'www.site7.com.br', '192' );
-		$body   = $this->full_token_body( $issued['token'], 'www.site7.com.br', $issued['email'], '192' );
+		$issued = $this->issue_plan_token( 'store', 'www.site7.com.br', '51920' );
+		$body   = $this->full_token_body( $issued['token'], 'www.site7.com.br', $issued['email'], '51920' );
 		$option = WcForceAuthPlanCheckout::token_option( 'store' );
 
 		$cases = array(
 			'wrong domain'        => array( 'domain' => 'www.other.com.br' ),
 			'wrong email'         => array( 'email' => 'other@www.site7.com.br' ),
-			'wrong product'       => array( 'product_id' => '195' ),
+			'wrong product'       => array( 'product_id' => '110095' ),
 			'empty domain'        => array( 'domain' => '' ),
 			'empty email'         => array( 'email' => '' ),
 			'empty product'       => array( 'product_id' => '' ),
@@ -474,11 +474,11 @@ class PlanCheckoutTest extends WpTestCase {
 		$email = $this->trackEmail( 'wcfa-plan-origin-' . uniqid() . '@wpengine.local' );
 
 		$this->mock_http_valid();
-		$validated = WcForceAuthPlanCheckout::validate_email( 'block', '193', 'www.site2.com.br', $email );
+		$validated = WcForceAuthPlanCheckout::validate_email( 'block', '120093', 'www.site2.com.br', $email );
 		parse_str( (string) parse_url( (string) $validated['url'], PHP_URL_QUERY ), $query );
 		$token = (string) $query['token'];
 
-		$body = $this->full_token_body( $token, 'www.site2.com.br', $email, '193' );
+		$body = $this->full_token_body( $token, 'www.site2.com.br', $email, '120093' );
 
 		$request = new \WP_REST_Request( 'POST', '/' . WcForceAuthOtp::REST_NAMESPACE . '/plan-token' );
 		$request->set_header( 'Origin', 'https://evil.example' );
@@ -645,7 +645,7 @@ class PlanCheckoutTest extends WpTestCase {
 	}
 
 	public function test_rest_route_fills_the_store_smtp_credentials_from_the_token(): void {
-		$issued = $this->issue_plan_token( 'store', 'www.site3.com.br', '193' );
+		$issued = $this->issue_plan_token( 'store', 'www.site3.com.br', '120093' );
 
 		$response = Wp::rest(
 			'/plan-token',
@@ -653,7 +653,7 @@ class PlanCheckoutTest extends WpTestCase {
 				$issued['token'],
 				'www.site3.com.br',
 				$issued['email'],
-				'193',
+				'120093',
 				array(
 					'smtp_host'     => 'smtp.linknacional.com.br',
 					'smtp_user'     => 'no-reply@www.site3.com.br',
@@ -684,7 +684,7 @@ class PlanCheckoutTest extends WpTestCase {
 		update_option( $prefix . 'smtp_host', 'store.existing.local' );
 		update_option( $prefix . 'smtp_password', 'store-secret' );
 
-		$issued = $this->issue_plan_token( 'block', 'www.site4.com.br', '195' );
+		$issued = $this->issue_plan_token( 'block', 'www.site4.com.br', '110095' );
 
 		$response = Wp::rest(
 			'/plan-token',
@@ -692,7 +692,7 @@ class PlanCheckoutTest extends WpTestCase {
 				$issued['token'],
 				'www.site4.com.br',
 				$issued['email'],
-				'195',
+				'110095',
 				array(
 					'smtp_host'     => 'smtp.block.local',
 					'smtp_user'     => 'block@www.site4.com.br',
@@ -762,7 +762,7 @@ class PlanCheckoutTest extends WpTestCase {
 	public function test_watch_reports_the_credentials_in_real_time_and_stops_after_done(): void {
 		$this->as_admin();
 
-		$issued = $this->issue_plan_token( 'block', 'www.site5.com.br', '195' );
+		$issued = $this->issue_plan_token( 'block', 'www.site5.com.br', '110095' );
 
 		WcForceAuthPlanCheckout::start_watch( 'block', '321' );
 
@@ -777,7 +777,7 @@ class PlanCheckoutTest extends WpTestCase {
 				$issued['token'],
 				'www.site5.com.br',
 				$issued['email'],
-				195,
+				110095,
 				array(
 					'smtp_host'     => 'smtp.site5.local',
 					'smtp_user'     => 'site5@www.site5.com.br',
