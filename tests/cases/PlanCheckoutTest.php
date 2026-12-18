@@ -24,7 +24,23 @@ class PlanCheckoutTest extends WpTestCase {
 	/** @var string[] URLs requested through the mocked HTTP client. */
 	private $http_requests = array();
 
+	/** Test AES-256-GCM key (64 hex chars). */
+	private const TEST_KEY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+
+	public function setUp(): void {
+		parent::setUp();
+
+		add_filter(
+			'wc_force_auth_plan_key',
+			static function () {
+				return self::TEST_KEY;
+			}
+		);
+	}
+
 	public function tearDown(): void {
+		remove_all_filters( 'wc_force_auth_plan_key' );
+
 		foreach ( $this->http_filters as $filter ) {
 			remove_filter( 'pre_http_request', $filter, 10 );
 		}
@@ -254,22 +270,30 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->assertSame( $email, $api_query['to_email'] ?? '', 'the typed e-mail is sent to the API' );
 
-		$url = (string) ( $result['url'] ?? '' );
+		$token  = (string) ( $result['token'] ?? '' );
+		$action = (string) ( $result['action'] ?? '' );
 
-		$this->assertMatches( '#^https://cliente\.linknacional\.com\.br/cart\.php\?#', $url, 'the checkout link points to the Link Nacional cart' );
+		$this->assertSame( 'https://cliente.linknacional.com.br/solicitar/smtp/', $action, 'the form posts to the Link Nacional endpoint' );
+		$this->assertMatches( '/^[A-Za-z0-9_-]+$/', $token, 'the token is base64url without padding' );
+		$this->assertFalse( false !== strpos( $token, '=' ), 'the token carries no padding' );
 
-		parse_str( (string) parse_url( $url, PHP_URL_QUERY ), $query );
+		$payload = WcForceAuthPlanCheckout::decrypt_token( $token );
 
-		$this->assertSame( 'checkout', $query['a'] ?? '', 'a=checkout' );
-		$this->assertSame( '51920', (string) ( $query['product-id'] ?? '' ), 'the chosen card product id travels in the link' );
-		$this->assertSame( 'www.site1.com.br', $query['domain'] ?? '', 'the normalized domain travels in the link' );
-		$this->assertSame( $email, $query['email'] ?? '', 'the validated e-mail travels in the link' );
-		$this->assertMatches( '/^[a-f0-9]{32,}$/', (string) ( $query['token'] ?? '' ), 'the link carries a generated token' );
+		$this->assertTrue( is_array( $payload ), 'the token decrypts with the shared key' );
+		$this->assertSame( 1, (int) ( $payload['v'] ?? 0 ), 'payload version is 1' );
+		$this->assertSame( 192, (int) ( $payload['pid'] ?? 0 ), 'the 50k card maps to pid 192' );
+		$this->assertSame( 'www.site1.com.br', $payload['domain'] ?? '', 'the normalized domain travels in the token' );
+		$this->assertSame( $email, $payload['email'] ?? '', 'the validated e-mail travels in the token' );
+		$this->assertSame( 'Ana', $payload['firstname'] ?? '', 'the first name travels in the token' );
+		$this->assertSame( 'Silva', $payload['lastname'] ?? '', 'the last name travels in the token' );
+		$this->assertSame( 'BR', $payload['country'] ?? '', 'the country travels in the token' );
+		$this->assertSame( 30 * 60, (int) ( $payload['exp'] ?? 0 ) - (int) ( $payload['iat'] ?? 0 ), 'the token lives 30 minutes' );
+		$this->assertMatches( '/^[a-f0-9]{32}$/', (string) ( $payload['jti'] ?? '' ), 'the token carries a random jti' );
 
 		$stored = get_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
 
 		$this->assertTrue( is_array( $stored ), 'the store token is saved' );
-		$this->assertSame( WcForceAuthPlanCheckout::hash_token( (string) $query['token'] ), $stored['token_hash'] ?? '', 'only the token hash is stored' );
+		$this->assertSame( WcForceAuthPlanCheckout::hash_token( $token ), $stored['token_hash'] ?? '', 'only the token hash is stored' );
 		$this->assertSame( 'store', $stored['scope'] ?? '', 'the token knows its surface' );
 		$this->assertSame( 'www.site1.com.br', $stored['domain'] ?? '', 'the normalized domain is stored' );
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'block' ) ) ), 'the block token is not written by the store flow' );
@@ -311,11 +335,11 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->assertTrue( ! empty( $result['success'] ), 'the identity fields are accepted' );
 
-		parse_str( (string) parse_url( (string) ( $result['url'] ?? '' ), PHP_URL_QUERY ), $query );
+		$payload = WcForceAuthPlanCheckout::decrypt_token( (string) ( $result['token'] ?? '' ) );
 
-		$this->assertSame( 'Ana', $query['firstname'] ?? '', 'the first name travels in the link' );
-		$this->assertSame( 'Silva', $query['lastname'] ?? '', 'the last name travels in the link' );
-		$this->assertSame( 'BR', $query['country'] ?? '', 'the country travels uppercase in the link' );
+		$this->assertSame( 'Ana', $payload['firstname'] ?? '', 'the first name travels in the token' );
+		$this->assertSame( 'Silva', $payload['lastname'] ?? '', 'the last name travels in the token' );
+		$this->assertSame( 'BR', $payload['country'] ?? '', 'the country travels uppercase in the token' );
 	}
 
 	public function test_validate_email_requires_first_last_name_and_a_valid_country(): void {
@@ -349,9 +373,12 @@ class PlanCheckoutTest extends WpTestCase {
 		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
 			$this->assertContains( 'firstname', $js, $name . ' asks for the first name' );
 			$this->assertContains( 'lastname', $js, $name . ' asks for the last name' );
-			$this->assertContains( 'stepDetails', $js, $name . ' has the identity step' );
+			$this->assertContains( 'stepIdentity', $js, $name . ' starts on the identity step' );
+			$this->assertContains( 'stepConfirm', $js, $name . ' asks to confirm the e-mail' );
+			$this->assertContains( 'stepCountry', $js, $name . ' asks for the country after the domain' );
 			$this->assertContains( 'toUpperCase', $js, $name . ' uppercases the country' );
 			$this->assertContains( 'countries', $js, $name . ' reads the country list' );
+			$this->assertContains( 'checkout-form', $js, $name . ' submits a form POST' );
 		}
 
 		$this->assertContains( 'data-field="country"', $admin, 'the admin dialog labels the country field' );
@@ -483,8 +510,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->mock_http_valid();
 		$validated = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email , 'Ana', 'Silva', 'BR' );
-		parse_str( (string) parse_url( (string) $validated['url'], PHP_URL_QUERY ), $query );
-		$token = (string) $query['token'];
+		$token = (string) $validated['token'];
 
 		$response = Wp::rest(
 			'/plan-token',
@@ -560,8 +586,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->mock_http_valid();
 		$validated = WcForceAuthPlanCheckout::validate_email( 'block', '120093', 'www.site2.com.br', $email , 'Ana', 'Silva', 'BR' );
-		parse_str( (string) parse_url( (string) $validated['url'], PHP_URL_QUERY ), $query );
-		$token = (string) $query['token'];
+		$token = (string) $validated['token'];
 
 		$body = $this->full_token_body( $token, 'www.site2.com.br', $email, '120093' );
 
@@ -721,10 +746,9 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->mock_http_valid();
 
 		$validated = WcForceAuthPlanCheckout::validate_email( $scope, $pid, $domain, $email , 'Ana', 'Silva', 'BR' );
-		parse_str( (string) parse_url( (string) ( $validated['url'] ?? '' ), PHP_URL_QUERY ), $query );
 
 		return array(
-			'token' => (string) $query['token'],
+			'token' => (string) ( $validated['token'] ?? '' ),
 			'email' => $email,
 		);
 	}
@@ -960,21 +984,18 @@ class PlanCheckoutTest extends WpTestCase {
 			$this->assertContains( 'siteDomain', $js, $name . ' reads the current site host' );
 			$this->assertContains( 'userEmail', $js, $name . ' reads the logged-in user e-mail' );
 			$this->assertContains( 'useSite', $js, $name . ' draws the use-this-site button' );
-			$this->assertContains( 'useEmail', $js, $name . ' draws the use-my-e-mail button' );
+			$this->assertContains( 'useLogin', $js, $name . ' draws the use-wordpress-data button' );
 		}
 	}
 
 	public function test_the_checkout_link_closes_the_dialog_and_exposes_the_inline_status(): void {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 
-		$this->assertContains( 'sessionStorage', $admin, 'the checkout link survives a refresh so the dialog can be reopened' );
+		$this->assertContains( 'sessionStorage', $admin, 'the checkout payload survives a refresh so the dialog can be reopened' );
 		$this->assertContains( 'data-wcfa-plan-watch', $admin, 'the delivery card carries the inline watch indicator' );
 		$this->assertContains( 'data-wcfa-plan-reopen', $admin, 'the delivery card offers a shortcut back to the dialog' );
-		$this->assertMatches(
-			'/\$modal\.on\(\s*\'click\',\s*\'\[data-field="checkout-link"\]\'[\s\S]*?closeModal\(\s*\$modal\s*\)/',
-			$admin,
-			'the dialog closes itself when the checkout link is clicked'
-		);
+		$this->assertContains( 'data-field="checkout-submit"', $admin, 'the final step is a submit button' );
+		$this->assertContains( 'data-field="checkout-submit"', $admin, 'the submit starts the watch' );
 	}
 
 	public function test_the_delivery_header_renders_the_watch_spinner_and_reopen_control(): void {

@@ -1114,7 +1114,8 @@
 	}
 
 	/**
-	 * The "Choose plan" multi-step dialog: domain, e-mail, details, checkout link.
+	 * The "Choose plan" multi-step dialog: identity, e-mail confirmation, domain,
+	 * country and the encrypted token form POST.
 	 *
 	 * @param {Object}   props         Component props.
 	 * @param {Function} props.onClose Closes the dialog.
@@ -1134,7 +1135,7 @@
 		var watchTimer = useRef( null );
 		var watchContext = String( postId || '' );
 
-		var stepState = useState( 'domain' );
+		var stepState = useState( 'identity' );
 		var step = stepState[ 0 ];
 		var setStep = stepState[ 1 ];
 
@@ -1142,7 +1143,7 @@
 		var domain = domainState[ 0 ];
 		var setDomain = domainState[ 1 ];
 
-		var emailState = useState( '' );
+		var emailState = useState( String( flow.userEmail || '' ) );
 		var email = emailState[ 0 ];
 		var setEmail = emailState[ 1 ];
 
@@ -1158,9 +1159,13 @@
 		var country = countryState[ 0 ];
 		var setCountry = countryState[ 1 ];
 
-		var urlState = useState( '' );
-		var url = urlState[ 0 ];
-		var setUrl = urlState[ 1 ];
+		var actionState = useState( '' );
+		var action = actionState[ 0 ];
+		var setAction = actionState[ 1 ];
+
+		var tokenState = useState( '' );
+		var token = tokenState[ 0 ];
+		var setToken = tokenState[ 1 ];
 
 		var errorState = useState( '' );
 		var error = errorState[ 0 ];
@@ -1170,10 +1175,11 @@
 		var busy = busyState[ 0 ];
 		var setBusy = busyState[ 1 ];
 
-		function post( action, nonce, extra ) {
+		function postCall( which, nonce, extra ) {
 			var body = new FormData();
+			var success = false;
 
-			body.append( 'action', action );
+			body.append( 'action', which );
 			body.append( '_ajax_nonce', nonce );
 			body.append( 'scope', flow.scope || 'block' );
 			body.append( 'product_id', props.planId );
@@ -1185,7 +1191,7 @@
 			setBusy( true );
 			setError( '' );
 
-			window
+			return window
 				.fetch( flow.ajaxUrl || data.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
 				.then( function ( response ) {
 					return response.json();
@@ -1196,24 +1202,83 @@
 					if ( ! response || ! response.success ) {
 						setError( ( response && response.data && response.data.message ) || t.error || '' );
 
-						return;
+						return null;
 					}
 
-					if ( response.data && response.data.domain ) {
-						setDomain( response.data.domain );
-					}
+					success = true;
 
-					setUrl( ( response.data && response.data.url ) || '' );
-					setStep( 'link' );
+					return response.data || {};
 				} )
 				.catch( function () {
 					setBusy( false );
-					setError( t.error || '' );
+
+					if ( ! success ) {
+						setError( t.error || '' );
+					}
+
+					return null;
 				} );
+		}
+
+		function checkEmail() {
+			return postCall( flow.checkAction, flow.checkNonce, {
+				email: email.trim(),
+				firstname: String( firstName || '' ).trim(),
+				lastname: String( lastName || '' ).trim(),
+			} ).then( function ( result ) {
+				if ( ! result ) {
+					return;
+				}
+
+				if ( result.email ) {
+					setEmail( result.email );
+				}
+
+				setStep( 'confirm' );
+			} );
+		}
+
+		function finish() {
+			return postCall( flow.validateAction, flow.validateNonce, {
+				domain: domain,
+				email: email.trim(),
+				firstname: String( firstName || '' ).trim(),
+				lastname: String( lastName || '' ).trim(),
+				country: String( country || '' ).trim().toUpperCase(),
+			} ).then( function ( result ) {
+				if ( ! result ) {
+					return;
+				}
+
+				if ( result.domain ) {
+					setDomain( result.domain );
+				}
+
+				setAction( result.action || '' );
+				setToken( result.token || '' );
+				setStep( 'link' );
+			} );
 		}
 
 		function submit() {
 			if ( busy ) {
+				return;
+			}
+
+			if ( 'identity' === step ) {
+				if ( ! String( firstName || '' ).trim() || ! String( lastName || '' ).trim() ) {
+					setError( t.errorName || '' );
+
+					return;
+				}
+
+				if ( ! isPlanEmail( email ) ) {
+					setError( t.errorEmail || '' );
+
+					return;
+				}
+
+				checkEmail();
 				return;
 			}
 
@@ -1227,51 +1292,93 @@
 				}
 
 				setDomain( clean );
-				setStep( 'email' );
+				setStep( 'country' );
 				return;
 			}
 
-			if ( 'email' === step ) {
-				if ( ! isPlanEmail( email ) ) {
-					setError( t.errorEmail || '' );
+			if ( 'country' === step ) {
+				var code = String( country || '' ).trim().toUpperCase();
 
-					return;
-				}
-
-				setStep( 'details' );
-				return;
-			}
-
-			if ( 'details' === step ) {
-				var first = String( firstName || '' ).trim();
-				var last = String( lastName || '' ).trim();
-				var cleanCountry = String( country || '' ).trim().toUpperCase();
-
-				if ( ! first || ! last ) {
-					setError( t.errorName || '' );
-
-					return;
-				}
-
-				if ( ! /^[A-Z]{2}$/.test( cleanCountry ) ) {
+				if ( ! /^[A-Z]{2}$/.test( code ) ) {
 					setError( t.errorCountry || '' );
 
 					return;
 				}
 
-				post( flow.validateAction, flow.validateNonce, {
-					domain: domain,
-					email: email.trim(),
-					firstname: first,
-					lastname: last,
-					country: cleanCountry,
-				} );
+				setCountry( code );
+				finish();
 			}
 		}
 
 		var fields = [];
 
-		if ( 'domain' === step ) {
+		if ( 'identity' === step ) {
+			var hasLogin = flow.userEmail || flow.firstName || flow.lastName;
+
+			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.identityHint ) );
+
+			if ( hasLogin ) {
+				fields.push(
+					el(
+						'button',
+						{
+							key: 'use-login',
+							type: 'button',
+							className: 'wcfa-plan-modal__prefill',
+							onClick: function () {
+								setFirstName( String( flow.firstName || '' ) );
+								setLastName( String( flow.lastName || '' ) );
+								setEmail( String( flow.userEmail || '' ) );
+							},
+						},
+						t.useLogin
+					)
+				);
+			}
+
+			fields.push(
+				el( 'label', { key: 'first-label', className: 'wcfa-plan-modal__label' }, t.labelFirstName ),
+				el( 'input', {
+					key: 'firstname',
+					type: 'text',
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'firstname',
+					placeholder: t.firstNamePlaceholder,
+					value: firstName,
+					onChange: function ( event ) {
+						setFirstName( event.target.value );
+					},
+				} ),
+				el( 'label', { key: 'last-label', className: 'wcfa-plan-modal__label' }, t.labelLastName ),
+				el( 'input', {
+					key: 'lastname',
+					type: 'text',
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'lastname',
+					placeholder: t.lastNamePlaceholder,
+					value: lastName,
+					onChange: function ( event ) {
+						setLastName( event.target.value );
+					},
+				} ),
+				el( 'label', { key: 'email-label', className: 'wcfa-plan-modal__label' }, t.labelEmail ),
+				el( 'input', {
+					key: 'email',
+					type: 'email',
+					className: 'wcfa-plan-modal__input',
+					'data-field': 'email',
+					placeholder: t.emailPlaceholder,
+					value: email,
+					onChange: function ( event ) {
+						setEmail( event.target.value );
+					},
+				} )
+			);
+		} else if ( 'confirm' === step ) {
+			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmQuestion ) );
+			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-email' }, email ) );
+			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.confirmHint ) );
+		} else if ( 'domain' === step ) {
 			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.domainHint ) );
 			fields.push(
 				el( 'input', {
@@ -1303,65 +1410,9 @@
 					)
 				);
 			}
-		} else if ( 'email' === step ) {
-			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.emailHint ) );
+		} else if ( 'country' === step ) {
+			fields.push( el( 'label', { key: 'country-label', className: 'wcfa-plan-modal__label' }, t.labelCountry ) );
 			fields.push(
-				el( 'input', {
-					key: 'email',
-					type: 'email',
-					className: 'wcfa-plan-modal__input',
-					'data-field': 'email',
-					placeholder: t.emailPlaceholder,
-					value: email,
-					onChange: function ( event ) {
-						setEmail( event.target.value );
-					},
-				} )
-			);
-
-			if ( flow.userEmail ) {
-				fields.push(
-					el(
-						'button',
-						{
-							key: 'use-email',
-							type: 'button',
-							className: 'wcfa-plan-modal__prefill',
-							onClick: function () {
-								setEmail( String( flow.userEmail ).trim() );
-							},
-						},
-						t.useEmail
-					)
-				);
-			}
-		} else if ( 'details' === step ) {
-			fields.push(
-				el( 'label', { key: 'first-label', className: 'wcfa-plan-modal__label' }, t.labelFirstName ),
-				el( 'input', {
-					key: 'firstname',
-					type: 'text',
-					className: 'wcfa-plan-modal__input',
-					'data-field': 'firstname',
-					placeholder: t.firstNamePlaceholder,
-					value: firstName,
-					onChange: function ( event ) {
-						setFirstName( event.target.value );
-					},
-				} ),
-				el( 'label', { key: 'last-label', className: 'wcfa-plan-modal__label' }, t.labelLastName ),
-				el( 'input', {
-					key: 'lastname',
-					type: 'text',
-					className: 'wcfa-plan-modal__input',
-					'data-field': 'lastname',
-					placeholder: t.lastNamePlaceholder,
-					value: lastName,
-					onChange: function ( event ) {
-						setLastName( event.target.value );
-					},
-				} ),
-				el( 'label', { key: 'country-label', className: 'wcfa-plan-modal__label' }, t.labelCountry ),
 				el(
 					'select',
 					{
@@ -1385,92 +1436,135 @@
 			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.linkReady ) );
 			fields.push(
 				el(
-					'a',
+					'form',
 					{
-						key: 'link',
-						className: 'wcfa-plan-modal__link',
-						'data-field': 'checkout-link',
-						href: url,
+						key: 'form',
+						className: 'wcfa-plan-modal__form',
+						'data-field': 'checkout-form',
+						method: 'POST',
+						action: action,
 						target: '_blank',
-						rel: 'noopener noreferrer',
-						onClick: function () {
-							watchRequest( flow, watchContext, true, function ( state ) {
-								if ( ! state || ! state.active || watchTimer.current ) {
-									return;
-								}
-
-								watchTimer.current = window.setInterval( function () {
-									watchRequest( flow, watchContext, false, function ( next ) {
-										if ( ! next || ! next.active ) {
-											window.clearInterval( watchTimer.current );
-											watchTimer.current = null;
-										}
-									} );
-								}, flow.watchInterval || 10000 );
-							} );
-						},
 					},
-					t.openCheckout
+					el( 'input', { type: 'hidden', name: 'domain', value: domain } ),
+					el( 'input', { type: 'hidden', name: 'email', value: email.trim() } ),
+					el( 'input', { type: 'hidden', name: 'token', value: token } ),
+					el(
+						'button',
+						{
+							type: 'submit',
+							className: 'button button-primary wcfa-plan-modal__finish',
+							'data-field': 'checkout-submit',
+							onClick: function () {
+								watchRequest( flow, watchContext, true, function ( state ) {
+									if ( ! state || ! state.active || watchTimer.current ) {
+										return;
+									}
+
+									watchTimer.current = window.setInterval( function () {
+										watchRequest( flow, watchContext, false, function ( next ) {
+											if ( ! next || ! next.active ) {
+												window.clearInterval( watchTimer.current );
+												watchTimer.current = null;
+											}
+										} );
+									}, flow.watchInterval || 10000 );
+								} );
+							},
+						},
+						t.finish
+					)
 				)
 			);
 		}
 
 		var titles = {
+			identity: t.stepIdentity,
+			confirm: t.stepConfirm,
 			domain: t.stepDomain,
-			email: t.stepEmail,
-			details: t.stepDetails,
+			country: t.stepCountry,
 			link: t.linkReady,
 		};
 
 		var actions = [];
 
-		if ( 'link' !== step ) {
+		if ( 'confirm' === step ) {
 			actions.push(
 				el(
 					'button',
 					{
-						key: 'cancel',
-						type: 'button',
-						className: 'button',
-						onClick: props.onClose,
-					},
-					t.cancel
-				)
-			);
-		}
-
-		if ( 'email' === step || 'details' === step ) {
-			actions.push(
-				el(
-					'button',
-					{
-						key: 'back',
+						key: 'reject',
 						type: 'button',
 						className: 'button',
 						disabled: busy,
 						onClick: function () {
-							setStep( 'details' === step ? 'email' : 'domain' );
+							setStep( 'identity' );
 						},
 					},
-					t.back
-				)
-			);
-		}
-
-		if ( 'link' !== step ) {
-			actions.push(
+					t.confirmNo
+				),
 				el(
 					'button',
 					{
-						key: 'next',
+						key: 'accept',
 						type: 'button',
 						className: 'button button-primary',
 						disabled: busy,
-						onClick: submit,
+						onClick: function () {
+							setStep( 'domain' );
+						},
 					},
-					busy ? t.verifying : t.continue
+					t.confirmYes
 				)
 			);
+		} else {
+			if ( 'link' !== step ) {
+				actions.push(
+					el(
+						'button',
+						{
+							key: 'cancel',
+							type: 'button',
+							className: 'button',
+							onClick: props.onClose,
+						},
+						t.cancel
+					)
+				);
+			}
+
+			if ( 'domain' === step || 'country' === step ) {
+				actions.push(
+					el(
+						'button',
+						{
+							key: 'back',
+							type: 'button',
+							className: 'button',
+							disabled: busy,
+							onClick: function () {
+								setStep( 'country' === step ? 'domain' : 'confirm' );
+							},
+						},
+						t.back
+					)
+				);
+			}
+
+			if ( 'identity' === step || 'domain' === step || 'country' === step ) {
+				actions.push(
+					el(
+						'button',
+						{
+							key: 'next',
+							type: 'button',
+							className: 'button button-primary',
+							disabled: busy,
+							onClick: submit,
+						},
+						busy ? t.verifying : t.continue
+					)
+				);
+			}
 		}
 
 		return el(

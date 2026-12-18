@@ -216,10 +216,11 @@
 /**
  * "Choose plan": the multi-step purchase dialog opened by a plan card.
  *
- * Steps: domain -> e-mail -> details -> link. The domain is normalized to the
- * bare root host on the client and again on the server; the e-mail is validated
- * by the Link Nacional API; the details (first name, last name, country) travel
- * with the link, which carries a single-use token.
+ * Steps: identity -> confirm e-mail -> domain -> country -> finish. The
+ * identity is validated by the Link Nacional API when the customer continues;
+ * the domain is normalized to the bare root host on the client and again on the
+ * server; the final button submits the encrypted token as a form POST to the
+ * Link Nacional endpoint, in a new tab.
  */
 (function ($) {
 	'use strict';
@@ -265,15 +266,15 @@
 		}
 	}
 
-	function rememberCheckout(url) {
+	function rememberCheckout(payload) {
 		var store = storeGet();
 
 		if (!store) {
 			return;
 		}
 
-		if (url) {
-			store.setItem(CHECKOUT_KEY, url);
+		if (payload) {
+			store.setItem(CHECKOUT_KEY, JSON.stringify(payload));
 		} else {
 			store.removeItem(CHECKOUT_KEY);
 		}
@@ -281,8 +282,19 @@
 
 	function rememberedCheckout() {
 		var store = storeGet();
+		var raw = (store && store.getItem(CHECKOUT_KEY)) || '';
 
-		return (store && store.getItem(CHECKOUT_KEY)) || '';
+		if (!raw) {
+			return null;
+		}
+
+		try {
+			var parsed = JSON.parse(raw);
+
+			return parsed && parsed.token ? parsed : null;
+		} catch (e) {
+			return null;
+		}
 	}
 
 	/**
@@ -554,6 +566,32 @@
 	}
 
 	function stepMarkup(step, i18n, cfg) {
+		var userEmail = cfg.userEmail || '';
+		var hasLogin = userEmail || cfg.firstName || cfg.lastName;
+
+		if (step === 'identity') {
+			return (
+				'<h3 class="wcfa-plan-modal__title">' + i18n.stepIdentity + '</h3>' +
+				'<p class="wcfa-plan-modal__hint">' + i18n.identityHint + '</p>' +
+				(hasLogin ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-login">' + i18n.useLogin + '</button>' : '') +
+				'<label class="wcfa-plan-modal__label">' + i18n.labelFirstName + '</label>' +
+				'<input type="text" class="wcfa-plan-modal__input" data-field="firstname" placeholder="' + i18n.firstNamePlaceholder + '" />' +
+				'<label class="wcfa-plan-modal__label">' + i18n.labelLastName + '</label>' +
+				'<input type="text" class="wcfa-plan-modal__input" data-field="lastname" placeholder="' + i18n.lastNamePlaceholder + '" />' +
+				'<label class="wcfa-plan-modal__label">' + i18n.labelEmail + '</label>' +
+				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />'
+			);
+		}
+
+		if (step === 'confirm') {
+			return (
+				'<h3 class="wcfa-plan-modal__title">' + i18n.stepConfirm + '</h3>' +
+				'<p class="wcfa-plan-modal__question">' + i18n.confirmQuestion + '</p>' +
+				'<p class="wcfa-plan-modal__value" data-field="confirm-email"></p>' +
+				'<p class="wcfa-plan-modal__hint">' + i18n.confirmHint + '</p>'
+			);
+		}
+
 		if (step === 'domain') {
 			var site = cfg.siteDomain || '';
 			return (
@@ -564,23 +602,9 @@
 			);
 		}
 
-		if (step === 'email') {
-			var userEmail = cfg.userEmail || '';
+		if (step === 'country') {
 			return (
-				'<h3 class="wcfa-plan-modal__title">' + i18n.stepEmail + '</h3>' +
-				'<p class="wcfa-plan-modal__hint">' + i18n.emailHint + '</p>' +
-				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />' +
-				(userEmail ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-email">' + i18n.useEmail + '</button>' : '')
-			);
-		}
-
-		if (step === 'details') {
-			return (
-				'<h3 class="wcfa-plan-modal__title">' + i18n.stepDetails + '</h3>' +
-				'<label class="wcfa-plan-modal__label">' + i18n.labelFirstName + '</label>' +
-				'<input type="text" class="wcfa-plan-modal__input" data-field="firstname" placeholder="' + i18n.firstNamePlaceholder + '" />' +
-				'<label class="wcfa-plan-modal__label">' + i18n.labelLastName + '</label>' +
-				'<input type="text" class="wcfa-plan-modal__input" data-field="lastname" placeholder="' + i18n.lastNamePlaceholder + '" />' +
+				'<h3 class="wcfa-plan-modal__title">' + i18n.stepCountry + '</h3>' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelCountry + '</label>' +
 				'<select class="wcfa-plan-modal__input" data-field="country">' + countryOptions(cfg, '') + '</select>'
 			);
@@ -588,7 +612,12 @@
 
 		return (
 			'<h3 class="wcfa-plan-modal__title">' + i18n.linkReady + '</h3>' +
-			'<a class="wcfa-plan-modal__link" data-field="checkout-link" href="#" target="_blank" rel="noopener noreferrer">' + i18n.openCheckout + '</a>'
+			'<form class="wcfa-plan-modal__form" data-field="checkout-form" method="POST" target="_blank" rel="noopener noreferrer">' +
+				'<input type="hidden" name="domain" />' +
+				'<input type="hidden" name="email" />' +
+				'<input type="hidden" name="token" />' +
+				'<button type="submit" class="button button-primary wcfa-plan-modal__finish" data-field="checkout-submit">' + i18n.finish + '</button>' +
+			'</form>'
 		);
 	}
 
@@ -598,17 +627,20 @@
 		var cfg = planConfig();
 		var i18n = cfg.i18n || {};
 		var reopen = $(this).is('[data-wcfa-plan-reopen]');
-		var stored = reopen ? rememberedCheckout() : '';
+		var stored = reopen ? rememberedCheckout() : null;
+
 		reopen = reopen && !!stored;
+
 		var state = {
-			step: reopen ? 'link' : 'domain',
-			productId: String($(this).data('plan-id') || ''),
-			domain: '',
-			email: '',
+			step: reopen ? 'link' : 'identity',
+			productId: String($(this).data('plan-id') || (stored && stored.productId) || ''),
+			domain: (stored && stored.domain) || '',
+			email: (stored && stored.email) || '',
 			firstName: String(cfg.firstName || ''),
 			lastName: String(cfg.lastName || ''),
 			country: String(cfg.country || '').toUpperCase(),
-			url: stored,
+			action: (stored && stored.action) || '',
+			token: (stored && stored.token) || '',
 			busy: false,
 		};
 
@@ -633,28 +665,51 @@
 
 			$body.html(stepMarkup(state.step, i18n, cfg));
 
-			if (state.step === 'details') {
+			if (state.step === 'identity') {
 				$modal.find('[data-field="firstname"]').val(state.firstName);
 				$modal.find('[data-field="lastname"]').val(state.lastName);
+				$modal.find('[data-field="email"]').val(state.email);
+			}
+
+			if (state.step === 'confirm') {
+				$modal.find('[data-field="confirm-email"]').text(state.email);
+			}
+
+			if (state.step === 'domain') {
+				$modal.find('[data-field="domain"]').val(state.domain);
+			}
+
+			if (state.step === 'country') {
 				$modal.find('[data-field="country"]').val(state.country);
 			}
 
 			if (state.step === 'link') {
-				$modal.find('[data-field="checkout-link"]').attr('href', state.url || '#');
+				var $form = $modal.find('[data-field="checkout-form"]');
+
+				$form.attr('action', state.action || '');
+				$form.find('[name="domain"]').val(state.domain);
+				$form.find('[name="email"]').val(state.email);
+				$form.find('[name="token"]').val(state.token);
 			}
 
 			$modal.find('.wcfa-plan-modal__error').text('');
 			$actions.html('');
 
+			if (state.step === 'confirm') {
+				$actions.append('<button type="button" class="button" data-action="reject">' + (i18n.confirmNo || '') + '</button>');
+				$actions.append('<button type="button" class="button button-primary" data-action="accept">' + (i18n.confirmYes || '') + '</button>');
+				return;
+			}
+
 			if (state.step !== 'link') {
 				$actions.append('<button type="button" class="button" data-action="cancel">' + (i18n.cancel || '') + '</button>');
 			}
 
-			if (state.step === 'email' || state.step === 'details') {
+			if (state.step === 'domain' || state.step === 'country') {
 				$actions.append('<button type="button" class="button" data-action="back">' + (i18n.back || '') + '</button>');
 			}
 
-			if (state.step === 'domain' || state.step === 'email' || state.step === 'details') {
+			if (state.step === 'identity' || state.step === 'domain' || state.step === 'country') {
 				$actions.append('<button type="button" class="button button-primary" data-action="next">' + (i18n.continue || '') + '</button>');
 			}
 		}
@@ -666,6 +721,33 @@
 		function busy(on) {
 			state.busy = on;
 			$modal.find('button').prop('disabled', on);
+		}
+
+		function checkEmail() {
+			busy(true);
+
+			post(cfg.ajaxUrl, {
+				action: cfg.checkAction,
+				_ajax_nonce: cfg.checkNonce,
+				scope: cfg.scope,
+				email: state.email,
+				firstname: state.firstName,
+				lastname: state.lastName,
+			}, function (response) {
+				busy(false);
+
+				if (!response || !response.success) {
+					fail(response && response.data && response.data.message ? response.data.message : i18n.error);
+					return;
+				}
+
+				if (response.data && response.data.email) {
+					state.email = response.data.email;
+				}
+
+				state.step = 'confirm';
+				render();
+			});
 		}
 
 		function validateEmail() {
@@ -693,11 +775,12 @@
 					state.domain = response.data.domain;
 				}
 
-				state.url = (response.data && response.data.url) || '';
+				state.action = (response.data && response.data.action) || '';
+				state.token = (response.data && response.data.token) || '';
 				state.step = 'link';
 				render();
 
-				$modal.find('[data-field="checkout-link"]').attr('href', state.url).trigger('focus');
+				$modal.find('[data-field="checkout-submit"]').trigger('focus');
 			});
 		}
 
@@ -711,33 +794,78 @@
 			}
 		});
 
+		$modal.on('click', '[data-action="use-login"]', function () {
+			state.firstName = String(cfg.firstName || '');
+			state.lastName = String(cfg.lastName || '');
+			state.email = String(cfg.userEmail || '');
+			render();
+		});
+
 		$modal.on('click', '[data-action="use-site"]', function () {
 			state.domain = normalizeDomain(cfg.siteDomain || '');
 			$modal.find('[data-field="domain"]').val(state.domain).trigger('focus');
 		});
 
-		$modal.on('click', '[data-action="use-email"]', function () {
-			state.email = String(cfg.userEmail || '').trim();
-			$modal.find('[data-field="email"]').val(state.email).trigger('focus');
+		$modal.on('click', '[data-action="accept"]', function () {
+			state.step = 'domain';
+			render();
 		});
 
-		$modal.on('click', '[data-field="checkout-link"]', function () {
-			if (state.url) {
-				rememberCheckout(state.url);
-				setReopenVisible(true);
+		$modal.on('click', '[data-action="reject"]', function () {
+			state.step = 'identity';
+			render();
+			$modal.find('[data-field="email"]').trigger('focus');
+		});
+
+		$modal.on('click', '[data-field="checkout-submit"]', function () {
+			if (!state.token) {
+				return;
 			}
 
+			rememberCheckout({
+				action: state.action,
+				domain: state.domain,
+				email: state.email,
+				token: state.token,
+				productId: state.productId,
+			});
+			setReopenVisible(true);
 			watchStart(cfg, 'store');
-			closeModal($modal);
+
+			window.setTimeout(function () {
+				closeModal($modal);
+			}, 50);
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {
-			state.step = state.step === 'details' ? 'email' : 'domain';
+			state.step = state.step === 'country' ? 'domain' : 'confirm';
 			render();
 		});
 
 		$modal.on('click', '[data-action="next"]', function () {
 			if (state.busy) {
+				return;
+			}
+
+			if (state.step === 'identity') {
+				var first = String($modal.find('[data-field="firstname"]').val() || '').trim();
+				var last = String($modal.find('[data-field="lastname"]').val() || '').trim();
+				var email = String($modal.find('[data-field="email"]').val() || '').trim();
+
+				if (!first || !last) {
+					fail(i18n.errorName);
+					return;
+				}
+
+				if (!isEmail(email)) {
+					fail(i18n.errorEmail);
+					return;
+				}
+
+				state.firstName = first;
+				state.lastName = last;
+				state.email = email;
+				checkEmail();
 				return;
 			}
 
@@ -750,40 +878,19 @@
 				}
 
 				state.domain = domain;
-				state.step = 'email';
+				state.step = 'country';
 				render();
 				return;
 			}
 
-			if (state.step === 'email') {
-				if (!isEmail($modal.find('[data-field="email"]').val())) {
-					fail(i18n.errorEmail);
-					return;
-				}
-
-				state.email = String($modal.find('[data-field="email"]').val()).trim();
-				state.step = 'details';
-				render();
-				return;
-			}
-
-			if (state.step === 'details') {
-				var first = String($modal.find('[data-field="firstname"]').val() || '').trim();
-				var last = String($modal.find('[data-field="lastname"]').val() || '').trim();
+			if (state.step === 'country') {
 				var country = String($modal.find('[data-field="country"]').val() || '').trim().toUpperCase();
-
-				if (!first || !last) {
-					fail(i18n.errorName);
-					return;
-				}
 
 				if (!/^[A-Z]{2}$/.test(country)) {
 					fail(i18n.errorCountry);
 					return;
 				}
 
-				state.firstName = first;
-				state.lastName = last;
 				state.country = country;
 				validateEmail();
 			}
@@ -798,7 +905,9 @@
 		render();
 
 		if (!reopen) {
-			$modal.find('[data-field="domain"]').trigger('focus');
+			$modal.find('[data-field="firstname"]').trigger('focus');
+		} else {
+			$modal.find('[data-field="checkout-submit"]').trigger('focus');
 		}
 	});
 })(jQuery);

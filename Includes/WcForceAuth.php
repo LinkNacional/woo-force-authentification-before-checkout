@@ -106,6 +106,7 @@ class WcForceAuth {
 		// "Choose plan" purchase flow: domain, e-mail validation and the signed
 		// checkout link. One scope per surface, with its own token.
 		$plan_checkout = new WcForceAuthPlanCheckout();
+		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_CHECK, $plan_checkout, 'ajax_check_email' );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_VALIDATE, $plan_checkout, 'ajax_validate_email' );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_WATCH, $plan_checkout, 'ajax_watch' );
 

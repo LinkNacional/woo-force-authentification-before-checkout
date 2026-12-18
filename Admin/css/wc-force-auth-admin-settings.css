@@ -1509,7 +1509,7 @@ body.wcfa-preview-modal-open {
     color: #64748B;
 }
 
-/* "Choose plan" purchase dialog: domain -> e-mail -> details -> checkout link. */
+/* "Choose plan" purchase dialog: identity -> confirm -> domain -> country -> finish. */
 .wcfa-plan-modal {
     position: fixed;
     inset: 0;
@@ -1586,15 +1586,27 @@ body.wcfa-preview-modal-open {
     margin-top: 16px;
 }
 
-.wcfa-plan-modal__link {
-    display: inline-block;
-    padding: 9px 14px;
-    border: 1px solid #0368BC;
-    border-radius: 6px;
-    background: #fff;
-    color: #0368BC;
+.wcfa-plan-modal__question {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #172B45;
+}
+
+.wcfa-plan-modal__value {
+    margin: 0 0 10px;
+    font-size: 15px;
     font-weight: 600;
-    text-decoration: none;
+    color: #0368BC;
+    word-break: break-all;
+}
+
+.wcfa-plan-modal__form {
+    margin: 0;
+}
+
+.wcfa-plan-modal__finish {
+    width: 100%;
+    justify-content: center;
 }
 
 .wcfa-plan-modal__prefill {

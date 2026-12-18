@@ -59,14 +59,36 @@ class WcForceAuthPlanCheckout {
 	public const REST_ROUTE = '/plan-token';
 
 	/**
-	 * Default checkout host.
+	 * Endpoint that receives the encrypted token form POST.
 	 */
-	public const CHECKOUT_BASE = 'https://cliente.linknacional.com.br/cart.php';
+	public const CHECKOUT_ACTION = 'https://cliente.linknacional.com.br/solicitar/smtp/';
+
+	/**
+	 * AJAX action that validates the e-mail before the confirmation step.
+	 */
+	public const AJAX_CHECK = 'wc_force_auth_plan_check_email';
 
 	/**
 	 * Minutes a generated token stays valid.
 	 */
-	public const TOKEN_TTL_MINUTES = 15;
+	public const TOKEN_TTL_MINUTES = 30;
+
+	/**
+	 * Token payload version and AEAD context.
+	 */
+	public const TOKEN_VERSION = 1;
+	public const TOKEN_AAD = 'lkn-smtp-checkout:v1';
+
+	/**
+	 * Plan product id (card) to the WHMCS plan id used in the token.
+	 *
+	 * @var array<string,int>
+	 */
+	public const PLAN_PIDS = array(
+		'51920'  => 192,
+		'110095' => 193,
+		'120093' => 195,
+	);
 
 	/**
 	 * Link Nacional API that validates an e-mail address.
@@ -142,6 +164,115 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
+	 * Shared AES-256-GCM key, 32 raw bytes.
+	 *
+	 * Read from the `wc_force_auth_plan_key` filter, the
+	 * WC_FORCE_AUTH_PLAN_KEY constant or the same environment variable, always
+	 * as 64 hex characters.
+	 *
+	 * @return string Raw key or empty string when not configured.
+	 */
+	public static function token_key(): string {
+		$hex = (string) apply_filters( 'wc_force_auth_plan_key', '' );
+
+		if ( '' === $hex && defined( 'WC_FORCE_AUTH_PLAN_KEY' ) ) {
+			$hex = (string) WC_FORCE_AUTH_PLAN_KEY;
+		}
+
+		if ( '' === $hex ) {
+			$hex = (string) getenv( 'WC_FORCE_AUTH_PLAN_KEY' );
+		}
+
+		$hex = trim( $hex );
+
+		if ( ! preg_match( '/^[a-fA-F0-9]{64}$/', $hex ) ) {
+			return '';
+		}
+
+		return (string) hex2bin( $hex );
+	}
+
+	/**
+	 * Encrypt a token payload into base64url(iv || ciphertext || tag).
+	 *
+	 * @param array<string,mixed> $payload Payload.
+	 * @return string Token or empty string when the key is missing.
+	 */
+	public static function encrypt_token( array $payload ): string {
+		$key = self::token_key();
+
+		if ( '' === $key ) {
+			return '';
+		}
+
+		$plain = wp_json_encode( $payload );
+
+		if ( ! is_string( $plain ) ) {
+			return '';
+		}
+
+		$iv  = random_bytes( 12 );
+		$tag = '';
+		$cipher = openssl_encrypt( $plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, self::TOKEN_AAD, 16 );
+
+		if ( false === $cipher || 16 !== strlen( $tag ) ) {
+			return '';
+		}
+
+		return rtrim( strtr( base64_encode( $iv . $cipher . $tag ), '+/', '-_' ), '=' );
+	}
+
+	/**
+	 * Decrypt a token produced by encrypt_token().
+	 *
+	 * @param string $token Token.
+	 * @return array<string,mixed>|null
+	 */
+	public static function decrypt_token( string $token ): ?array {
+		$key = self::token_key();
+
+		if ( '' === $key || '' === $token || ! preg_match( '/^[A-Za-z0-9_-]+$/', $token ) ) {
+			return null;
+		}
+
+		$b64 = strtr( $token, '-_', '+/' );
+		$pad = strlen( $b64 ) % 4;
+
+		if ( $pad ) {
+			$b64 .= str_repeat( '=', 4 - $pad );
+		}
+
+		$raw = base64_decode( $b64, true );
+
+		if ( false === $raw || strlen( $raw ) < 29 ) {
+			return null;
+		}
+
+		$iv     = substr( $raw, 0, 12 );
+		$tag    = substr( $raw, -16 );
+		$cipher = substr( $raw, 12, strlen( $raw ) - 28 );
+		$plain  = openssl_decrypt( $cipher, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, self::TOKEN_AAD );
+
+		if ( false === $plain ) {
+			return null;
+		}
+
+		$data = json_decode( (string) $plain, true );
+
+		return is_array( $data ) ? $data : null;
+	}
+
+	/**
+	 * WHMCS plan id for a card product id, 0 when not mapped.
+	 *
+	 * @param string $product_id Card product id.
+	 * @return int
+	 */
+	public static function plan_pid( string $product_id ): int {
+		return (int) ( self::PLAN_PIDS[ $product_id ] ?? 0 );
+	}
+
+	/**
 	 * Whether a submitted domain is the one a stored record was issued for.
 	 *
 	 * The text stored in the option can be rewritten by a Live Link host fix
@@ -200,6 +331,21 @@ class WcForceAuthPlanCheckout {
 		$host = strtolower( (string) $parts['host'] );
 		$host = rtrim( $host, '.' );
 
+		// IDN in punycode, as the token contract requires.
+		if ( preg_match( '/[^\x20-\x7E]/', $host ) && function_exists( 'idn_to_ascii' ) ) {
+			$encoded = idn_to_ascii( $host, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46 );
+
+			if ( ! is_string( $encoded ) || '' === $encoded ) {
+				return '';
+			}
+
+			$host = strtolower( $encoded );
+		}
+
+		if ( strlen( $host ) > 253 ) {
+			return '';
+		}
+
 		if ( ! preg_match( '/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $host ) ) {
 			return '';
 		}
@@ -242,7 +388,7 @@ class WcForceAuthPlanCheckout {
 		$value = sanitize_text_field( (string) $raw );
 		$value = trim( preg_replace( '/\s+/', ' ', $value ) );
 
-		if ( '' === $value || strlen( $value ) > 100 ) {
+		if ( '' === $value || ( function_exists( 'mb_strlen' ) ? mb_strlen( $value, 'UTF-8' ) : strlen( $value ) ) > 60 ) {
 			return '';
 		}
 
@@ -251,6 +397,22 @@ class WcForceAuthPlanCheckout {
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Normalize an e-mail address: trimmed, lowercase, at most 254 characters.
+	 *
+	 * @param mixed $raw Raw e-mail.
+	 * @return string
+	 */
+	public static function sanitize_plan_email( $raw ): string {
+		$email = strtolower( trim( sanitize_email( (string) $raw ) ) );
+
+		if ( '' === $email || strlen( $email ) > 254 ) {
+			return '';
+		}
+
+		return $email;
 	}
 
 	/**
@@ -288,15 +450,81 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
-	 * Validate a customer e-mail through the Link Nacional API and issue the
-	 * signed checkout link.
+	 * Transient key that marks an e-mail as validated by the API for a surface
+	 * and user, so the final submit does not call the API twice.
 	 *
-	 * The API check replaces the old confirmation code: syntax, MX records and
-	 * reachability are validated before the token is issued. A new validation
-	 * on the same surface retires the token issued by a previous one.
+	 * @param string $scope Scope.
+	 * @param string $email Normalized e-mail.
+	 * @return string
+	 */
+	private static function checked_key( string $scope, string $email ): string {
+		return 'wcfa_plan_checked_' . md5( $scope . '|' . get_current_user_id() . '|' . $email );
+	}
+
+	/**
+	 * Validate names and e-mail against the Link Nacional API.
 	 *
-	 * @param string $scope  store|block.
-	 * @param mixed  $pid    Product id.
+	 * Runs when the customer leaves the identity step, before the confirmation
+	 * step. A valid answer marks the e-mail so the final submit can skip a
+	 * second API round trip.
+	 *
+	 * @param string $scope      store|block.
+	 * @param mixed  $email      Raw e-mail.
+	 * @param mixed  $first_name Raw first name.
+	 * @param mixed  $last_name  Raw last name.
+	 * @return array<string,mixed>
+	 */
+	public static function check_email( $scope, $email, $first_name, $last_name ): array {
+		$scope      = self::normalize_scope( $scope );
+		$email      = self::sanitize_plan_email( $email );
+		$first_name = self::sanitize_name( $first_name );
+		$last_name  = self::sanitize_name( $last_name );
+
+		if ( '' === $first_name || '' === $last_name ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),
+			);
+		}
+
+		if ( '' === $email || ! is_email( $email ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
+			);
+		}
+
+		$check = self::email_check_api( $email );
+
+		if ( 'valid' !== $check ) {
+			return array(
+				'success' => false,
+				'message' => ( 'invalid' === $check )
+					? __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' )
+					: __( 'Could not validate the e-mail. Please try again.', 'woo-force-authentification-before-checkout' ),
+			);
+		}
+
+		set_transient( self::checked_key( $scope, $email ), 1, 10 * MINUTE_IN_SECONDS );
+
+		return array(
+			'success'   => true,
+			'email'     => $email,
+			'firstname' => $first_name,
+			'lastname'  => $last_name,
+		);
+	}
+
+	/**
+	 * Validate the purchase form and issue the encrypted checkout token.
+	 *
+	 * The token is an AES-256-GCM payload with the WHMCS plan id (pid), domain,
+	 * e-mail, identity and a single-use jti; the dialog submits it as a form
+	 * POST to the Link Nacional endpoint. A local record per surface keeps the
+	 * scope and lets the webhook consume it once.
+	 *
+	 * @param string $scope      store|block.
+	 * @param mixed  $pid        Card product id.
 	 * @param mixed  $domain     Raw domain.
 	 * @param mixed  $email      Raw e-mail.
 	 * @param mixed  $first_name Raw first name.
@@ -308,7 +536,7 @@ class WcForceAuthPlanCheckout {
 		$scope      = self::normalize_scope( $scope );
 		$pid        = sanitize_text_field( (string) $pid );
 		$domain     = self::sanitize_domain( $domain );
-		$email      = sanitize_email( (string) $email );
+		$email      = self::sanitize_plan_email( $email );
 		$first_name = self::sanitize_name( $first_name );
 		$last_name  = self::sanitize_name( $last_name );
 		$country    = self::sanitize_country( $country );
@@ -327,7 +555,7 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
-		if ( ! is_email( $email ) ) {
+		if ( '' === $email || ! is_email( $email ) ) {
 			return array(
 				'success' => false,
 				'message' => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
@@ -350,46 +578,82 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
-		$check = self::email_check_api( $email );
+		$pid_int = self::plan_pid( $pid );
 
-		if ( 'valid' !== $check ) {
+		if ( 0 === $pid_int ) {
 			return array(
 				'success' => false,
-				'message' => ( 'invalid' === $check )
-					? __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' )
-					: __( 'Could not validate the e-mail. Please try again.', 'woo-force-authentification-before-checkout' ),
+				'message' => __( 'The selected plan was not found.', 'woo-force-authentification-before-checkout' ),
 			);
 		}
 
-		$token = bin2hex( random_bytes( 16 ) );
+		$checked_key = self::checked_key( $scope, $email );
+
+		if ( ! get_transient( $checked_key ) ) {
+			$check = self::email_check_api( $email );
+
+			if ( 'valid' !== $check ) {
+				return array(
+					'success' => false,
+					'message' => ( 'invalid' === $check )
+						? __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' )
+						: __( 'Could not validate the e-mail. Please try again.', 'woo-force-authentification-before-checkout' ),
+				);
+			}
+		}
+
+		delete_transient( $checked_key );
+
+		$now   = time();
+		$exp   = $now + ( self::TOKEN_TTL_MINUTES * 60 );
+		$jti   = bin2hex( random_bytes( 16 ) );
+		$token = self::encrypt_token(
+			array(
+				'v'         => self::TOKEN_VERSION,
+				'pid'       => $pid_int,
+				'domain'    => $domain,
+				'email'     => $email,
+				'firstname' => $first_name,
+				'lastname'  => $last_name,
+				'country'   => $country,
+				'iat'       => $now,
+				'exp'       => $exp,
+				'jti'       => $jti,
+			)
+		);
+
+		if ( '' === $token ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Could not start the checkout. Please try again.', 'woo-force-authentification-before-checkout' ),
+			);
+		}
 
 		update_option(
 			self::token_option( $scope ),
 			array(
 				'token_hash'  => self::hash_token( $token ),
+				'jti_hash'    => self::hash_token( $jti ),
 				'scope'       => $scope,
 				'domain'      => $domain,
 				'domain_hash' => self::hash_token( $domain ),
-				'email'       => strtolower( $email ),
-				'first_name'  => $first_name,
-				'last_name'   => $last_name,
-				'country'     => $country,
+				'email'       => $email,
 				'product_id'  => $pid,
-				'created_at'  => time(),
-				'expires_at'  => time() + ( self::TOKEN_TTL_MINUTES * 60 ),
+				'pid'         => $pid_int,
+				'expires_at'  => $exp,
 			),
 			false
 		);
 
 		return array(
-			'success' => true,
-			'domain'     => $domain,
-			'email'      => $email,
-			'firstname'  => $first_name,
-			'lastname'   => $last_name,
-			'country'    => $country,
-			'token'      => $token,
-			'url'        => self::checkout_url( $pid, $domain, $email, $token, $first_name, $last_name, $country ),
+			'success'   => true,
+			'action'    => (string) apply_filters( 'wc_force_auth_plan_checkout_action', self::CHECKOUT_ACTION ),
+			'domain'    => $domain,
+			'email'     => $email,
+			'firstname' => $first_name,
+			'lastname'  => $last_name,
+			'country'   => $country,
+			'token'     => $token,
 		);
 	}
 
@@ -461,39 +725,33 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
-	 * Build the checkout link handed to the customer.
+	 * AJAX handler: validate names and e-mail before the confirmation step.
 	 *
-	 * @param string $pid    Product id.
-	 * @param string $domain Normalized domain.
-	 * @param string $email      Confirmed e-mail.
-	 * @param string $token      Temporary token.
-	 * @param string $first_name First name.
-	 * @param string $last_name  Last name.
-	 * @param string $country    ISO alpha-2 country, uppercase.
-	 * @return string
+	 * Hook: wp_ajax_<action>.
 	 */
-	public static function checkout_url( string $pid, string $domain, string $email, string $token, string $first_name = '', string $last_name = '', string $country = '' ): string {
-		$base = (string) apply_filters( 'wc_force_auth_plan_checkout_base', self::CHECKOUT_BASE );
+	public function ajax_check_email(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'woo-force-authentification-before-checkout' ) ) );
+		}
 
-		return $base . '?' . http_build_query(
-			array(
-				'a'          => 'checkout',
-				'product-id' => $pid,
-				'domain'     => $domain,
-				'email'      => strtolower( $email ),
-				'firstname'  => $first_name,
-				'lastname'   => $last_name,
-				'country'    => strtoupper( $country ),
-				'token'      => $token,
-			),
-			'',
-			'&',
-			PHP_QUERY_RFC3986
-		);
+		check_ajax_referer( self::AJAX_CHECK );
+
+		$scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'store';
+		$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$first = isset( $_POST['firstname'] ) ? sanitize_text_field( wp_unslash( $_POST['firstname'] ) ) : '';
+		$last  = isset( $_POST['lastname'] ) ? sanitize_text_field( wp_unslash( $_POST['lastname'] ) ) : '';
+
+		$result = self::check_email( $scope, $email, $first, $last );
+
+		if ( empty( $result['success'] ) ) {
+			wp_send_json_error( $result );
+		}
+
+		wp_send_json_success( $result );
 	}
 
 	/**
-	 * AJAX handler: validate the e-mail and return the checkout link.
+	 * AJAX handler: validate the form and return the checkout token.
 	 *
 	 * Hook: wp_ajax_<action>.
 	 */
@@ -543,7 +801,7 @@ class WcForceAuthPlanCheckout {
 					'token'         => array(
 						'required'          => true,
 						'validate_callback' => static function ( $param ) {
-							return is_string( $param ) && (bool) preg_match( '/^[a-f0-9]{32,}$/', $param );
+							return is_string( $param ) && (bool) preg_match( '/^[A-Za-z0-9_-]{32,}$/', $param );
 						},
 					),
 					'domain'        => array(
@@ -635,7 +893,7 @@ class WcForceAuthPlanCheckout {
 
 		$token = (string) $request->get_param( 'token' );
 
-		if ( ! preg_match( '/^[a-f0-9]{32,}$/', $token ) ) {
+		if ( ! preg_match( '/^[A-Za-z0-9_-]{32,}$/', $token ) ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
@@ -695,7 +953,11 @@ class WcForceAuthPlanCheckout {
 				);
 			}
 
-			if ( sanitize_text_field( (string) $product ) !== (string) $stored['product_id'] ) {
+			$product = sanitize_text_field( (string) $product );
+			$matches_product = $product === (string) ( $stored['product_id'] ?? '' )
+				|| ( isset( $stored['pid'] ) && $product === (string) $stored['pid'] );
+
+			if ( ! $matches_product ) {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
@@ -917,6 +1179,8 @@ class WcForceAuthPlanCheckout {
 
 		return array(
 			'scope'        => $scope,
+			'checkAction'  => self::AJAX_CHECK,
+			'checkNonce'   => wp_create_nonce( self::AJAX_CHECK ),
 			'validateAction' => self::AJAX_VALIDATE,
 			'validateNonce'  => wp_create_nonce( self::AJAX_VALIDATE ),
 			'watchAction'  => self::AJAX_WATCH,
@@ -933,26 +1197,32 @@ class WcForceAuthPlanCheckout {
 			'countries'    => self::countries(),
 			'i18n'         => array(
 				'title'        => __( 'Authenticated SMTP plan', 'woo-force-authentification-before-checkout' ),
+				'stepIdentity' => __( 'Inform your name and e-mail', 'woo-force-authentification-before-checkout' ),
+				'identityHint' => __( 'We use these details on the purchase.', 'woo-force-authentification-before-checkout' ),
+				'labelFirstName' => __( 'First name', 'woo-force-authentification-before-checkout' ),
+				'labelLastName'  => __( 'Last name', 'woo-force-authentification-before-checkout' ),
+				'labelEmail'     => __( 'E-mail', 'woo-force-authentification-before-checkout' ),
+				'firstNamePlaceholder' => 'Ana',
+				'lastNamePlaceholder'  => 'Silva',
+				'emailPlaceholder' => 'you@site.com.br',
+				'useLogin'     => __( 'Use my WordPress data', 'woo-force-authentification-before-checkout' ),
+				'stepConfirm'  => __( 'Inform your e-mail', 'woo-force-authentification-before-checkout' ),
+				'confirmQuestion' => __( 'Is this e-mail really valid?', 'woo-force-authentification-before-checkout' ),
+				'confirmHint'  => __( 'If it is not, go back and enter another e-mail.', 'woo-force-authentification-before-checkout' ),
+				'confirmYes'   => __( 'Yes, it is valid', 'woo-force-authentification-before-checkout' ),
+				'confirmNo'    => __( 'No, change the e-mail', 'woo-force-authentification-before-checkout' ),
 				'stepDomain'   => __( 'Inform the domain you will authenticate', 'woo-force-authentification-before-checkout' ),
 				'domainHint'   => __( 'Only the root host, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'domainPlaceholder' => 'www.site.com.br',
-				'stepEmail'    => __( 'Inform your e-mail', 'woo-force-authentification-before-checkout' ),
-				'emailHint'    => __( 'We validate this e-mail address before opening the checkout.', 'woo-force-authentification-before-checkout' ),
-				'emailPlaceholder' => 'you@site.com.br',
 				'useSite'      => __( 'Use this site', 'woo-force-authentification-before-checkout' ),
-				'useEmail'     => __( 'Use my e-mail', 'woo-force-authentification-before-checkout' ),
-				'stepDetails'  => __( 'Inform your name and country', 'woo-force-authentification-before-checkout' ),
-				'labelFirstName' => __( 'First name', 'woo-force-authentification-before-checkout' ),
-				'labelLastName'  => __( 'Last name', 'woo-force-authentification-before-checkout' ),
-				'labelCountry'   => __( 'Country', 'woo-force-authentification-before-checkout' ),
-				'firstNamePlaceholder' => 'Ana',
-				'lastNamePlaceholder'  => 'Silva',
+				'stepCountry'  => __( 'Inform your country', 'woo-force-authentification-before-checkout' ),
+				'labelCountry' => __( 'Country', 'woo-force-authentification-before-checkout' ),
 				'continue'     => __( 'Continue', 'woo-force-authentification-before-checkout' ),
 				'back'         => __( 'Back', 'woo-force-authentification-before-checkout' ),
 				'cancel'       => __( 'Cancel', 'woo-force-authentification-before-checkout' ),
 				'verifying'    => __( 'Verifying…', 'woo-force-authentification-before-checkout' ),
-				'openCheckout' => __( 'Open the checkout link', 'woo-force-authentification-before-checkout' ),
-				'linkReady'    => __( 'E-mail valid. Use the link below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
+				'linkReady'    => __( 'All set. Use the button below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
+				'finish'       => __( 'Finish purchase', 'woo-force-authentification-before-checkout' ),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
 				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),
