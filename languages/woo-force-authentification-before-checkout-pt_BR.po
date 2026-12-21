@@ -1104,6 +1104,12 @@ msgstr "Informe seu país"
 msgid "Country"
 msgstr "País"
 
+msgid "Plan"
+msgstr "Plano"
+
+msgid "Domain"
+msgstr "Domínio"
+
 #: Includes/WcForceAuthPlanCheckout.php:1252
 msgid "Continue"
 msgstr "Continuar"
