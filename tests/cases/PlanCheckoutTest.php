@@ -216,26 +216,30 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertSame( '', WcForceAuthPlanCheckout::sanitize_domain( '' ), 'empty is rejected' );
 	}
 
-	public function test_the_checkout_refuses_to_start_without_the_shared_key(): void {
+	public function test_the_site_generates_its_own_key_so_the_purchase_always_starts(): void {
 		remove_all_filters( 'wc_force_auth_plan_key' );
+		delete_option( WcForceAuthPlanCheckout::KEY_OPTION );
 
-		$this->assertFalse( WcForceAuthPlanCheckout::is_configured(), 'the site reports the key as missing' );
-		$this->assertSame( '', WcForceAuthPlanCheckout::encrypt_token( array( 'v' => 1 ) ), 'no token is issued without the key' );
-
-		$email = $this->trackEmail( 'wcfa-plan-nokey-' . uniqid() . '@wpengine.local' );
+		$email = $this->trackEmail( 'wcfa-plan-sitekey-' . uniqid() . '@wpengine.local' );
 
 		$this->mock_http_valid();
 
-		$checked = WcForceAuthPlanCheckout::check_email( 'store', $email, 'Ana', 'Silva' );
+		$this->assertNotEmpty( WcForceAuthPlanCheckout::encrypt_token( array( 'v' => 1 ) ), 'a token is issued without any configured key' );
 
-		$this->assertFalse( ! empty( $checked['success'] ), 'the identity step refuses to start' );
-		$this->assertContains( 'WC_FORCE_AUTH_PLAN_KEY', (string) ( $checked['message'] ?? '' ), 'the refusal names the missing key' );
+		$key = (string) get_option( WcForceAuthPlanCheckout::KEY_OPTION, '' );
+
+		$this->assertMatches( '/^[a-f0-9]{64}$/', $key, 'the generated key has 64 hex characters' );
 
 		$validated = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email, 'Ana', 'Silva', 'BR' );
 
-		$this->assertFalse( ! empty( $validated['success'] ), 'the final submit refuses to start' );
-		$this->assertContains( 'WC_FORCE_AUTH_PLAN_KEY', (string) ( $validated['message'] ?? '' ), 'the refusal names the missing key' );
-		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'no pending token is stored' );
+		$this->assertTrue( ! empty( $validated['success'] ), 'the purchase starts with the key the site generated' );
+
+		$token   = (string) ( $validated['token'] ?? '' );
+		$payload = WcForceAuthPlanCheckout::decrypt_token( $token );
+
+		$this->assertNotEmpty( $token, 'the checkout link carries a token' );
+		$this->assertSame( 'www.site1.com.br', (string) ( $payload['domain'] ?? '' ), 'the token holds the customer domain' );
+		$this->assertSame( $key, (string) get_option( WcForceAuthPlanCheckout::KEY_OPTION, '' ), 'the same key is reused instead of regenerating' );
 	}
 
 	public function test_both_dialogs_send_the_purchase_data_in_the_url_query(): void {

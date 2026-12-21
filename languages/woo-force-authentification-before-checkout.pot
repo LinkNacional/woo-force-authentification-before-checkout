@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-21T13:13:32+00:00\n"
+"POT-Creation-Date: 2026-12-21T13:17:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-force-authentification-before-checkout\n"
@@ -35,21 +35,16 @@ msgstr ""
 msgid "https://linknacional.com.br/"
 msgstr ""
 
-#: Admin/WcForceAuthAdmin.php:56
+#: Admin/WcForceAuthAdmin.php:53
 msgid "You need install and activate the WooCommerce plugin."
 msgstr ""
 
-#: Admin/WcForceAuthAdmin.php:85
-#: Admin/WcForceAuthAdmin.php:115
+#: Admin/WcForceAuthAdmin.php:77
 msgid "Force Authentification Before Checkout for WooCommerce:"
 msgstr ""
 
-#: Admin/WcForceAuthAdmin.php:87
-msgid "the SMTP plan checkout cannot start because the shared key WC_FORCE_AUTH_PLAN_KEY is not defined on this site. Define it in wp-config.php with the same 64 hex characters used by Link Nacional."
-msgstr ""
-
 #. translators: %s: URL of the "Account & Privacy" settings page.
-#: Admin/WcForceAuthAdmin.php:119
+#: Admin/WcForceAuthAdmin.php:81
 #, php-format
 msgid "customer registration on the \"My account\" page is disabled. <a href=\"%s\">Enable it</a> so customers can create an account before checkout."
 msgstr ""
@@ -69,7 +64,7 @@ msgstr ""
 
 #: Admin/WcForceAuthMenu.php:101
 #: Admin/WcForceAuthMenu.php:102
-#: Includes/WcForceAuth.php:227
+#: Includes/WcForceAuth.php:226
 #: Includes/WcForceAuthRedirectSettings.php:77
 msgid "Settings"
 msgstr ""
@@ -577,7 +572,7 @@ msgstr ""
 
 #: Includes/WcForceAuthBlockSmtp.php:170
 #: Includes/WcForceAuthOtp.php:2252
-#: Includes/WcForceAuthPlanCheckout.php:1261
+#: Includes/WcForceAuthPlanCheckout.php:1254
 #: Includes/WcForceAuthSettingsPage.php:340
 msgid "Cancel"
 msgstr ""
@@ -593,9 +588,9 @@ msgstr ""
 #: Includes/WcForceAuthBlockSmtp.php:188
 #: Includes/WcForceAuthBlockSmtp.php:223
 #: Includes/WcForceAuthLoginPage.php:367
-#: Includes/WcForceAuthPlanCheckout.php:773
-#: Includes/WcForceAuthPlanCheckout.php:799
-#: Includes/WcForceAuthPlanCheckout.php:1126
+#: Includes/WcForceAuthPlanCheckout.php:766
+#: Includes/WcForceAuthPlanCheckout.php:792
+#: Includes/WcForceAuthPlanCheckout.php:1119
 #: Includes/WcForceAuthSettings.php:756
 #: Includes/WcForceAuthSettingsPage.php:375
 msgid "Permission denied."
@@ -990,150 +985,146 @@ msgstr ""
 msgid "One-time password (OTP) code sent to customers so they can sign in to their account."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:220
-msgid "Checkout unavailable: define the shared WC_FORCE_AUTH_PLAN_KEY (64 hex characters) for this environment."
-msgstr ""
-
-#: Includes/WcForceAuthPlanCheckout.php:520
-#: Includes/WcForceAuthPlanCheckout.php:586
-#: Includes/WcForceAuthPlanCheckout.php:1267
+#: Includes/WcForceAuthPlanCheckout.php:518
+#: Includes/WcForceAuthPlanCheckout.php:579
+#: Includes/WcForceAuthPlanCheckout.php:1260
 msgid "Enter your first and last name."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:527
-#: Includes/WcForceAuthPlanCheckout.php:537
-#: Includes/WcForceAuthPlanCheckout.php:600
-#: Includes/WcForceAuthPlanCheckout.php:638
-#: Includes/WcForceAuthPlanCheckout.php:1266
+#: Includes/WcForceAuthPlanCheckout.php:525
+#: Includes/WcForceAuthPlanCheckout.php:535
+#: Includes/WcForceAuthPlanCheckout.php:593
+#: Includes/WcForceAuthPlanCheckout.php:631
+#: Includes/WcForceAuthPlanCheckout.php:1259
 msgid "Enter a valid e-mail address."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:538
-#: Includes/WcForceAuthPlanCheckout.php:639
+#: Includes/WcForceAuthPlanCheckout.php:536
+#: Includes/WcForceAuthPlanCheckout.php:632
 msgid "Could not validate the e-mail. Please try again."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:593
-#: Includes/WcForceAuthPlanCheckout.php:1268
+#: Includes/WcForceAuthPlanCheckout.php:586
+#: Includes/WcForceAuthPlanCheckout.php:1261
 msgid "Select a valid country."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:607
-#: Includes/WcForceAuthPlanCheckout.php:1265
+#: Includes/WcForceAuthPlanCheckout.php:600
+#: Includes/WcForceAuthPlanCheckout.php:1258
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:616
-#: Includes/WcForceAuthPlanCheckout.php:625
+#: Includes/WcForceAuthPlanCheckout.php:609
+#: Includes/WcForceAuthPlanCheckout.php:618
 msgid "The selected plan was not found."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:667
+#: Includes/WcForceAuthPlanCheckout.php:660
 msgid "Could not start the checkout. Please try again."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:927
+#: Includes/WcForceAuthPlanCheckout.php:920
 msgid "Origin not allowed."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:939
-#: Includes/WcForceAuthPlanCheckout.php:965
-#: Includes/WcForceAuthPlanCheckout.php:979
-#: Includes/WcForceAuthPlanCheckout.php:989
-#: Includes/WcForceAuthPlanCheckout.php:1003
-#: Includes/WcForceAuthPlanCheckout.php:1032
+#: Includes/WcForceAuthPlanCheckout.php:932
+#: Includes/WcForceAuthPlanCheckout.php:958
+#: Includes/WcForceAuthPlanCheckout.php:972
+#: Includes/WcForceAuthPlanCheckout.php:982
+#: Includes/WcForceAuthPlanCheckout.php:996
+#: Includes/WcForceAuthPlanCheckout.php:1025
 msgid "Invalid or expired token."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1238
+#: Includes/WcForceAuthPlanCheckout.php:1231
 msgid "Authenticated SMTP plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1239
+#: Includes/WcForceAuthPlanCheckout.php:1232
 msgid "Inform your name and e-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1240
+#: Includes/WcForceAuthPlanCheckout.php:1233
 msgid "We use these details on the purchase."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1241
+#: Includes/WcForceAuthPlanCheckout.php:1234
 msgid "First name"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1242
+#: Includes/WcForceAuthPlanCheckout.php:1235
 msgid "Last name"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1243
+#: Includes/WcForceAuthPlanCheckout.php:1236
 msgid "E-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1247
+#: Includes/WcForceAuthPlanCheckout.php:1240
 msgid "Use my WordPress data"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1248
+#: Includes/WcForceAuthPlanCheckout.php:1241
 msgid "Inform your e-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1249
+#: Includes/WcForceAuthPlanCheckout.php:1242
 msgid "Is this e-mail really valid?"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1250
+#: Includes/WcForceAuthPlanCheckout.php:1243
 msgid "If it is not, go back and enter another e-mail."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1251
+#: Includes/WcForceAuthPlanCheckout.php:1244
 msgid "Yes, it is valid"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1252
+#: Includes/WcForceAuthPlanCheckout.php:1245
 msgid "No, change the e-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1253
+#: Includes/WcForceAuthPlanCheckout.php:1246
 msgid "Inform the domain you will authenticate"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1254
+#: Includes/WcForceAuthPlanCheckout.php:1247
 msgid "Only the root host, for example www.site.com.br."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1256
+#: Includes/WcForceAuthPlanCheckout.php:1249
 msgid "Use this site"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1257
+#: Includes/WcForceAuthPlanCheckout.php:1250
 msgid "Inform your country"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1258
+#: Includes/WcForceAuthPlanCheckout.php:1251
 msgid "Country"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1259
+#: Includes/WcForceAuthPlanCheckout.php:1252
 msgid "Continue"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1260
+#: Includes/WcForceAuthPlanCheckout.php:1253
 msgid "Back"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1262
+#: Includes/WcForceAuthPlanCheckout.php:1255
 msgid "Verifying…"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1263
+#: Includes/WcForceAuthPlanCheckout.php:1256
 msgid "All set. Use the button below to finish the purchase."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1264
+#: Includes/WcForceAuthPlanCheckout.php:1257
 msgid "Finish purchase"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1269
+#: Includes/WcForceAuthPlanCheckout.php:1262
 msgid "Could not complete the request. Please try again."
 msgstr ""
 

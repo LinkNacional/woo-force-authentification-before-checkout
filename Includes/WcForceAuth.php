@@ -85,7 +85,6 @@ class WcForceAuth {
 		$plugin_admin = new WcForceAuthAdmin( $this->plugin_name, $this->version );
 		$this->loader->add_action( 'admin_notices', $plugin_admin, 'woocommerce_missing_notice' );
 		$this->loader->add_action( 'admin_notices', $plugin_admin, 'registration_disabled_notice' );
-		$this->loader->add_action( 'admin_notices', $plugin_admin, 'plan_checkout_key_missing_notice' );
 
 		$force_settings = new WcForceAuthCheckoutSettings( $this->plugin_name, $this->version );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthCheckoutSettings::AJAX_ACTION, $force_settings, 'ajax_save_settings' );

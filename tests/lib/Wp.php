@@ -64,6 +64,10 @@ class Wp {
 		// explicitly instead of inheriting the site's value.
 		$names[] = WcForceAuthLoginPage::OPTION_PAGE_ID;
 
+		// Key the site generates for itself when the environment has no shared
+		// one: writing it during a test must not change the site.
+		$names[] = WcForceAuthPlanCheckout::KEY_OPTION;
+
 		return $names;
 	}
 
