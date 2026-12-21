@@ -1076,9 +1076,46 @@ class PlanCheckoutTest extends WpTestCase {
 		);
 
 		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {
-			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-slide/', $css, $name . ' defines the slide keyframes' );
-			$this->assertMatches( '/\.wcfa-plan-modal__body\s*>\s*\*\s*\{[^}]*animation:[^;]*wcfa-plan-modal-slide/', $css, $name . ' slides the step content on every render' );
+			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip/', $css, $name . ' defines the 3d flip keyframes' );
+			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip[^{]*\{\s*from\s*\{[^}]*rotateY\(\s*0deg/', $css, $name . ' starts the card at 0 degrees' );
+			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip[\s\S]*?to\s*\{[^}]*rotateY\(\s*360deg/', $css, $name . ' turns the card a full 360 degrees in 3d' );
+			$this->assertMatches( '/\.wcfa-plan-modal__dialog[^{]*\{[^}]*animation:[^;]*wcfa-plan-modal-flip/', $css, $name . ' flips the card, not the text' );
+			$this->assertFalse( false !== strpos( $css, 'wcfa-plan-modal__body > *' ), $name . ' no longer animates the step texts' );
 			$this->assertMatches( '/\.wcfa-plan-modal__input:focus\s*\{[^}]*border-color:/', $css, $name . ' highlights the focused input' );
+		}
+	}
+
+	public function test_the_modal_has_a_title_row_with_a_rule_and_only_closes_on_the_x(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+		$css_admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+		$css_block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'wcfa-plan-modal__head', $js, $name . ' has a header row' );
+			$this->assertContains( 'wcfa-plan-modal__rule', $js, $name . ' has the divider below the header' );
+			$this->assertContains( 'wcfa-plan-modal__title', $js, $name . ' keeps the title in the header' );
+		}
+
+		$this->assertContains( '<hr class="wcfa-plan-modal__rule"', $admin, 'the admin header is followed by an hr' );
+		$this->assertContains( "el( 'hr', { key: 'rule', className: 'wcfa-plan-modal__rule' } )", $block, 'the block header is followed by an hr' );
+
+		// The title no longer lives inside each step body.
+		$admin_steps = (string) substr( $admin, (int) strpos( $admin, 'function stepMarkup' ), 2200 );
+
+		$this->assertFalse( false !== strpos( $admin_steps, 'wcfa-plan-modal__title' ), 'the admin title is outside the step markup' );
+
+		$block_body = (string) substr( $block, (int) strpos( $block, 'var fields = [];' ), 6000 );
+
+		$this->assertFalse( false !== strpos( $block_body, 'wcfa-plan-modal__title' ), 'the block title is outside the fields' );
+
+		// Clicking outside (or pressing Escape) no longer closes the dialog.
+		$this->assertFalse( false !== strpos( $admin, 'e.target === $modal[0]' ), 'the admin dialog does not close on a backdrop click' );
+		$this->assertFalse( false !== strpos( $admin, "e.key === 'Escape'" ), 'the admin dialog does not close on Escape' );
+
+		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {
+			$this->assertMatches( '/\.wcfa-plan-modal__head\s*\{[^}]*display:\s*flex/', $css, $name . ' aligns the title with the close button' );
+			$this->assertMatches( '/\.wcfa-plan-modal__rule\s*\{/', $css, $name . ' styles the header rule' );
 		}
 	}
 

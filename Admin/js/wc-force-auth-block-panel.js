@@ -1200,6 +1200,18 @@
 		var busy = busyState[ 0 ];
 		var setBusy = busyState[ 1 ];
 
+		// Toggles on every step change so the card restarts its 3d flip.
+		var flipState = useState( 0 );
+		var flips = flipState[ 0 ];
+		var setFlips = flipState[ 1 ];
+		var flipped = 0 !== flips % 2;
+
+		wp.element.useEffect( function () {
+			setFlips( function ( n ) {
+				return n + 1;
+			} );
+		}, [ step ] );
+
 		function postCall( which, nonce, extra ) {
 			var body = new FormData();
 			var success = false;
@@ -1640,17 +1652,23 @@
 			{ className: 'wcfa-plan-modal', role: 'dialog', 'aria-modal': 'true' },
 			el(
 				'div',
-				{ className: 'wcfa-plan-modal__dialog' },
+				{ className: 'wcfa-plan-modal__dialog' + ( flipped ? ' is-flip' : '' ) },
 				el(
-					'button',
-					{
-						type: 'button',
-						className: 'wcfa-plan-modal__close',
-						'aria-label': t.cancel || '',
-						onClick: props.onClose,
-					},
-					'×'
+					'div',
+					{ className: 'wcfa-plan-modal__head' },
+					el( 'h3', { className: 'wcfa-plan-modal__title' }, titles[ step ] ),
+					el(
+						'button',
+						{
+							type: 'button',
+							className: 'wcfa-plan-modal__close',
+							'aria-label': t.cancel || '',
+							onClick: props.onClose,
+						},
+						'×'
+					)
 				),
+				el( 'hr', { key: 'rule', className: 'wcfa-plan-modal__rule' } ),
 				el( 'div', { className: 'wcfa-plan-modal__body', key: step }, fields ),
 				error && el( 'p', { className: 'wcfa-plan-modal__error', role: 'alert' }, error ),
 				el( 'div', { className: 'wcfa-plan-modal__actions' }, actions )

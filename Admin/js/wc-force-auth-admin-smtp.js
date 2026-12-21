@@ -584,7 +584,6 @@
 
 		if (step === 'identity') {
 			return (
-				'<h3 class="wcfa-plan-modal__title">' + i18n.stepIdentity + '</h3>' +
 				'<p class="wcfa-plan-modal__hint">' + i18n.identityHint + '</p>' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelFirstName + '</label>' +
 				'<input type="text" class="wcfa-plan-modal__input" data-field="firstname" placeholder="' + i18n.firstNamePlaceholder + '" />' +
@@ -598,7 +597,6 @@
 
 		if (step === 'confirm') {
 			return (
-				'<h3 class="wcfa-plan-modal__title">' + i18n.stepConfirm + '</h3>' +
 				'<p class="wcfa-plan-modal__question">' + i18n.confirmQuestion + '</p>' +
 				'<p class="wcfa-plan-modal__value" data-field="confirm-email"></p>' +
 				'<p class="wcfa-plan-modal__hint">' + i18n.confirmHint + '</p>'
@@ -608,7 +606,6 @@
 		if (step === 'domain') {
 			var site = cfg.siteDomain || '';
 			return (
-				'<h3 class="wcfa-plan-modal__title">' + i18n.stepDomain + '</h3>' +
 				'<p class="wcfa-plan-modal__hint">' + i18n.domainHint + '</p>' +
 				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />' +
 				(site ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-site">' + i18n.useSite + '</button>' : '')
@@ -617,14 +614,12 @@
 
 		if (step === 'country') {
 			return (
-				'<h3 class="wcfa-plan-modal__title">' + i18n.stepCountry + '</h3>' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelCountry + '</label>' +
 				'<select class="wcfa-plan-modal__input" data-field="country">' + countryOptions(cfg, '') + '</select>'
 			);
 		}
 
 		return (
-			'<h3 class="wcfa-plan-modal__title">' + i18n.linkReady + '</h3>' +
 			'<form class="wcfa-plan-modal__form" data-field="checkout-form" method="POST" target="_blank" rel="noopener noreferrer">' +
 				'<input type="hidden" name="domain" />' +
 				'<input type="hidden" name="email" />' +
@@ -659,10 +654,22 @@
 
 		$('.wcfa-plan-modal').remove();
 
+		var titles = {
+			identity: i18n.stepIdentity || '',
+			confirm: i18n.stepConfirm || '',
+			domain: i18n.stepDomain || '',
+			country: i18n.stepCountry || '',
+			link: i18n.linkReady || '',
+		};
+
 		var $modal = $(
 			'<div class="wcfa-plan-modal" role="dialog" aria-modal="true">' +
 				'<div class="wcfa-plan-modal__dialog">' +
-					'<button type="button" class="wcfa-plan-modal__close" aria-label="' + (i18n.cancel || '') + '">&times;</button>' +
+					'<div class="wcfa-plan-modal__head">' +
+						'<h3 class="wcfa-plan-modal__title"></h3>' +
+						'<button type="button" class="wcfa-plan-modal__close" aria-label="' + (i18n.cancel || '') + '">&times;</button>' +
+					'</div>' +
+					'<hr class="wcfa-plan-modal__rule" />' +
 					'<div class="wcfa-plan-modal__body"></div>' +
 					'<p class="wcfa-plan-modal__error" role="alert"></p>' +
 					'<div class="wcfa-plan-modal__actions"></div>' +
@@ -675,8 +682,15 @@
 		function render() {
 			var $body = $modal.find('.wcfa-plan-modal__body');
 			var $actions = $modal.find('.wcfa-plan-modal__actions');
+			var $dialog = $modal.find('.wcfa-plan-modal__dialog');
 
-			$body.html('<div class="wcfa-plan-modal__step">' + stepMarkup(state.step, i18n, cfg) + '</div>');
+			$modal.find('.wcfa-plan-modal__title').text(titles[state.step] || '');
+			$body.html(stepMarkup(state.step, i18n, cfg));
+
+			// Restart the 3d flip on every step so the card turns in place.
+			$dialog.removeClass('is-flip');
+			void $dialog[0].offsetWidth;
+			$dialog.addClass('is-flip');
 
 			if (state.step === 'identity') {
 				$modal.find('[data-field="firstname"]').val(state.firstName);
@@ -827,12 +841,6 @@
 			closeModal($modal);
 		});
 
-		$modal.on('click', function (e) {
-			if (e.target === $modal[0]) {
-				closeModal($modal);
-			}
-		});
-
 		$modal.on('click', '[data-action="use-login"]', function () {
 			state.firstName = String(cfg.firstName || '');
 			state.lastName = String(cfg.lastName || '');
@@ -934,12 +942,6 @@
 				state.step = 'link';
 				render();
 				$modal.find('[data-field="checkout-submit"]').trigger('focus');
-			}
-		});
-
-		$modal.on('keydown', function (e) {
-			if (e.key === 'Escape') {
-				closeModal($modal);
 			}
 		});
 
