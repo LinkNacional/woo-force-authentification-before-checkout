@@ -1597,7 +1597,7 @@
 			identity: t.identityHint,
 			confirm: t.confirmHint,
 			domain: t.domainHint,
-			country: '',
+			country: t.countryHint,
 			link: '',
 		};
 

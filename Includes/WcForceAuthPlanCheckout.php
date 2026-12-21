@@ -1248,6 +1248,7 @@ class WcForceAuthPlanCheckout {
 				'domainPlaceholder' => 'www.site.com.br',
 				'useSite'      => __( 'Use this site', 'woo-force-authentification-before-checkout' ),
 				'stepCountry'  => __( 'Inform your country', 'woo-force-authentification-before-checkout' ),
+				'countryHint'  => __( 'We use the country on the purchase.', 'woo-force-authentification-before-checkout' ),
 				'labelCountry' => __( 'Country', 'woo-force-authentification-before-checkout' ),
 				'labelPlan'    => __( 'Plan', 'woo-force-authentification-before-checkout' ),
 				'labelDomain'  => __( 'Domain', 'woo-force-authentification-before-checkout' ),

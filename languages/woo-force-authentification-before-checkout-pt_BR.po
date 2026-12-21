@@ -1100,6 +1100,9 @@ msgstr "Usar este site"
 msgid "Inform your country"
 msgstr "Informe seu país"
 
+msgid "We use the country on the purchase."
+msgstr "Usamos o país na compra."
+
 #: Includes/WcForceAuthPlanCheckout.php:1251
 msgid "Country"
 msgstr "País"

@@ -692,7 +692,7 @@
 			identity: i18n.identityHint || '',
 			confirm: i18n.confirmHint || '',
 			domain: i18n.domainHint || '',
-			country: '',
+			country: i18n.countryHint || '',
 			link: '',
 		};
 

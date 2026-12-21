@@ -1163,6 +1163,11 @@ class PlanCheckoutTest extends WpTestCase {
 			$this->assertContains( 'wcfa-plan-modal__summary-row', $js, $name . ' lays the summary out in rows' );
 		}
 
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertMatches( "/country:\s*(i18n\.countryHint|t\.countryHint)/", $js, $name . ' shows a subtitle on the country step too' );
+		}
+
+		$this->assertMatches( "/'countryHint'\s*=>/", $checkout, 'the country step has its own subtitle text' );
 		$this->assertContains( 'data-plan-name=', $settings, 'the card carries the plan name for the summary' );
 		$this->assertMatches( "/'labelPlan'\s*=>/", $checkout, 'the summary has a plan label' );
 		$this->assertMatches( "/'labelDomain'\s*=>/", $checkout, 'the summary has a domain label' );
