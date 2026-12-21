@@ -1544,6 +1544,20 @@ body.wcfa-preview-modal-open {
     gap: 12px;
 }
 
+.wcfa-plan-modal__heading {
+    min-width: 0;
+}
+
+.wcfa-plan-modal__subtitle {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #64748B;
+}
+
+.wcfa-plan-modal__subtitle:empty {
+    display: none;
+}
+
 .wcfa-plan-modal__rule {
     margin: 14px 0 16px;
     border: 0;
@@ -1582,6 +1596,9 @@ body.wcfa-preview-modal-open {
 
 .wcfa-plan-modal__input {
     width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
     padding: 9px 11px;
     border: 1px solid #CBD5E1;
     border-radius: 7px;
@@ -1589,6 +1606,18 @@ body.wcfa-preview-modal-open {
     font-size: 14px;
     color: #172B45;
     transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+select.wcfa-plan-modal__input {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-right: 32px;
+}
+
+/* Breathing room between one field and the label of the next one. */
+.wcfa-plan-modal__input + .wcfa-plan-modal__label {
+    margin-top: 12px;
 }
 
 .wcfa-plan-modal__input:focus {
@@ -1621,6 +1650,35 @@ body.wcfa-preview-modal-open {
     font-size: 15px;
     font-weight: 600;
     color: #0368BC;
+    word-break: break-all;
+}
+
+.wcfa-plan-modal__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+}
+
+.wcfa-plan-modal__summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.wcfa-plan-modal__summary-label {
+    color: #64748B;
+}
+
+.wcfa-plan-modal__summary-value {
+    color: #172B45;
+    font-weight: 600;
+    text-align: right;
     word-break: break-all;
 }
 

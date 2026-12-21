@@ -578,13 +578,39 @@
 		return out;
 	}
 
-	function stepMarkup(step, i18n, cfg) {
+	function summaryRow(label, value) {
+		if (!value) {
+			return '';
+		}
+
+		return (
+			'<div class="wcfa-plan-modal__summary-row">' +
+				'<span class="wcfa-plan-modal__summary-label">' + escapeHtml(label || '') + '</span>' +
+				'<span class="wcfa-plan-modal__summary-value">' + escapeHtml(value) + '</span>' +
+			'</div>'
+		);
+	}
+
+	function summaryMarkup(i18n, cfg, state) {
+		var countries = cfg.countries || {};
+		var country = String(state.country || '').toUpperCase();
+
+		return (
+			'<div class="wcfa-plan-modal__summary">' +
+				summaryRow(i18n.labelPlan, state.planName) +
+				summaryRow(i18n.labelEmail, state.email) +
+				summaryRow(i18n.labelDomain, state.domain) +
+				summaryRow(i18n.labelCountry, countries[country] || country) +
+			'</div>'
+		);
+	}
+
+	function stepMarkup(step, i18n, cfg, state) {
 		var userEmail = cfg.userEmail || '';
 		var hasLogin = userEmail || cfg.firstName || cfg.lastName;
 
 		if (step === 'identity') {
 			return (
-				'<p class="wcfa-plan-modal__hint">' + i18n.identityHint + '</p>' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelFirstName + '</label>' +
 				'<input type="text" class="wcfa-plan-modal__input" data-field="firstname" placeholder="' + i18n.firstNamePlaceholder + '" />' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelLastName + '</label>' +
@@ -598,15 +624,13 @@
 		if (step === 'confirm') {
 			return (
 				'<p class="wcfa-plan-modal__question">' + i18n.confirmQuestion + '</p>' +
-				'<p class="wcfa-plan-modal__value" data-field="confirm-email"></p>' +
-				'<p class="wcfa-plan-modal__hint">' + i18n.confirmHint + '</p>'
+				'<p class="wcfa-plan-modal__value" data-field="confirm-email"></p>'
 			);
 		}
 
 		if (step === 'domain') {
 			var site = cfg.siteDomain || '';
 			return (
-				'<p class="wcfa-plan-modal__hint">' + i18n.domainHint + '</p>' +
 				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />' +
 				(site ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-site">' + i18n.useSite + '</button>' : '')
 			);
@@ -620,6 +644,7 @@
 		}
 
 		return (
+			summaryMarkup(i18n, cfg, state) +
 			'<form class="wcfa-plan-modal__form" data-field="checkout-form" method="POST" target="_blank" rel="noopener noreferrer">' +
 				'<input type="hidden" name="domain" />' +
 				'<input type="hidden" name="email" />' +
@@ -642,6 +667,7 @@
 		var state = {
 			step: reopen ? 'link' : 'identity',
 			productId: String($(this).data('plan-id') || (stored && stored.productId) || ''),
+			planName: String($(this).data('plan-name') || (stored && stored.planName) || ''),
 			domain: (stored && stored.domain) || '',
 			email: (stored && stored.email) || '',
 			firstName: String(cfg.firstName || ''),
@@ -662,11 +688,22 @@
 			link: i18n.linkReady || '',
 		};
 
+		var subtitles = {
+			identity: i18n.identityHint || '',
+			confirm: i18n.confirmHint || '',
+			domain: i18n.domainHint || '',
+			country: '',
+			link: '',
+		};
+
 		var $modal = $(
 			'<div class="wcfa-plan-modal" role="dialog" aria-modal="true">' +
 				'<div class="wcfa-plan-modal__dialog">' +
 					'<div class="wcfa-plan-modal__head">' +
-						'<h3 class="wcfa-plan-modal__title"></h3>' +
+						'<div class="wcfa-plan-modal__heading">' +
+							'<h3 class="wcfa-plan-modal__title"></h3>' +
+							'<p class="wcfa-plan-modal__subtitle"></p>' +
+						'</div>' +
 						'<button type="button" class="wcfa-plan-modal__close" aria-label="' + (i18n.cancel || '') + '">&times;</button>' +
 					'</div>' +
 					'<hr class="wcfa-plan-modal__rule" />' +
@@ -687,7 +724,8 @@
 			var $dialog = $modal.find('.wcfa-plan-modal__dialog');
 
 			$modal.find('.wcfa-plan-modal__title').text(titles[state.step] || '');
-			$body.html(stepMarkup(state.step, i18n, cfg));
+			$modal.find('.wcfa-plan-modal__subtitle').text(subtitles[state.step] || '');
+			$body.html(stepMarkup(state.step, i18n, cfg, state));
 
 			// Half a turn on every step, but not when the dialog first opens.
 			if (!firstRender) {
@@ -806,6 +844,7 @@
 				email: state.email,
 				token: state.token,
 				productId: state.productId,
+				planName: state.planName,
 			});
 			setReopenVisible(true);
 			watchStart(cfg, 'store');

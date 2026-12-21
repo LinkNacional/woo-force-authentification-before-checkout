@@ -1104,6 +1104,12 @@ msgstr ""
 msgid "Country"
 msgstr ""
 
+msgid "Plan"
+msgstr ""
+
+msgid "Domain"
+msgstr ""
+
 #: Includes/WcForceAuthPlanCheckout.php:1252
 msgid "Continue"
 msgstr ""

@@ -650,7 +650,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 							<li><?php echo esc_html( $feature ); ?></li>
 						<?php endforeach; ?>
 					</ul>
-					<button type="button" class="wcfa-plan__cta" data-wcfa-plan-cta data-plan-id="<?php echo esc_attr( $plan['product_id'] ); ?>">
+					<button type="button" class="wcfa-plan__cta" data-wcfa-plan-cta data-plan-id="<?php echo esc_attr( $plan['product_id'] ); ?>" data-plan-name="<?php echo esc_attr( $plan['name'] ); ?>">
 						<?php echo esc_html( WcForceAuthSmtpCopy::choose_plan() ); ?>
 					</button>
 				</div>

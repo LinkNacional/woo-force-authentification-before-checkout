@@ -1144,7 +1144,8 @@
 	 *
 	 * @param {Object}   props         Component props.
 	 * @param {Function} props.onClose Closes the dialog.
-	 * @param {string}   props.planId  Product id of the clicked card.
+	 * @param {string}   props.planId   Product id of the clicked card.
+	 * @param {string}   props.planName Plan name shown in the final summary.
 	 * @return {Element} The dialog.
 	 */
 	function PlanCheckoutModal( props ) {
@@ -1383,8 +1384,6 @@
 		if ( 'identity' === step ) {
 			var hasLogin = flow.userEmail || flow.firstName || flow.lastName;
 
-			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.identityHint ) );
-
 			fields.push(
 				el( 'label', { key: 'first-label', className: 'wcfa-plan-modal__label' }, t.labelFirstName ),
 				el( 'input', {
@@ -1445,9 +1444,7 @@
 		} else if ( 'confirm' === step ) {
 			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmQuestion ) );
 			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-email' }, email ) );
-			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.confirmHint ) );
 		} else if ( 'domain' === step ) {
-			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.domainHint ) );
 			fields.push(
 				el( 'input', {
 					key: 'domain',
@@ -1501,7 +1498,30 @@
 				)
 			);
 		} else {
-			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.linkReady ) );
+			var summaryCountry = String( country || '' ).toUpperCase();
+			var summaryRows = [
+				[ t.labelPlan, props.planName || '' ],
+				[ t.labelEmail, email.trim() ],
+				[ t.labelDomain, domain ],
+				[ t.labelCountry, ( flow.countries || {} )[ summaryCountry ] || summaryCountry ],
+			].filter( function ( row ) {
+				return !! row[ 1 ];
+			} );
+
+			fields.push(
+				el(
+					'div',
+					{ key: 'summary', className: 'wcfa-plan-modal__summary' },
+					summaryRows.map( function ( row, i ) {
+						return el(
+							'div',
+							{ key: i, className: 'wcfa-plan-modal__summary-row' },
+							el( 'span', { className: 'wcfa-plan-modal__summary-label' }, row[ 0 ] ),
+							el( 'span', { className: 'wcfa-plan-modal__summary-value' }, row[ 1 ] )
+						);
+					} )
+				)
+			);
 			fields.push(
 				el(
 					'form',
@@ -1571,6 +1591,14 @@
 			domain: t.stepDomain,
 			country: t.stepCountry,
 			link: t.linkReady,
+		};
+
+		var subtitles = {
+			identity: t.identityHint,
+			confirm: t.confirmHint,
+			domain: t.domainHint,
+			country: '',
+			link: '',
 		};
 
 		var actions = [];
@@ -1664,7 +1692,12 @@
 				el(
 					'div',
 					{ className: 'wcfa-plan-modal__head' },
-					el( 'h3', { className: 'wcfa-plan-modal__title' }, titles[ step ] ),
+					el(
+						'div',
+						{ className: 'wcfa-plan-modal__heading' },
+						el( 'h3', { className: 'wcfa-plan-modal__title' }, titles[ step ] ),
+						el( 'p', { className: 'wcfa-plan-modal__subtitle' }, subtitles[ step ] || '' )
+					),
 					el(
 						'button',
 						{
@@ -1755,6 +1788,13 @@
 			active &&
 				el( PlanCheckoutModal, {
 					planId: active,
+					planName: ( function () {
+						var chosen = plans.filter( function ( plan ) {
+							return String( plan.product_id || '' ) === String( active );
+						} );
+
+						return chosen.length ? chosen[ 0 ].name || chosen[ 0 ].badge || '' : '';
+					} )(),
 					onClose: function () {
 						setActive( null );
 					},

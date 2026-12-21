@@ -1144,6 +1144,35 @@ class PlanCheckoutTest extends WpTestCase {
 		}
 	}
 
+	public function test_the_modal_shows_the_subtitle_under_the_title_and_a_summary_before_finishing(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+		$settings = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Includes/WcForceAuthSettings.php' );
+		$checkout = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Includes/WcForceAuthPlanCheckout.php' );
+		$css_admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+		$css_block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'wcfa-plan-modal__subtitle', $js, $name . ' renders the subtitle inside the header' );
+			$this->assertContains( 'wcfa-plan-modal__summary', $js, $name . ' shows a summary before the finish button' );
+			$this->assertContains( 'wcfa-plan-modal__summary-row', $js, $name . ' lays the summary out in rows' );
+		}
+
+		$this->assertContains( 'data-plan-name=', $settings, 'the card carries the plan name for the summary' );
+		$this->assertMatches( "/'labelPlan'\s*=>/", $checkout, 'the summary has a plan label' );
+		$this->assertMatches( "/'labelDomain'\s*=>/", $checkout, 'the summary has a domain label' );
+
+		// Subtitle sits under the title and above the rule; summary comes before the finish form.
+		$this->assertTrue( strpos( $admin, 'wcfa-plan-modal__subtitle' ) < strpos( $admin, 'wcfa-plan-modal__rule' ), 'admin subtitle is above the rule' );
+		$this->assertTrue( strpos( $admin, 'wcfa-plan-modal__summary' ) < strpos( $admin, 'data-field="checkout-form"' ) || false !== strpos( $admin, "stepMarkup(state.step, i18n, cfg, state)" ), 'admin summary is rendered in the final step' );
+
+		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {
+			$this->assertMatches( '/\.wcfa-plan-modal__input\s*\+\s*\.wcfa-plan-modal__label\s*\{[^}]*margin-top:/', $css, $name . ' adds a gap between the fields' );
+			$this->assertMatches( '/select\.wcfa-plan-modal__input\s*\{[^}]*max-width:\s*none/', $css, $name . ' makes the country select full width' );
+			$this->assertMatches( '/\.wcfa-plan-modal__summary\s*\{/', $css, $name . ' styles the summary block' );
+		}
+	}
+
 	public function test_the_delivery_header_renders_the_watch_spinner_and_reopen_control(): void {
 		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
