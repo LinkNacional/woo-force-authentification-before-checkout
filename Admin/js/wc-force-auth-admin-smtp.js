@@ -716,7 +716,7 @@
 
 		$('body').append($modal).addClass('wcfa-plan-modal-open');
 
-		var firstRender = true;
+		var lastStep = null;
 
 		function render() {
 			var $body = $modal.find('.wcfa-plan-modal__body');
@@ -727,14 +727,15 @@
 			$modal.find('.wcfa-plan-modal__subtitle').text(subtitles[state.step] || '');
 			$body.html(stepMarkup(state.step, i18n, cfg, state));
 
-			// Half a turn on every step, but not when the dialog first opens.
-			if (!firstRender) {
+			// Half a turn only when the step really changes: re-rendering the
+			// same step (a prefill, for example) must not animate.
+			if (lastStep !== null && lastStep !== state.step) {
 				$dialog.removeClass('is-flip');
 				void $dialog[0].offsetWidth;
 				$dialog.addClass('is-flip');
 			}
 
-			firstRender = false;
+			lastStep = state.step;
 
 			if (state.step === 'identity') {
 				$modal.find('[data-field="firstname"]').val(state.firstName);

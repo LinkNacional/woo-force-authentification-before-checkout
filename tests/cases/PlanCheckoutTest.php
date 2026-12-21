@@ -394,6 +394,7 @@ class PlanCheckoutTest extends WpTestCase {
 		foreach ( $cases as $label => $fields ) {
 			$this->tearDown();
 			$this->setUp();
+			delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
 
 			$email = $this->trackEmail( 'wcfa-plan-badid-' . uniqid() . '@wpengine.local' );
 
@@ -450,6 +451,7 @@ class PlanCheckoutTest extends WpTestCase {
 		foreach ( $cases as $label => $payload ) {
 			$this->tearDown();
 			$this->setUp();
+			delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
 
 			$email = $this->trackEmail( 'wcfa-plan-invalid-' . uniqid() . '@wpengine.local' );
 			$this->mock_http_json( $payload );
@@ -475,6 +477,7 @@ class PlanCheckoutTest extends WpTestCase {
 		foreach ( $cases as $label => $case ) {
 			$this->tearDown();
 			$this->setUp();
+			delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
 
 			$email = $this->trackEmail( 'wcfa-plan-error-' . uniqid() . '@wpengine.local' );
 
@@ -1090,17 +1093,12 @@ class PlanCheckoutTest extends WpTestCase {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
-		// Admin: the flip class is only applied from the second render on.
-		$admin_render = (string) substr( $admin, (int) strpos( $admin, 'function render()' ), 700 );
-
-		$this->assertTrue(
-			false !== strpos( $admin, 'firstRender' ) && false !== strpos( $admin_render, 'firstRender' ),
-			'the admin render tracks the first opening'
-		);
+		// Admin: the first render has no previous step, so it does not flip.
+		$this->assertMatches( '/var\s+lastStep\s*=\s*null;/', $admin, 'the admin render starts without a previous step' );
 		$this->assertMatches(
-			'/if\s*\(\s*!\s*firstRender\s*\)\s*\{[^}]*is-flip/',
+			'/if\s*\(\s*lastStep\s*!==\s*null\s*&&\s*lastStep\s*!==\s*state\.step\s*\)\s*\{[^}]*is-flip/',
 			$admin,
-			'the admin card skips the flip on the first opening'
+			'the admin card skips the flip on the first opening and on same-step renders'
 		);
 
 		// Block: the effect skips its first run, so opening does not animate.
@@ -1108,6 +1106,13 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$this->assertTrue( false !== strpos( $block, 'dialogRef' ), 'the block holds the dialog ref' );
 		$this->assertMatches( '/if\s*\([^)]*mounted[^)]*\)\s*\{\s*mounted\.current\s*=\s*true;\s*return;/', $block_effect, 'the block skips the flip on the first opening' );
+	}
+
+	public function test_the_admin_flip_only_runs_when_the_step_changes(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+
+		$this->assertMatches( '/lastStep\s*!==\s*state\.step/', $admin, 'the admin render compares the rendered step with the new one' );
+		$this->assertMatches( '/if\s*\([^)]*lastStep\s*!==\s*state\.step[^)]*\)\s*\{[^}]*is-flip/', $admin, 'the admin card only flips on a real step change' );
 	}
 
 	public function test_the_modal_has_a_title_row_with_a_rule_and_only_closes_on_the_x(): void {
