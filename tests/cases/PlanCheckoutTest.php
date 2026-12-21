@@ -1077,12 +1077,37 @@ class PlanCheckoutTest extends WpTestCase {
 
 		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {
 			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip/', $css, $name . ' defines the 3d flip keyframes' );
-			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip[^{]*\{\s*from\s*\{[^}]*rotateY\(\s*0deg/', $css, $name . ' starts the card at 0 degrees' );
-			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip[\s\S]*?to\s*\{[^}]*rotateY\(\s*360deg/', $css, $name . ' turns the card a full 360 degrees in 3d' );
+			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip[^{]*\{\s*from\s*\{[^}]*rotateY\(\s*-?180deg/', $css, $name . ' starts the card half a turn away' );
+			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-flip[\s\S]*?to\s*\{[^}]*rotateY\(\s*0deg/', $css, $name . ' turns the card half a turn into place' );
+			$this->assertFalse( (bool) preg_match( '/@keyframes\s+wcfa-plan-modal-flip[\s\S]*?rotateY\(\s*360deg/', $css ), $name . ' no longer does a full 360 turn' );
 			$this->assertMatches( '/\.wcfa-plan-modal__dialog[^{]*\{[^}]*animation:[^;]*wcfa-plan-modal-flip/', $css, $name . ' flips the card, not the text' );
 			$this->assertFalse( false !== strpos( $css, 'wcfa-plan-modal__body > *' ), $name . ' no longer animates the step texts' );
 			$this->assertMatches( '/\.wcfa-plan-modal__input:focus\s*\{[^}]*border-color:/', $css, $name . ' highlights the focused input' );
 		}
+	}
+
+	public function test_the_modal_does_not_flip_when_it_first_opens(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		// Admin: the flip class is only applied from the second render on.
+		$admin_render = (string) substr( $admin, (int) strpos( $admin, 'function render()' ), 700 );
+
+		$this->assertTrue(
+			false !== strpos( $admin, 'firstRender' ) && false !== strpos( $admin_render, 'firstRender' ),
+			'the admin render tracks the first opening'
+		);
+		$this->assertMatches(
+			'/if\s*\(\s*!\s*firstRender\s*\)\s*\{[^}]*is-flip/',
+			$admin,
+			'the admin card skips the flip on the first opening'
+		);
+
+		// Block: the effect skips its first run, so opening does not animate.
+		$block_effect = (string) substr( $block, (int) strpos( $block, 'var dialogRef' ), 900 );
+
+		$this->assertTrue( false !== strpos( $block, 'dialogRef' ), 'the block holds the dialog ref' );
+		$this->assertMatches( '/if\s*\([^)]*mounted[^)]*\)\s*\{\s*mounted\.current\s*=\s*true;\s*return;/', $block_effect, 'the block skips the flip on the first opening' );
 	}
 
 	public function test_the_modal_has_a_title_row_with_a_rule_and_only_closes_on_the_x(): void {

@@ -1200,16 +1200,24 @@
 		var busy = busyState[ 0 ];
 		var setBusy = busyState[ 1 ];
 
-		// Toggles on every step change so the card restarts its 3d flip.
-		var flipState = useState( 0 );
-		var flips = flipState[ 0 ];
-		var setFlips = flipState[ 1 ];
-		var flipped = 0 !== flips % 2;
+		// Half a turn on every step change, but not when the dialog first opens.
+		var dialogRef = useRef( null );
+		var mounted = useRef( false );
 
 		wp.element.useEffect( function () {
-			setFlips( function ( n ) {
-				return n + 1;
-			} );
+			if ( ! mounted.current ) {
+				mounted.current = true;
+				return;
+			}
+
+			if ( dialogRef.current ) {
+				dialogRef.current.classList.remove( 'is-flip' );
+
+				// Reflow so the animation restarts on every step.
+				void dialogRef.current.offsetWidth;
+
+				dialogRef.current.classList.add( 'is-flip' );
+			}
 		}, [ step ] );
 
 		function postCall( which, nonce, extra ) {
@@ -1652,7 +1660,7 @@
 			{ className: 'wcfa-plan-modal', role: 'dialog', 'aria-modal': 'true' },
 			el(
 				'div',
-				{ className: 'wcfa-plan-modal__dialog' + ( flipped ? ' is-flip' : '' ) },
+				{ className: 'wcfa-plan-modal__dialog', ref: dialogRef },
 				el(
 					'div',
 					{ className: 'wcfa-plan-modal__head' },

@@ -1634,8 +1634,8 @@ body.wcfa-preview-modal-open {
 }
 
 @keyframes wcfa-plan-modal-flip {
-    from { opacity: .85; transform: perspective(900px) rotateY(0deg); }
-    to { opacity: 1; transform: perspective(900px) rotateY(360deg); }
+    from { opacity: 0; transform: perspective(900px) rotateY(-180deg); }
+    to { opacity: 1; transform: perspective(900px) rotateY(0deg); }
 }
 
 .wcfa-plan-modal__prefill {

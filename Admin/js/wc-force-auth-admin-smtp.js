@@ -679,6 +679,8 @@
 
 		$('body').append($modal).addClass('wcfa-plan-modal-open');
 
+		var firstRender = true;
+
 		function render() {
 			var $body = $modal.find('.wcfa-plan-modal__body');
 			var $actions = $modal.find('.wcfa-plan-modal__actions');
@@ -687,10 +689,14 @@
 			$modal.find('.wcfa-plan-modal__title').text(titles[state.step] || '');
 			$body.html(stepMarkup(state.step, i18n, cfg));
 
-			// Restart the 3d flip on every step so the card turns in place.
-			$dialog.removeClass('is-flip');
-			void $dialog[0].offsetWidth;
-			$dialog.addClass('is-flip');
+			// Half a turn on every step, but not when the dialog first opens.
+			if (!firstRender) {
+				$dialog.removeClass('is-flip');
+				void $dialog[0].offsetWidth;
+				$dialog.addClass('is-flip');
+			}
+
+			firstRender = false;
 
 			if (state.step === 'identity') {
 				$modal.find('[data-field="firstname"]').val(state.firstName);
