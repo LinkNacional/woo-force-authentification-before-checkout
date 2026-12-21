@@ -193,6 +193,35 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
+	 * Whether the checkout key is configured in this environment.
+	 *
+	 * The token is signed with a key shared by environment: the WordPress side
+	 * and the Link Nacional endpoint must hold the same 64 hex characters.
+	 * Without it no token can be issued, so the plan purchase is unavailable.
+	 *
+	 * @return bool
+	 */
+	public static function is_configured(): bool {
+		return '' !== self::token_key();
+	}
+
+	/**
+	 * Refusal used when the environment has no checkout key.
+	 *
+	 * The message names the missing configuration on purpose: the only people
+	 * who reach this flow are store administrators, and the generic "try again"
+	 * hides a problem that no retry can fix.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function missing_key_result(): array {
+		return array(
+			'success' => false,
+			'message' => __( 'Checkout unavailable: define the shared WC_FORCE_AUTH_PLAN_KEY (64 hex characters) for this environment.', 'woo-force-authentification-before-checkout' ),
+		);
+	}
+
+	/**
 	 * Encrypt a token payload into base64url(iv || ciphertext || tag).
 	 *
 	 * @param array<string,mixed> $payload Payload.
@@ -475,7 +504,12 @@ class WcForceAuthPlanCheckout {
 	 * @return array<string,mixed>
 	 */
 	public static function check_email( $scope, $email, $first_name, $last_name ): array {
-		$scope      = self::normalize_scope( $scope );
+		$scope = self::normalize_scope( $scope );
+
+		if ( ! self::is_configured() ) {
+			return self::missing_key_result();
+		}
+
 		$email      = self::sanitize_plan_email( $email );
 		$first_name = self::sanitize_name( $first_name );
 		$last_name  = self::sanitize_name( $last_name );
@@ -533,7 +567,12 @@ class WcForceAuthPlanCheckout {
 	 * @return array<string,mixed>
 	 */
 	public static function validate_email( $scope, $pid, $domain, $email, $first_name = '', $last_name = '', $country = '' ): array {
-		$scope      = self::normalize_scope( $scope );
+		$scope = self::normalize_scope( $scope );
+
+		if ( ! self::is_configured() ) {
+			return self::missing_key_result();
+		}
+
 		$pid        = sanitize_text_field( (string) $pid );
 		$domain     = self::sanitize_domain( $domain );
 		$email      = self::sanitize_plan_email( $email );

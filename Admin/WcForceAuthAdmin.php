@@ -2,6 +2,9 @@
 
 namespace Lkn\WcForceAuth\Admin;
 
+use Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout;
+use Lkn\WcForceAuth\Includes\WcForceAuthSettings;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -51,6 +54,41 @@ class WcForceAuthAdmin {
 		<div class="notice notice-error">
 			<p>
 				<?php echo esc_html__( 'You need install and activate the WooCommerce plugin.', 'woo-force-authentification-before-checkout' ); ?>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Notice shown when the SMTP plan checkout key is not configured.
+	 *
+	 * The purchase signs a token with a key shared by environment; without it
+	 * the checkout cannot start, so the administrator sees the reason on the
+	 * screen that offers the plans instead of a "try again" that never works.
+	 *
+	 * Hook: admin_notices.
+	 */
+	public function plan_checkout_key_missing_notice() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+
+		if ( WcForceAuthSettings::PAGE_SLUG !== $page || WcForceAuthPlanCheckout::is_configured() ) {
+			return;
+		}
+		?>
+		<div class="notice notice-error">
+			<p>
+				<strong><?php echo esc_html__( 'Force Authentification Before Checkout for WooCommerce:', 'woo-force-authentification-before-checkout' ); ?></strong>
+				<?php
+				echo esc_html__(
+					'the SMTP plan checkout cannot start because the shared key WC_FORCE_AUTH_PLAN_KEY is not defined on this site. Define it in wp-config.php with the same 64 hex characters used by Link Nacional.',
+					'woo-force-authentification-before-checkout'
+				);
+				?>
 			</p>
 		</div>
 		<?php

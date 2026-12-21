@@ -216,6 +216,42 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertSame( '', WcForceAuthPlanCheckout::sanitize_domain( '' ), 'empty is rejected' );
 	}
 
+	public function test_the_checkout_refuses_to_start_without_the_shared_key(): void {
+		remove_all_filters( 'wc_force_auth_plan_key' );
+
+		$this->assertFalse( WcForceAuthPlanCheckout::is_configured(), 'the site reports the key as missing' );
+		$this->assertSame( '', WcForceAuthPlanCheckout::encrypt_token( array( 'v' => 1 ) ), 'no token is issued without the key' );
+
+		$email = $this->trackEmail( 'wcfa-plan-nokey-' . uniqid() . '@wpengine.local' );
+
+		$this->mock_http_valid();
+
+		$checked = WcForceAuthPlanCheckout::check_email( 'store', $email, 'Ana', 'Silva' );
+
+		$this->assertFalse( ! empty( $checked['success'] ), 'the identity step refuses to start' );
+		$this->assertContains( 'WC_FORCE_AUTH_PLAN_KEY', (string) ( $checked['message'] ?? '' ), 'the refusal names the missing key' );
+
+		$validated = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email, 'Ana', 'Silva', 'BR' );
+
+		$this->assertFalse( ! empty( $validated['success'] ), 'the final submit refuses to start' );
+		$this->assertContains( 'WC_FORCE_AUTH_PLAN_KEY', (string) ( $validated['message'] ?? '' ), 'the refusal names the missing key' );
+		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'no pending token is stored' );
+	}
+
+	public function test_both_dialogs_send_the_purchase_data_in_the_url_query(): void {
+		$files = array(
+			'admin' => 'Admin/js/wc-force-auth-admin-smtp.js',
+			'block' => 'Admin/js/wc-force-auth-block-panel.js',
+		);
+
+		foreach ( $files as $name => $path ) {
+			$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/' . $path );
+
+			$this->assertContains( 'function checkoutUrl', $js, $name . ' builds the checkout URL from the query contract' );
+			$this->assertContains( 'form.action = checkoutUrl(', $js, $name . ' posts to the URL carrying domain, email and token' );
+		}
+	}
+
 	public function test_validate_email_requires_an_authorized_user(): void {
 		$this->assertTrue(
 			defined( 'Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout::AJAX_VALIDATE' ),

@@ -1114,6 +1114,31 @@
 	}
 
 	/**
+	 * Checkout URL carrying the signed purchase data in the query.
+	 *
+	 * The Link Nacional endpoint reads domain, email and token from the URL
+	 * query, and compares domain/email with the signed payload.
+	 *
+	 * @param {string} base   Endpoint URL.
+	 * @param {string} domain Customer domain.
+	 * @param {string} email  Customer e-mail.
+	 * @param {string} token  Encrypted token.
+	 * @return {string} URL.
+	 */
+	function checkoutUrl( base, domain, email, token ) {
+		var url = String( base || '' );
+		var query = [ 'domain', 'email', 'token' ]
+			.map( function ( name ) {
+				var value = 'token' === name ? token : ( 'domain' === name ? domain : email );
+
+				return encodeURIComponent( name ) + '=' + encodeURIComponent( String( value || '' ) );
+			} )
+			.join( '&' );
+
+		return url + ( -1 === url.indexOf( '?' ) ? '?' : '&' ) + query;
+	}
+
+	/**
 	 * The "Choose plan" multi-step dialog: identity, e-mail confirmation, domain,
 	 * country and the encrypted token form POST.
 	 *
@@ -1242,18 +1267,9 @@
 			var form = document.createElement( 'form' );
 
 			form.method = 'POST';
-			form.action = payload.action;
+			form.action = checkoutUrl( payload.action, payload.domain, payload.email, payload.token );
 			form.target = tabName || 'wcfaPlanCheckout';
 			form.style.display = 'none';
-
-			[ 'domain', 'email', 'token' ].forEach( function ( name ) {
-				var input = document.createElement( 'input' );
-
-				input.type = 'hidden';
-				input.name = name;
-				input.value = payload[ name ] || '';
-				form.appendChild( input );
-			} );
 
 			document.body.appendChild( form );
 			form.submit();
@@ -1474,7 +1490,7 @@
 						className: 'wcfa-plan-modal__form',
 						'data-field': 'checkout-form',
 						method: 'POST',
-						action: action,
+						action: checkoutUrl( action, domain, email.trim(), token ),
 						target: '_blank',
 					},
 					el( 'input', { type: 'hidden', name: 'domain', value: domain } ),

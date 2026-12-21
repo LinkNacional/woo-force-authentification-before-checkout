@@ -255,6 +255,19 @@
 		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
 	}
 
+	// The Link Nacional endpoint reads domain, email and token from the URL
+	// query, and compares domain/email with the signed payload.
+	function checkoutUrl(action, domain, email, token) {
+		var base = String(action || '');
+		var query = ['domain', 'email', 'token'].map(function (name) {
+			var value = name === 'token' ? token : (name === 'domain' ? domain : email);
+
+			return encodeURIComponent(name) + '=' + encodeURIComponent(String(value || ''));
+		}).join('&');
+
+		return base + (base.indexOf('?') === -1 ? '?' : '&') + query;
+	}
+
 	var watchTimer = null;
 	var CHECKOUT_KEY = 'wcfaPlanCheckoutUrl';
 
@@ -686,7 +699,7 @@
 			if (state.step === 'link') {
 				var $form = $modal.find('[data-field="checkout-form"]');
 
-				$form.attr('action', state.action || '');
+				$form.attr('action', checkoutUrl(state.action, state.domain, state.email, state.token));
 				$form.find('[name="domain"]').val(state.domain);
 				$form.find('[name="email"]').val(state.email);
 				$form.find('[name="token"]').val(state.token);
@@ -754,18 +767,9 @@
 			var form = document.createElement('form');
 
 			form.method = 'POST';
-			form.action = state.action;
+			form.action = checkoutUrl(state.action, state.domain, state.email, state.token);
 			form.target = tabName || 'wcfaPlanCheckout';
 			form.style.display = 'none';
-
-			['domain', 'email', 'token'].forEach(function (name) {
-				var input = document.createElement('input');
-
-				input.type = 'hidden';
-				input.name = name;
-				input.value = name === 'token' ? state.token : (name === 'domain' ? state.domain : state.email);
-				form.appendChild(input);
-			});
 
 			document.body.appendChild(form);
 			form.submit();
