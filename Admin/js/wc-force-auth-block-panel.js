@@ -1365,25 +1365,6 @@
 
 			fields.push( el( 'p', { key: 'hint', className: 'wcfa-plan-modal__hint' }, t.identityHint ) );
 
-			if ( hasLogin ) {
-				fields.push(
-					el(
-						'button',
-						{
-							key: 'use-login',
-							type: 'button',
-							className: 'wcfa-plan-modal__prefill',
-							onClick: function () {
-								setFirstName( String( flow.firstName || '' ) );
-								setLastName( String( flow.lastName || '' ) );
-								setEmail( String( flow.userEmail || '' ) );
-							},
-						},
-						t.useLogin
-					)
-				);
-			}
-
 			fields.push(
 				el( 'label', { key: 'first-label', className: 'wcfa-plan-modal__label' }, t.labelFirstName ),
 				el( 'input', {
@@ -1422,6 +1403,25 @@
 					},
 				} )
 			);
+
+			if ( hasLogin ) {
+				fields.push(
+					el(
+						'button',
+						{
+							key: 'use-login',
+							type: 'button',
+							className: 'wcfa-plan-modal__prefill',
+							onClick: function () {
+								setFirstName( String( flow.firstName || '' ) );
+								setLastName( String( flow.lastName || '' ) );
+								setEmail( String( flow.userEmail || '' ) );
+							},
+						},
+						t.useLogin
+					)
+				);
+			}
 		} else if ( 'confirm' === step ) {
 			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmQuestion ) );
 			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-email' }, email ) );
@@ -1651,8 +1651,7 @@
 					},
 					'×'
 				),
-				el( 'h3', { className: 'wcfa-plan-modal__title' }, titles[ step ] ),
-				fields,
+				el( 'div', { className: 'wcfa-plan-modal__body', key: step }, fields ),
 				error && el( 'p', { className: 'wcfa-plan-modal__error', role: 'alert' }, error ),
 				el( 'div', { className: 'wcfa-plan-modal__actions' }, actions )
 			)

@@ -1048,6 +1048,40 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
 	}
 
+	public function test_the_prefill_button_sits_below_the_fields_and_steps_slide(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+		$css_admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+		$css_block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		// Admin: the use-login button is rendered after the e-mail input, not above the fields.
+		$admin_identity_start = (string) strpos( $admin, "step === 'identity'" );
+		$admin_block          = (string) substr( $admin, (int) strpos( $admin, "if (step === 'identity')" ), 1400 );
+
+		$this->assertTrue(
+			false !== strpos( $admin_block, 'use-login' ) && strpos( $admin_block, 'data-field="email"' ) < strpos( $admin_block, 'use-login' ),
+			'the admin prefill button comes after the identity inputs'
+		);
+		$this->assertTrue(
+			strpos( $admin_block, 'data-field="lastname"' ) < strpos( $admin_block, 'use-login' ),
+			'the admin prefill button is below the last name input'
+		);
+
+		// Block: the use-login push happens after the e-mail input push.
+		$block_identity = (string) substr( $block, (int) strpos( $block, "if ( 'identity' === step )" ), 2400 );
+
+		$this->assertTrue(
+			false !== strpos( $block_identity, 'use-login' ) && strpos( $block_identity, "'data-field': 'email'" ) < strpos( $block_identity, 'use-login' ),
+			'the block prefill button comes after the identity inputs'
+		);
+
+		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {
+			$this->assertMatches( '/@keyframes\s+wcfa-plan-modal-slide/', $css, $name . ' defines the slide keyframes' );
+			$this->assertMatches( '/\.wcfa-plan-modal__body\s*>\s*\*\s*\{[^}]*animation:[^;]*wcfa-plan-modal-slide/', $css, $name . ' slides the step content on every render' );
+			$this->assertMatches( '/\.wcfa-plan-modal__input:focus\s*\{[^}]*border-color:/', $css, $name . ' highlights the focused input' );
+		}
+	}
+
 	public function test_the_delivery_header_renders_the_watch_spinner_and_reopen_control(): void {
 		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );

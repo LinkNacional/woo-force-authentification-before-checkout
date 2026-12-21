@@ -586,13 +586,13 @@
 			return (
 				'<h3 class="wcfa-plan-modal__title">' + i18n.stepIdentity + '</h3>' +
 				'<p class="wcfa-plan-modal__hint">' + i18n.identityHint + '</p>' +
-				(hasLogin ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-login">' + i18n.useLogin + '</button>' : '') +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelFirstName + '</label>' +
 				'<input type="text" class="wcfa-plan-modal__input" data-field="firstname" placeholder="' + i18n.firstNamePlaceholder + '" />' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelLastName + '</label>' +
 				'<input type="text" class="wcfa-plan-modal__input" data-field="lastname" placeholder="' + i18n.lastNamePlaceholder + '" />' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelEmail + '</label>' +
-				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />'
+				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />' +
+				(hasLogin ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-login">' + i18n.useLogin + '</button>' : '')
 			);
 		}
 
@@ -676,7 +676,7 @@
 			var $body = $modal.find('.wcfa-plan-modal__body');
 			var $actions = $modal.find('.wcfa-plan-modal__actions');
 
-			$body.html(stepMarkup(state.step, i18n, cfg));
+			$body.html('<div class="wcfa-plan-modal__step">' + stepMarkup(state.step, i18n, cfg) + '</div>');
 
 			if (state.step === 'identity') {
 				$modal.find('[data-field="firstname"]').val(state.firstName);
