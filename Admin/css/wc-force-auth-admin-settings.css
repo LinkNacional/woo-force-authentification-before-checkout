@@ -1584,24 +1584,26 @@ body.wcfa-preview-modal-open {
 .wcfa-plan-modal__steps {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin: 0 0 16px;
+    justify-content: space-evenly;
+    gap: 8px;
+    margin: 0 0 18px;
     padding: 0;
     list-style: none;
-    font-size: 11px;
+    font-size: 13px;
     color: #94A3B8;
 }
 
 .wcfa-plan-modal__step-item {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
 }
 
 .wcfa-plan-modal__step-item + .wcfa-plan-modal__step-item::before {
     content: '›';
     margin-right: 6px;
+    font-size: 14px;
     color: #CBD5E1;
 }
 
@@ -1609,12 +1611,12 @@ body.wcfa-preview-modal-open {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: #E2E8F0;
     color: #64748B;
-    font-size: 10px;
+    font-size: 11px;
     flex: 0 0 auto;
 }
 
