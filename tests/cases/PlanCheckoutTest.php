@@ -12,9 +12,9 @@ use WcfaTests\Lib\Wp;
 use WcfaTests\Lib\WpTestCase;
 
 /**
- * The "Choose plan" purchase flow: domain, e-mail validation through the Link
- * Nacional API, token and the signed checkout link, with one independent token
- * store per surface.
+ * The "Choose plan" purchase flow: domain, e-mail structural validation,
+ * token and the signed checkout link, with one independent token store per
+ * surface.
  */
 class PlanCheckoutTest extends WpTestCase {
 
@@ -179,10 +179,10 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertContains( 'Permission denied', (string) ( $response['data']['message'] ?? '' ), 'it explains the permission failure' );
 	}
 
-	public function test_valid_email_from_the_api_creates_the_token_and_checkout_link_without_sending_mail(): void {
+	public function test_valid_email_creates_the_token_and_checkout_link_without_sending_mail(): void {
 		$this->assertTrue(
 			method_exists( WcForceAuthPlanCheckout::class, 'validate_email' ),
-			'the flow validates the e-mail through the Link Nacional API'
+			'the flow validates the purchase form'
 		);
 
 		$email = $this->trackEmail( 'wcfa-plan-' . uniqid() . '@wpengine.local' );
