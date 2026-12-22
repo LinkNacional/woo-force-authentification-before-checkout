@@ -178,8 +178,8 @@ class WcForceAuthOtp {
 			'otp_sent_message'  => __( 'A one-time password (OTP) has been sent to your registered email address.', 'woo-force-authentification-before-checkout' ),
 			'legal_text'        => __( 'By clicking on "Login" you agree to our Privacy Policy and Terms of Service.', 'woo-force-authentification-before-checkout' ),
 			// Email.
-			'email_subject'     => __( 'Your access code: {code}', 'woo-force-authentification-before-checkout' ),
-			'email_heading'     => __( 'Your access code', 'woo-force-authentification-before-checkout' ),
+			'email_subject'     => __( 'Your verification code: {code}', 'woo-force-authentification-before-checkout' ),
+			'email_heading'     => __( 'Your verification code', 'woo-force-authentification-before-checkout' ),
 			'email_message'     => __( 'Use the code below to access your account:', 'woo-force-authentification-before-checkout' ),
 			'email_footer_note' => __( 'If you did not request this code, you can safely ignore this email.', 'woo-force-authentification-before-checkout' ),
 		);
@@ -335,6 +335,19 @@ class WcForceAuthOtp {
 
 		if ( 'login_subheading' === $key ) {
 			$variants[] = __( 'Enter your email to access your account', 'woo-force-authentification-before-checkout' );
+		}
+
+		// The e-mail copy used to say "access code". Sites that never customized
+		// it keep the old text stored, so it has to keep following the new default
+		// (and the old string has to stay translatable for sites in pt_BR).
+		if ( 'email_subject' === $key ) {
+			$variants[] = 'Your access code: {code}';
+			$variants[] = __( 'Your access code: {code}', 'woo-force-authentification-before-checkout' );
+		}
+
+		if ( 'email_heading' === $key ) {
+			$variants[] = 'Your access code';
+			$variants[] = __( 'Your access code', 'woo-force-authentification-before-checkout' );
 		}
 
 		return array_values( array_unique( $variants ) );
@@ -1303,7 +1316,7 @@ class WcForceAuthOtp {
 		// Fallback (WooCommerce inactive or the email class unavailable): the
 		// plugin's own self-contained template.
 		$subject = $this->replace_email_tokens(
-			(string) $this->option( 'email_subject', __( 'Your access code: {code}', 'woo-force-authentification-before-checkout' ) ),
+			(string) $this->option( 'email_subject', __( 'Your verification code: {code}', 'woo-force-authentification-before-checkout' ) ),
 			$code
 		);
 
@@ -1321,7 +1334,7 @@ class WcForceAuthOtp {
 			'expiration_minutes' => $this->get_expiration_minutes(),
 			'primary_color'      => $this->get_primary_color(),
 			'email_heading'      => $this->replace_email_tokens(
-				(string) $this->option( 'email_heading', __( 'Your access code', 'woo-force-authentification-before-checkout' ) ),
+				(string) $this->option( 'email_heading', __( 'Your verification code', 'woo-force-authentification-before-checkout' ) ),
 				$code
 			),
 			'email_message'      => $this->replace_email_tokens(

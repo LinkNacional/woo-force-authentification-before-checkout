@@ -30,7 +30,7 @@ $wcfa_color = isset( $primary_color ) && preg_match( '/^#([0-9a-fA-F]{3}|[0-9a-f
 // admin-configured strings (e.g. older code paths).
 $wcfa_heading = isset( $email_heading ) && '' !== (string) $email_heading
 	? (string) $email_heading
-	: __( 'Your access code', 'woo-force-authentification-before-checkout' );
+	: __( 'Your verification code', 'woo-force-authentification-before-checkout' );
 $wcfa_message = isset( $email_message ) && '' !== (string) $email_message
 	? (string) $email_message
 	: __( 'Use the code below to access your account:', 'woo-force-authentification-before-checkout' );

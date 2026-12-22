@@ -59,6 +59,18 @@ class Mailpit {
 	}
 
 	/**
+	 * Parsed headers of a message, keyed by header name.
+	 *
+	 * @param string $id Message ID.
+	 * @return array<string,array<int,string>>
+	 */
+	public static function headers( string $id ): array {
+		$data = self::get( '/api/v1/message/' . rawurlencode( $id ) . '/headers' );
+
+		return is_array( $data ) ? $data : array();
+	}
+
+	/**
 	 * Newest message whose Subject contains $needle.
 	 *
 	 * @param string $needle Subject fragment.
