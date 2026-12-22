@@ -469,7 +469,7 @@ class WcForceAuthOtp {
 				continue;
 			}
 
-			$clean[ $key ] = $value;
+			$clean[ $key ] = self::normalize_stored_value( $key, $value );
 		}
 
 		if ( isset( $clean['enable_type'] ) && ! in_array( $clean['enable_type'], array( 'disabled', 'login_only', 'register_and_login' ), true ) ) {

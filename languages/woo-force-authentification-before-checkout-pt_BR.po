@@ -4,7 +4,7 @@ msgstr ""
 "1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-"
 "authentification-before-checkout\n"
-"POT-Creation-Date: 2026-12-22T19:19:55+00:00\n"
+"POT-Creation-Date: 2026-12-22T19:57:04+00:00\n"
 "PO-Revision-Date: 2026-10-02T19:55:45+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -85,7 +85,7 @@ msgstr "OTP por e-mail"
 msgid "OTP"
 msgstr "OTP"
 
-#: Includes/templates/emails/block/wc-force-auth-otp.php:34
+#: Includes/templates/emails/block/wc-force-auth-otp-content.php:39
 #: Includes/templates/emails/wc-force-auth-otp.php:58
 #: Includes/templates/otp-email-template.php:76
 msgid "Tip: tap or click the code once to select all of it, then copy."
@@ -93,21 +93,21 @@ msgstr ""
 "Dica: toque ou clique uma vez sobre o código para selecioná-lo por completo "
 "e depois copie."
 
-#: Includes/templates/emails/block/wc-force-auth-otp.php:38
+#: Includes/templates/emails/block/wc-force-auth-otp-content.php:43
 #: Includes/templates/emails/wc-force-auth-otp.php:62
 #: Includes/templates/otp-email-template.php:81
 msgid "Instructions:"
 msgstr "Instruções:"
 
 #. translators: %d: number of minutes before the code expires.
-#: Includes/templates/emails/block/wc-force-auth-otp.php:42
+#: Includes/templates/emails/block/wc-force-auth-otp-content.php:47
 #: Includes/templates/emails/wc-force-auth-otp.php:66
 #: Includes/templates/otp-email-template.php:85
 #, php-format
 msgid "This code expires in %d minute(s)."
 msgstr "Este código expira em %d minuto(s)."
 
-#: Includes/templates/emails/block/wc-force-auth-otp.php:46
+#: Includes/templates/emails/block/wc-force-auth-otp-content.php:51
 #: Includes/templates/emails/wc-force-auth-otp.php:70
 #: Includes/templates/otp-email-template.php:89
 msgid "Do not share this code with anyone."
@@ -144,17 +144,17 @@ msgstr ""
 "mail."
 
 #: Includes/templates/otp-email-template.php:33 Includes/WcForceAuthOtp.php:182
-#: Includes/WcForceAuthOtp.php:1337 Includes/WcForceAuthOtpEmail.php:136
+#: Includes/WcForceAuthOtp.php:1337 Includes/WcForceAuthOtpEmail.php:137
 msgid "Your verification code"
 msgstr "Seu código de verificação"
 
 #: Includes/templates/otp-email-template.php:36 Includes/WcForceAuthOtp.php:183
-#: Includes/WcForceAuthOtp.php:1341 Includes/WcForceAuthOtpEmail.php:209
+#: Includes/WcForceAuthOtp.php:1341 Includes/WcForceAuthOtpEmail.php:210
 msgid "Use the code below to access your account:"
 msgstr "Use o código abaixo para acessar sua conta:"
 
 #: Includes/templates/otp-email-template.php:39 Includes/WcForceAuthOtp.php:184
-#: Includes/WcForceAuthOtp.php:1345 Includes/WcForceAuthOtpEmail.php:210
+#: Includes/WcForceAuthOtp.php:1345 Includes/WcForceAuthOtpEmail.php:211
 msgid "If you did not request this code, you can safely ignore this email."
 msgstr ""
 "Se você não solicitou este código, pode ignorar este e-mail com segurança."
@@ -863,7 +863,7 @@ msgstr ""
 "Termos de Serviço."
 
 #: Includes/WcForceAuthOtp.php:181 Includes/WcForceAuthOtp.php:1319
-#: Includes/WcForceAuthOtpEmail.php:127
+#: Includes/WcForceAuthOtpEmail.php:128
 msgid "Your verification code: {code}"
 msgstr "Seu código de verificação: {code}"
 

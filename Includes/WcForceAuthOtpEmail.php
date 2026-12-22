@@ -45,6 +45,7 @@ class WcForceAuthOtpEmail extends \WC_Email {
 		$this->template_html  = 'emails/wc-force-auth-otp.php';
 		$this->template_plain = 'emails/plain/wc-force-auth-otp.php';
 		$this->template_block = 'emails/block/wc-force-auth-otp.php';
+		$this->template_block_content = 'emails/block/wc-force-auth-otp-content.php';
 		$this->template_base  = WC_FORCE_AUTH_DIR . 'Includes/templates/';
 
 		$this->placeholders = array(
@@ -242,6 +243,6 @@ class WcForceAuthOtpEmail extends \WC_Email {
 	 * @return string
 	 */
 	public function get_block_editor_email_template_content() {
-		return wc_get_template_html( $this->template_block, $this->template_args(), '', $this->template_base );
+		return wc_get_template_html( $this->template_block_content, $this->template_args(), '', $this->template_base );
 	}
 }
