@@ -1060,6 +1060,12 @@ msgstr ""
 msgid "E-mail"
 msgstr ""
 
+msgid "Name"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
 #: Includes/WcForceAuthPlanCheckout.php:1240
 msgid "Use my WordPress data"
 msgstr ""

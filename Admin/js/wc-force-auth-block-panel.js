@@ -1173,11 +1173,11 @@
 		var email = emailState[ 0 ];
 		var setEmail = emailState[ 1 ];
 
-		var firstNameState = useState( String( flow.firstName || '' ) );
+		var firstNameState = useState( '' );
 		var firstName = firstNameState[ 0 ];
 		var setFirstName = firstNameState[ 1 ];
 
-		var lastNameState = useState( String( flow.lastName || '' ) );
+		var lastNameState = useState( '' );
 		var lastName = lastNameState[ 0 ];
 		var setLastName = lastNameState[ 1 ];
 
@@ -1378,6 +1378,30 @@
 				setStep( 'link' );
 			}
 		}
+
+		var stepOrder = [ 'identity', 'confirm', 'domain', 'country', 'link' ];
+		var stepLabels = {
+			identity: t.labelStepIdentity || '',
+			confirm: t.labelStepConfirm || '',
+			domain: t.labelStepDomain || '',
+			country: t.labelStepCountry || '',
+			link: t.labelStepLink || '',
+		};
+		var currentStep = stepOrder.indexOf( step );
+		var steps = el(
+			'ol',
+			{ className: 'wcfa-plan-modal__steps' },
+			stepOrder.map( function ( key, i ) {
+				var cls = 'wcfa-plan-modal__step-item' + ( i === currentStep ? ' is-current' : ( i < currentStep ? ' is-done' : '' ) );
+
+				return el(
+					'li',
+					{ key: key, className: cls },
+					el( 'span', { className: 'wcfa-plan-modal__step-num' }, String( i + 1 ) ),
+					el( 'span', { className: 'wcfa-plan-modal__step-name' }, stepLabels[ key ] )
+				);
+			} )
+		);
 
 		var fields = [];
 
@@ -1710,6 +1734,7 @@
 					)
 				),
 				el( 'hr', { key: 'rule', className: 'wcfa-plan-modal__rule' } ),
+				steps,
 				el( 'div', { className: 'wcfa-plan-modal__body', key: step }, fields ),
 				error && el( 'p', { className: 'wcfa-plan-modal__error', role: 'alert' }, error ),
 				el( 'div', { className: 'wcfa-plan-modal__actions' }, actions )

@@ -97,104 +97,6 @@ class PlanCheckoutTest extends WpTestCase {
 		return $id;
 	}
 
-	/**
-	 * Mock the Link Nacional e-mail validation API.
-	 *
-	 * The handler receives the query e-mail and returns the JSON body/code.
-	 *
-	 * @param callable $handler Handler.
-	 */
-	private function mock_http( callable $handler ): void {
-		$self   = $this;
-		$filter = static function ( $preempt, $args, $url ) use ( $handler, $self ) {
-			if ( false === strpos( (string) $url, 'api.linknacional.com/v1/validate/email_info' ) ) {
-				return $preempt;
-			}
-
-			$self->http_requests[] = (string) $url;
-
-			parse_str( (string) parse_url( (string) $url, PHP_URL_QUERY ), $query );
-			$email = (string) ( $query['to_email'] ?? '' );
-
-			return $handler( $email, $url );
-		};
-
-		$this->http_filters[] = $filter;
-		add_filter( 'pre_http_request', $filter, 10, 3 );
-	}
-
-	/**
-	 * Build a successful API response array.
-	 *
-	 * @param string $email E-mail.
-	 * @param string $reach Reachability value.
-	 * @param bool   $accepts Whether the MX accepts mail.
-	 * @param bool   $syntax Whether the syntax is valid.
-	 * @return array<string,mixed>
-	 */
-	private function api_payload( string $email, string $reach = 'safe', bool $accepts = true, bool $syntax = true ): array {
-		return array(
-			'status' => true,
-			'data'   => array(
-				'input'        => $email,
-				'is_reachable' => $reach,
-				'mx'           => array(
-					'accepts_mail' => $accepts,
-					'records'      => array( 'mx.example.com.' ),
-				),
-				'syntax'       => array(
-					'address'         => $email,
-					'domain'          => (string) substr( strrchr( $email, '@' ), 1 ),
-					'is_valid_syntax' => $syntax,
-					'username'        => (string) strstr( $email, '@', true ),
-				),
-			),
-		);
-	}
-
-	/**
-	 * Short-circuit HTTP with a JSON response.
-	 *
-	 * @param mixed $body Body (array or raw string).
-	 * @param int   $code HTTP status.
-	 */
-	private function mock_http_json( $body, int $code = 200 ): void {
-		$this->mock_http(
-			static function () use ( $body, $code ) {
-				return array(
-					'headers'  => array(),
-					'body'     => is_string( $body ) ? $body : (string) wp_json_encode( $body ),
-					'response' => array(
-						'code'    => $code,
-						'message' => 'OK',
-					),
-					'cookies'  => array(),
-					'filename' => null,
-				);
-			}
-		);
-	}
-
-	/**
-	 * Mock the validation API answering a valid address for any request.
-	 */
-	private function mock_http_valid(): void {
-		$this->mock_http(
-			function ( $email ) {
-				return array(
-					'headers'  => array(),
-					'body'     => (string) wp_json_encode( $this->api_payload( $email ) ),
-					'response' => array(
-						'code'    => 200,
-						'message' => 'OK',
-					),
-					'cookies'  => array(),
-					'filename' => null,
-				);
-			}
-		);
-	}
-
 	public function test_each_plan_exposes_a_unique_product_id(): void {
 		$ids = array();
 
@@ -221,8 +123,6 @@ class PlanCheckoutTest extends WpTestCase {
 		delete_option( WcForceAuthPlanCheckout::KEY_OPTION );
 
 		$email = $this->trackEmail( 'wcfa-plan-sitekey-' . uniqid() . '@wpengine.local' );
-
-		$this->mock_http_valid();
 
 		$this->assertNotEmpty( WcForceAuthPlanCheckout::encrypt_token( array( 'v' => 1 ) ), 'a token is issued without any configured key' );
 
@@ -286,7 +186,6 @@ class PlanCheckoutTest extends WpTestCase {
 		);
 
 		$email = $this->trackEmail( 'wcfa-plan-' . uniqid() . '@wpengine.local' );
-		$this->mock_http_valid();
 
 		$mail_calls = 0;
 		$mail_mock  = static function () use ( &$mail_calls ) {
@@ -303,12 +202,7 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertTrue( ! empty( $result['success'] ), 'a valid address starts the purchase' );
 		$this->assertSame( 'www.site1.com.br', $result['domain'] ?? '', 'the normalized domain comes back' );
 		$this->assertSame( 0, $mail_calls, 'the purchase flow does not send any e-mail' );
-		$this->assertSame( 1, count( $this->http_requests ), 'exactly one validation request is made' );
-		$this->assertContains( 'api.linknacional.com/v1/validate/email_info', $this->http_requests[0], 'the request goes to the Link Nacional API' );
-
-		parse_str( (string) parse_url( $this->http_requests[0], PHP_URL_QUERY ), $api_query );
-
-		$this->assertSame( $email, $api_query['to_email'] ?? '', 'the typed e-mail is sent to the API' );
+		$this->assertSame( 0, count( $this->http_requests ), 'no validation request is made to the Link Nacional API' );
 
 		$token  = (string) ( $result['token'] ?? '' );
 		$action = (string) ( $result['action'] ?? '' );
@@ -337,6 +231,40 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertSame( 'store', $stored['scope'] ?? '', 'the token knows its surface' );
 		$this->assertSame( 'www.site1.com.br', $stored['domain'] ?? '', 'the normalized domain is stored' );
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'block' ) ) ), 'the block token is not written by the store flow' );
+	}
+
+	public function test_the_name_fields_start_empty_and_a_breadcrumb_shows_the_steps(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+		$checkout = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Includes/WcForceAuthPlanCheckout.php' );
+		$css_admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
+		$css_block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
+
+		// The fields open empty even when the logged-in user has a name.
+		$this->assertMatches( "/firstName:\s*''/", $admin, 'the admin first name starts empty' );
+		$this->assertMatches( "/lastName:\s*''/", $admin, 'the admin last name starts empty' );
+		$this->assertMatches( "/useState\(\s*''\s*\)/", $block, 'the block identity fields start empty' );
+		$this->assertFalse( (bool) preg_match( "/useState\(\s*String\(\s*flow\.firstName/", $block ), 'the block first name is not prefilled' );
+		$this->assertFalse( (bool) preg_match( "/useState\(\s*String\(\s*flow\.lastName/", $block ), 'the block last name is not prefilled' );
+
+		// The prefill button still carries the WordPress data.
+		$this->assertContains( 'cfg.firstName', $admin, 'the admin prefill button still reads the WordPress name' );
+		$this->assertContains( 'flow.firstName', $block, 'the block prefill button still reads the WordPress name' );
+
+		// Breadcrumb on both surfaces.
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'wcfa-plan-modal__steps', $js, $name . ' renders the step breadcrumb' );
+			$this->assertContains( 'wcfa-plan-modal__step-item', $js, $name . ' has one item per step' );
+			$this->assertContains( 'is-current', $js, $name . ' marks the current step' );
+			$this->assertContains( 'stepLabels', $js, $name . ' has short labels for the steps' );
+		}
+
+		$this->assertMatches( "/'labelStepIdentity'\s*=>/", $checkout, 'the breadcrumb labels are translated' );
+
+		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {
+			$this->assertMatches( '/\.wcfa-plan-modal__steps\s*\{/', $css, $name . ' styles the breadcrumb' );
+			$this->assertMatches( '/\.wcfa-plan-modal__step-item\.is-current\s*\{/', $css, $name . ' styles the current step' );
+		}
 	}
 
 	public function test_flow_config_carries_the_identity_fields_and_countries(): void {
@@ -369,8 +297,6 @@ class PlanCheckoutTest extends WpTestCase {
 	public function test_checkout_link_carries_the_identity_and_the_uppercase_country(): void {
 		$email = $this->trackEmail( 'wcfa-plan-id-' . uniqid() . '@wpengine.local' );
 
-		$this->mock_http_valid();
-
 		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email, 'Ana', 'Silva', 'br' );
 
 		$this->assertTrue( ! empty( $result['success'] ), 'the identity fields are accepted' );
@@ -398,9 +324,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 			$email = $this->trackEmail( 'wcfa-plan-badid-' . uniqid() . '@wpengine.local' );
 
-			$this->mock_http_valid();
-
-			$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email, $fields[0], $fields[1], $fields[2] );
+				$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email, $fields[0], $fields[1], $fields[2] );
 
 			$this->assertFalse( ! empty( $result['success'] ), $label . ' is rejected' );
 			$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), $label . ' does not issue a token' );
@@ -428,75 +352,39 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertContains( "'select'", $block, 'the block dialog renders the country as a select' );
 	}
 
-	public function test_validation_accepts_the_unknown_reachability_from_the_api(): void {
-		$this->assertTrue( method_exists( WcForceAuthPlanCheckout::class, 'validate_email' ), 'the flow validates the e-mail through the API' );
-
-		$email = $this->trackEmail( 'wcfa-plan-unknown-' . uniqid() . '@wpengine.local' );
-		$this->mock_http_json( $this->api_payload( $email, 'unknown' ) );
-
-		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email , 'Ana', 'Silva', 'BR' );
-
-		$this->assertTrue( ! empty( $result['success'] ), 'an unknown reachability with valid syntax and MX is accepted' );
-	}
-
-	public function test_invalid_api_results_are_rejected_without_a_token(): void {
-		$this->assertTrue( method_exists( WcForceAuthPlanCheckout::class, 'validate_email' ), 'the flow validates the e-mail through the API' );
+	public function test_the_email_is_validated_only_by_its_structure(): void {
+		$this->assertFalse( defined( 'Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout::VALIDATE_EMAIL_URL' ), 'the API address is gone from the flow' );
 
 		$cases = array(
-			'reachable invalid' => $this->api_payload( 'x@site.com.br', 'invalid' ),
-			'mx rejects mail'   => $this->api_payload( 'x@site.com.br', 'safe', false ),
-			'bad syntax'        => $this->api_payload( 'x@site.com.br', 'safe', true, false ),
+			'no at sign'    => 'not-an-email',
+			'no domain'     => 'ana@',
+			'no user'       => '@site.com.br',
+			'no dot'        => 'ana@site',
+			'empty'         => '',
 		);
 
-		foreach ( $cases as $label => $payload ) {
+		foreach ( $cases as $label => $bad ) {
 			$this->tearDown();
 			$this->setUp();
 			delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
 
-			$email = $this->trackEmail( 'wcfa-plan-invalid-' . uniqid() . '@wpengine.local' );
-			$this->mock_http_json( $payload );
-
-			$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email , 'Ana', 'Silva', 'BR' );
+			$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $bad, 'Ana', 'Silva', 'BR' );
 
 			$this->assertFalse( ! empty( $result['success'] ), $label . ' is rejected' );
 			$this->assertContains( 'valid e-mail', (string) ( $result['message'] ?? '' ), $label . ' explains the invalid e-mail' );
 			$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), $label . ' does not issue a token' );
 		}
+
+		$this->assertSame( 0, count( $this->http_requests ), 'the structure check never calls the Link Nacional API' );
 	}
 
-	public function test_api_error_responses_are_reported_without_a_token(): void {
-		$this->assertTrue( method_exists( WcForceAuthPlanCheckout::class, 'validate_email' ), 'the flow validates the e-mail through the API' );
+	public function test_the_check_step_does_not_call_the_api(): void {
+		$email = $this->trackEmail( 'wcfa-plan-check-' . uniqid() . '@wpengine.local' );
 
-		$cases = array(
-			'http 400' => array( $this->api_payload( 'x@site.com.br' ), 400, true ),
-			'http 500' => array( array( 'status' => false, 'message' => 'Something its wrong, try again.' ), 500, false ),
-			'not json'  => array( '<html>bad gateway</html>', 200, false ),
-			'transport' => array( null, 0, false ),
-		);
+		$result = WcForceAuthPlanCheckout::check_email( 'store', $email, 'Ana', 'Silva' );
 
-		foreach ( $cases as $label => $case ) {
-			$this->tearDown();
-			$this->setUp();
-			delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
-
-			$email = $this->trackEmail( 'wcfa-plan-error-' . uniqid() . '@wpengine.local' );
-
-			if ( 'transport' === $label ) {
-				$this->mock_http(
-					static function () {
-						return new \WP_Error( 'http_request_failed', 'cURL error 28' );
-					}
-				);
-			} else {
-				$this->mock_http_json( $case[0], $case[1] );
-			}
-
-			$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email , 'Ana', 'Silva', 'BR' );
-
-			$this->assertFalse( ! empty( $result['success'] ), $label . ' does not create a purchase' );
-			$this->assertNotEmpty( $result['message'] ?? '', $label . ' returns an error message' );
-			$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), $label . ' does not issue a token' );
-		}
+		$this->assertTrue( ! empty( $result['success'] ), 'names and a well shaped e-mail pass the check' );
+		$this->assertSame( 0, count( $this->http_requests ), 'the check step makes no HTTP request' );
 	}
 
 	public function test_validation_creates_a_signed_link_and_a_token_per_surface(): void {
@@ -504,8 +392,6 @@ class PlanCheckoutTest extends WpTestCase {
 
 		$store_email = $this->trackEmail( 'wcfa-plan-store-' . uniqid() . '@wpengine.local' );
 		$block_email = $this->trackEmail( 'wcfa-plan-block-' . uniqid() . '@wpengine.local' );
-
-		$this->mock_http_valid();
 
 		$store = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $store_email , 'Ana', 'Silva', 'BR' );
 
@@ -551,7 +437,6 @@ class PlanCheckoutTest extends WpTestCase {
 	public function test_rest_route_validates_and_consumes_the_token(): void {
 		$email = $this->trackEmail( 'wcfa-plan-rest-' . uniqid() . '@wpengine.local' );
 
-		$this->mock_http_valid();
 		$validated = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email , 'Ana', 'Silva', 'BR' );
 		$token = (string) $validated['token'];
 
@@ -627,7 +512,6 @@ class PlanCheckoutTest extends WpTestCase {
 	public function test_rest_route_rejects_a_foreign_origin(): void {
 		$email = $this->trackEmail( 'wcfa-plan-origin-' . uniqid() . '@wpengine.local' );
 
-		$this->mock_http_valid();
 		$validated = WcForceAuthPlanCheckout::validate_email( 'block', '120093', 'www.site2.com.br', $email , 'Ana', 'Silva', 'BR' );
 		$token = (string) $validated['token'];
 
@@ -785,8 +669,6 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertTrue( method_exists( WcForceAuthPlanCheckout::class, 'validate_email' ), 'the flow validates the e-mail through the API' );
 
 		$email = $this->trackEmail( 'wcfa-plan-creds-' . uniqid() . '@wpengine.local' );
-
-		$this->mock_http_valid();
 
 		$validated = WcForceAuthPlanCheckout::validate_email( $scope, $pid, $domain, $email , 'Ana', 'Silva', 'BR' );
 
@@ -1071,7 +953,7 @@ class PlanCheckoutTest extends WpTestCase {
 		);
 
 		// Block: the use-login push happens after the e-mail input push.
-		$block_identity = (string) substr( $block, (int) strpos( $block, "if ( 'identity' === step )" ), 2400 );
+		$block_identity = (string) substr( $block, (int) strpos( $block, 'var fields = [];' ), 2600 );
 
 		$this->assertTrue(
 			false !== strpos( $block_identity, 'use-login' ) && strpos( $block_identity, "'data-field': 'email'" ) < strpos( $block_identity, 'use-login' ),

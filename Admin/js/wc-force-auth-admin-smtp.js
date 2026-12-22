@@ -578,6 +578,30 @@
 		return out;
 	}
 
+	var planSteps = ['identity', 'confirm', 'domain', 'country', 'link'];
+
+	function stepsMarkup(step, i18n) {
+		var stepLabels = {
+			identity: i18n.labelStepIdentity || '',
+			confirm: i18n.labelStepConfirm || '',
+			domain: i18n.labelStepDomain || '',
+			country: i18n.labelStepCountry || '',
+			link: i18n.labelStepLink || '',
+		};
+		var current = planSteps.indexOf(step);
+
+		return planSteps.map(function (key, i) {
+			var cls = 'wcfa-plan-modal__step-item' + (i === current ? ' is-current' : (i < current ? ' is-done' : ''));
+
+			return (
+				'<li class="' + cls + '">' +
+					'<span class="wcfa-plan-modal__step-num">' + (i + 1) + '</span>' +
+					'<span class="wcfa-plan-modal__step-name">' + escapeHtml(stepLabels[key] || '') + '</span>' +
+				'</li>'
+			);
+		}).join('');
+	}
+
 	function summaryRow(label, value) {
 		if (!value) {
 			return '';
@@ -670,8 +694,8 @@
 			planName: String($(this).data('plan-name') || (stored && stored.planName) || ''),
 			domain: (stored && stored.domain) || '',
 			email: (stored && stored.email) || '',
-			firstName: String(cfg.firstName || ''),
-			lastName: String(cfg.lastName || ''),
+			firstName: '',
+			lastName: '',
 			country: String(cfg.country || '').toUpperCase(),
 			action: (stored && stored.action) || '',
 			token: (stored && stored.token) || '',
@@ -707,6 +731,7 @@
 						'<button type="button" class="wcfa-plan-modal__close" aria-label="' + (i18n.cancel || '') + '">&times;</button>' +
 					'</div>' +
 					'<hr class="wcfa-plan-modal__rule" />' +
+					'<ol class="wcfa-plan-modal__steps" aria-label="' + escapeHtml(i18n.title || '') + '"></ol>' +
 					'<div class="wcfa-plan-modal__body"></div>' +
 					'<p class="wcfa-plan-modal__error" role="alert"></p>' +
 					'<div class="wcfa-plan-modal__actions"></div>' +
@@ -725,6 +750,7 @@
 
 			$modal.find('.wcfa-plan-modal__title').text(titles[state.step] || '');
 			$modal.find('.wcfa-plan-modal__subtitle').text(subtitles[state.step] || '');
+			$modal.find('.wcfa-plan-modal__steps').html(stepsMarkup(state.step, i18n));
 			$body.html(stepMarkup(state.step, i18n, cfg, state));
 
 			// Half a turn only when the step really changes: re-rendering the

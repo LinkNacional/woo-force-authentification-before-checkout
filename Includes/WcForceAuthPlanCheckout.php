@@ -91,11 +91,6 @@ class WcForceAuthPlanCheckout {
 	);
 
 	/**
-	 * Link Nacional API that validates an e-mail address.
-	 */
-	public const VALIDATE_EMAIL_URL = 'https://api.linknacional.com/v1/validate/email_info';
-
-	/**
 	 * Hosts allowed to call the open token route.
 	 *
 	 * @var string[]
@@ -482,23 +477,10 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
-	 * Transient key that marks an e-mail as validated by the API for a surface
-	 * and user, so the final submit does not call the API twice.
+	 * Validate names and e-mail shape before the confirmation step.
 	 *
-	 * @param string $scope Scope.
-	 * @param string $email Normalized e-mail.
-	 * @return string
-	 */
-	private static function checked_key( string $scope, string $email ): string {
-		return 'wcfa_plan_checked_' . md5( $scope . '|' . get_current_user_id() . '|' . $email );
-	}
-
-	/**
-	 * Validate names and e-mail against the Link Nacional API.
-	 *
-	 * Runs when the customer leaves the identity step, before the confirmation
-	 * step. A valid answer marks the e-mail so the final submit can skip a
-	 * second API round trip.
+	 * The e-mail is checked only for structure: the dialog already asks the
+	 * customer to confirm the address, so it does not call any external API.
 	 *
 	 * @param string $scope      store|block.
 	 * @param mixed  $email      Raw e-mail.
@@ -525,19 +507,6 @@ class WcForceAuthPlanCheckout {
 				'message' => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
 			);
 		}
-
-		$check = self::email_check_api( $email );
-
-		if ( 'valid' !== $check ) {
-			return array(
-				'success' => false,
-				'message' => ( 'invalid' === $check )
-					? __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' )
-					: __( 'Could not validate the e-mail. Please try again.', 'woo-force-authentification-before-checkout' ),
-			);
-		}
-
-		set_transient( self::checked_key( $scope, $email ), 1, 10 * MINUTE_IN_SECONDS );
 
 		return array(
 			'success'   => true,
@@ -619,23 +588,6 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
-		$checked_key = self::checked_key( $scope, $email );
-
-		if ( ! get_transient( $checked_key ) ) {
-			$check = self::email_check_api( $email );
-
-			if ( 'valid' !== $check ) {
-				return array(
-					'success' => false,
-					'message' => ( 'invalid' === $check )
-						? __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' )
-						: __( 'Could not validate the e-mail. Please try again.', 'woo-force-authentification-before-checkout' ),
-				);
-			}
-		}
-
-		delete_transient( $checked_key );
-
 		$now   = time();
 		$exp   = $now + ( self::TOKEN_TTL_MINUTES * 60 );
 		$jti   = bin2hex( random_bytes( 16 ) );
@@ -687,73 +639,6 @@ class WcForceAuthPlanCheckout {
 			'country'   => $country,
 			'token'     => $token,
 		);
-	}
-
-	/**
-	 * Ask the Link Nacional API whether an e-mail can receive messages.
-	 *
-	 * The API answers 200 with status true and syntax/MX/reachability details,
-	 * 400/404 for an invalid address, 500 when its own lookup fails; a
-	 * transport error or any other shape means the service is unavailable.
-	 *
-	 * @param string $email Sanitized e-mail.
-	 * @return string valid|invalid|error
-	 */
-	private static function email_check_api( string $email ): string {
-		$url = add_query_arg(
-			array( 'to_email' => $email ),
-			self::VALIDATE_EMAIL_URL
-		);
-
-		$response = wp_remote_get(
-			$url,
-			array(
-				'timeout' => 15,
-				'headers' => array( 'Accept' => 'application/json' ),
-			)
-		);
-
-		if ( is_wp_error( $response ) ) {
-			return 'error';
-		}
-
-		$code = (int) wp_remote_retrieve_response_code( $response );
-
-		if ( 400 === $code || 404 === $code ) {
-			return 'invalid';
-		}
-
-		if ( 200 !== $code ) {
-			return 'error';
-		}
-
-		$payload = json_decode( (string) wp_remote_retrieve_body( $response ), true );
-
-		if ( ! is_array( $payload ) ) {
-			return 'error';
-		}
-
-		if ( empty( $payload['status'] ) || empty( $payload['data'] ) || ! is_array( $payload['data'] ) ) {
-			$message = isset( $payload['message'] ) ? (string) $payload['message'] : '';
-
-			return false !== stripos( $message, 'invalid' ) ? 'invalid' : 'error';
-		}
-
-		$data   = $payload['data'];
-		$syntax = isset( $data['syntax'] ) && is_array( $data['syntax'] ) ? $data['syntax'] : array();
-		$mx     = isset( $data['mx'] ) && is_array( $data['mx'] ) ? $data['mx'] : array();
-		$reach  = isset( $data['is_reachable'] ) ? strtolower( (string) $data['is_reachable'] ) : '';
-
-		$valid_syntax = ! empty( $syntax['is_valid_syntax'] );
-		$accepts_mail = ! empty( $mx['accepts_mail'] );
-
-		if ( ! $valid_syntax || ! $accepts_mail || 'invalid' === $reach ) {
-			return 'invalid';
-		}
-
-		// safe, risky (catch-all) and unknown all mean the domain accepts mail;
-		// only an explicit invalid mailbox stops the checkout.
-		return in_array( $reach, array( 'safe', 'risky', 'unknown' ), true ) ? 'valid' : 'error';
 	}
 
 	/**
@@ -1250,6 +1135,11 @@ class WcForceAuthPlanCheckout {
 				'stepCountry'  => __( 'Inform your country', 'woo-force-authentification-before-checkout' ),
 				'countryHint'  => __( 'We use the country on the purchase.', 'woo-force-authentification-before-checkout' ),
 				'labelCountry' => __( 'Country', 'woo-force-authentification-before-checkout' ),
+				'labelStepIdentity' => __( 'Name', 'woo-force-authentification-before-checkout' ),
+				'labelStepConfirm'  => __( 'E-mail', 'woo-force-authentification-before-checkout' ),
+				'labelStepDomain'   => __( 'Domain', 'woo-force-authentification-before-checkout' ),
+				'labelStepCountry'  => __( 'Country', 'woo-force-authentification-before-checkout' ),
+				'labelStepLink'     => __( 'Finish', 'woo-force-authentification-before-checkout' ),
 				'labelPlan'    => __( 'Plan', 'woo-force-authentification-before-checkout' ),
 				'labelDomain'  => __( 'Domain', 'woo-force-authentification-before-checkout' ),
 				'continue'     => __( 'Continue', 'woo-force-authentification-before-checkout' ),

@@ -1060,6 +1060,12 @@ msgstr "Sobrenome"
 msgid "E-mail"
 msgstr "E-mail"
 
+msgid "Name"
+msgstr "Nome"
+
+msgid "Finish"
+msgstr "Finalizar"
+
 #: Includes/WcForceAuthPlanCheckout.php:1240
 msgid "Use my WordPress data"
 msgstr "Usar meus dados do WordPress"

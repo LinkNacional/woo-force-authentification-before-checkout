@@ -1581,6 +1581,68 @@ body.wcfa-preview-modal-open {
     color: #172B45;
 }
 
+.wcfa-plan-modal__steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    font-size: 11px;
+    color: #94A3B8;
+}
+
+.wcfa-plan-modal__step-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.wcfa-plan-modal__step-item + .wcfa-plan-modal__step-item::before {
+    content: '›';
+    margin-right: 6px;
+    color: #CBD5E1;
+}
+
+.wcfa-plan-modal__step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    font-size: 10px;
+    flex: 0 0 auto;
+}
+
+.wcfa-plan-modal__step-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wcfa-plan-modal__step-item.is-done {
+    color: #64748B;
+}
+
+.wcfa-plan-modal__step-item.is-done .wcfa-plan-modal__step-num {
+    background: #DCEEFB;
+    color: #0368BC;
+}
+
+.wcfa-plan-modal__step-item.is-current {
+    color: #172B45;
+    font-weight: 600;
+}
+
+.wcfa-plan-modal__step-item.is-current .wcfa-plan-modal__step-num {
+    background: #0368BC;
+    color: #fff;
+}
+
 .wcfa-plan-modal__hint {
     margin: 0 0 10px;
     font-size: 12px;
