@@ -1626,12 +1626,7 @@ body.wcfa-preview-modal-open {
     cursor: not-allowed;
 }
 
-.wcfa-plan__cta:disabled,
-.wcfa-plan__cta:disabled:hover,
-.wcfa-plan__cta:disabled:focus {
-    background: #E4E7EC;
-    border-color: #E4E7EC;
-    color: #94A3B8;
+.wcfa-plan__cta:disabled {
     cursor: not-allowed;
 }
 

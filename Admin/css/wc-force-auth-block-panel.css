@@ -893,22 +893,11 @@ select.wcfa-plan-modal__input {
    button rules above, which are repeated later in this file. */
 
 .wcfa-block-smtp__plan-cta:disabled,
-.wcfa-block-smtp__plan-cta:disabled:hover,
-.wcfa-block-smtp__plan-cta:disabled:focus,
-.wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-cta:disabled,
-.wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-cta:disabled:hover,
-.wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-cta:disabled:focus {
+.wcfa-block-smtp__plan.is-featured .wcfa-block-smtp__plan-cta:disabled {
 	cursor: not-allowed;
 }
 
 .wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-cta,
-.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-cta:hover,
-.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-cta:focus {
-	cursor: not-allowed;
-}
-
-.wcfa-block-smtp__plan.is-featured.wcfa-plan--chosen .wcfa-block-smtp__plan-cta,
-.wcfa-block-smtp__plan.is-featured.wcfa-plan--chosen .wcfa-block-smtp__plan-cta:hover,
-.wcfa-block-smtp__plan.is-featured.wcfa-plan--chosen .wcfa-block-smtp__plan-cta:focus {
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--chosen .wcfa-block-smtp__plan-cta {
 	cursor: not-allowed;
 }

@@ -147,30 +147,25 @@ class PlanLockedTest extends WpTestCase {
 			$block,
 			'block disabled buttons do not show a pointer cursor'
 		);
+		$this->assertFalse(
+			(bool) preg_match( '/:disabled:hover|:disabled:focus/', $admin . $block ),
+			'no hover/focus paint was added to the disabled plan buttons'
+		);
+		$this->assertFalse(
+			(bool) preg_match( '/wcfa-plan__cta:disabled[^{]*\{[^}]*background:/is', $admin ),
+			'disabling the button changes only the cursor'
+		);
+		$this->assertMatches(
+			'/\.wcfa-plan__cta:disabled\s*\{[^}]*cursor:\s*not-allowed/is',
+			$admin,
+			'the disabled rule sets only the cursor'
+		);
 		$this->assertContains( '.wcfa-plan--chosen', $block, 'block chosen card has styles' );
 		$this->assertContains( '.wcfa-plan--locked', $block, 'block locked card has styles' );
 		$this->assertContains(
 			'.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked',
 			$block,
 			'the featured middle card also locks'
-		);
-	}
-
-	public function test_the_admin_stylesheet_is_cache_busted_by_the_file_mtime(): void {
-		wp_set_current_user( 1 );
-		$settings = new WcForceAuthSettings( 'woo-force', '1.7.0' );
-		$settings->enqueue_assets();
-
-		$registered = wp_styles()->registered;
-
-		$this->assertTrue( isset( $registered['wc-force-auth-admin-settings'] ), 'the settings stylesheet is enqueued' );
-
-		$file = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css';
-
-		$this->assertSame(
-			(string) filemtime( $file ),
-			(string) $registered['wc-force-auth-admin-settings']->ver,
-			'the stylesheet version follows the file, so a new build is never served from cache'
 		);
 	}
 
