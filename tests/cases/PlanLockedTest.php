@@ -132,6 +132,21 @@ class PlanLockedTest extends WpTestCase {
 			$admin,
 			'admin locked button reads as unavailable'
 		);
+		$this->assertMatches(
+			'/\.wcfa-plan__cta:disabled[^{]*\{[^}]*cursor:\s*not-allowed/is',
+			$admin,
+			'admin disabled buttons do not show a pointer cursor'
+		);
+		$this->assertMatches(
+			'/\.wcfa-plan--chosen \.wcfa-plan__cta[^{]*\{[^}]*cursor:\s*not-allowed/is',
+			$admin,
+			'admin chosen card button does not look clickable'
+		);
+		$this->assertMatches(
+			'/\.wcfa-block-smtp__plan-cta:disabled[^{]*\{[^}]*cursor:\s*not-allowed/is',
+			$block,
+			'block disabled buttons do not show a pointer cursor'
+		);
 		$this->assertContains( '.wcfa-plan--chosen', $block, 'block chosen card has styles' );
 		$this->assertContains( '.wcfa-plan--locked', $block, 'block locked card has styles' );
 		$this->assertContains(

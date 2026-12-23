@@ -1581,6 +1581,7 @@ body.wcfa-preview-modal-open {
     background: #fff;
     border-color: #fff;
     color: #0368BC;
+    cursor: not-allowed;
 }
 
 .wcfa-plan.wcfa-plan--locked {
@@ -1619,6 +1620,15 @@ body.wcfa-preview-modal-open {
 .wcfa-plan.wcfa-plan--locked .wcfa-plan__cta,
 .wcfa-plan.wcfa-plan--locked .wcfa-plan__cta:hover,
 .wcfa-plan.wcfa-plan--locked .wcfa-plan__cta:focus {
+    background: #E4E7EC;
+    border-color: #E4E7EC;
+    color: #94A3B8;
+    cursor: not-allowed;
+}
+
+.wcfa-plan__cta:disabled,
+.wcfa-plan__cta:disabled:hover,
+.wcfa-plan__cta:disabled:focus {
     background: #E4E7EC;
     border-color: #E4E7EC;
     color: #94A3B8;
