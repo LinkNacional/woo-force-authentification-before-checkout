@@ -51,15 +51,15 @@ class WpOrgGuidelinesTest extends WpTestCase {
 		);
 	}
 
-	public function test_readme_requires_at_least_the_floor_of_its_required_plugins(): void {
+	public function test_readme_and_header_agree_on_the_wordpress_floor(): void {
 		$readme = $this->readme();
 
-		$this->assertMatches( '/^Requires at least:\s*7\.1\s*$/m', $readme, 'the readme floor matches what WooCommerce needs' );
+		$this->assertMatches( '/^Requires at least:\s*6\.0\s*$/m', $readme, 'the readme keeps its own floor; WooCommerce enforces its own' );
 
 		$header = (string) file_get_contents( $this->plugin_dir() . '/woo-force-authentification-before-checkout.php' );
 
-		$this->assertMatches( '/Requires at least:\s*7\.1/', $header, 'the plugin header declares the same floor' );
-		$this->assertMatches( '/Requires at least:\s*7\.1/', $readme, 'readme and header agree' );
+		$this->assertMatches( '/Requires at least:\s*6\.0/', $header, 'the plugin header declares the same floor' );
+		$this->assertMatches( '/Requires at least:\s*6\.0/', $readme, 'readme and header agree' );
 	}
 
 	public function test_readme_discloses_the_external_service(): void {
