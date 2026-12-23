@@ -86,8 +86,9 @@ class PlanLockedTest extends WpTestCase {
 			(bool) preg_match( '/<button[^>]*data-wcfa-plan-cta[^>]*\bdisabled\b/', $chosen[0]['inner'] ),
 			'the chosen card button is locked too'
 		);
-		$this->assertContains( 'Chosen plan', $chosen[0]['inner'], 'the chosen card button is renamed' );
+		$this->assertContains( 'Active plan', $chosen[0]['inner'], 'the chosen card button carries its own active label' );
 		$this->assertNotContains( 'Choose plan', $chosen[0]['inner'], 'the chosen card no longer offers Choose plan' );
+		$this->assertNotContains( 'Chosen plan', $chosen[0]['inner'], 'the chosen card button does not echo the bar above' );
 
 		foreach ( $locked as $card ) {
 			$this->assertTrue(

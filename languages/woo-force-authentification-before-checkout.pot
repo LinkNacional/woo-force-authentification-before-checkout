@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T13:46:29+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:06:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-force-authentification-before-checkout\n"
@@ -996,23 +996,23 @@ msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:566
 #: Includes/WcForceAuthPlanCheckout.php:614
-#: Includes/WcForceAuthPlanCheckout.php:1254
+#: Includes/WcForceAuthPlanCheckout.php:1256
 msgid "Enter your first and last name."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:573
 #: Includes/WcForceAuthPlanCheckout.php:628
-#: Includes/WcForceAuthPlanCheckout.php:1253
+#: Includes/WcForceAuthPlanCheckout.php:1255
 msgid "Enter a valid e-mail address."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:621
-#: Includes/WcForceAuthPlanCheckout.php:1255
+#: Includes/WcForceAuthPlanCheckout.php:1257
 msgid "Select a valid country."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:635
-#: Includes/WcForceAuthPlanCheckout.php:1252
+#: Includes/WcForceAuthPlanCheckout.php:1254
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr ""
 
@@ -1149,15 +1149,19 @@ msgstr ""
 msgid "Finish purchase"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1250
+#: Includes/WcForceAuthPlanCheckout.php:1251
+msgid "Active plan"
+msgstr ""
+
+#: Includes/WcForceAuthPlanCheckout.php:1252
 msgid "Chosen plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1251
+#: Includes/WcForceAuthPlanCheckout.php:1253
 msgid "Cancel plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1256
+#: Includes/WcForceAuthPlanCheckout.php:1258
 msgid "Could not complete the request. Please try again."
 msgstr ""
 

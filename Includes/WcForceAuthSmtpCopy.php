@@ -152,6 +152,15 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Label of the locked button on the card that is already in use.
+	 *
+	 * @return string
+	 */
+	public static function active_plan(): string {
+		return __( 'Active plan', self::DOMAIN );
+	}
+
+	/**
 	 * Label of the control that clears the chosen plan.
 	 *
 	 * @return string
@@ -246,6 +255,7 @@ class WcForceAuthSmtpCopy {
 			'plansNote'     => self::plans_note(),
 			'choosePlan'    => self::choose_plan(),
 			'chosenPlan'    => self::chosen_plan(),
+			'activePlan'    => self::active_plan(),
 			'cancelPlan'    => self::cancel_plan(),
 			'perMonth'      => self::per_month(),
 			'perMonthMail'  => self::per_month_mail(),

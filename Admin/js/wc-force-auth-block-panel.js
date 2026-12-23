@@ -1847,7 +1847,7 @@
 									setActive( String( plan.product_id || '' ) );
 								},
 							},
-							String( plan.product_id || '' ) === String( chosen ) ? t.chosenPlan : t.choosePlan
+							String( plan.product_id || '' ) === String( chosen ) ? t.activePlan : t.choosePlan
 						)
 					);
 				} )

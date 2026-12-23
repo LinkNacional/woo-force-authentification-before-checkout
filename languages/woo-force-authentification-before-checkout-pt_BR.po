@@ -4,7 +4,7 @@ msgstr ""
 "1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-"
 "authentification-before-checkout\n"
-"POT-Creation-Date: 2026-12-23T13:46:29+00:00\n"
+"POT-Creation-Date: 2026-12-23T14:06:16+00:00\n"
 "PO-Revision-Date: 2026-10-02T19:55:45+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1080,23 +1080,23 @@ msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:566
 #: Includes/WcForceAuthPlanCheckout.php:614
-#: Includes/WcForceAuthPlanCheckout.php:1254
+#: Includes/WcForceAuthPlanCheckout.php:1256
 msgid "Enter your first and last name."
 msgstr "Informe seu nome e sobrenome."
 
 #: Includes/WcForceAuthPlanCheckout.php:573
 #: Includes/WcForceAuthPlanCheckout.php:628
-#: Includes/WcForceAuthPlanCheckout.php:1253
+#: Includes/WcForceAuthPlanCheckout.php:1255
 msgid "Enter a valid e-mail address."
 msgstr "Informe um e-mail válido."
 
 #: Includes/WcForceAuthPlanCheckout.php:621
-#: Includes/WcForceAuthPlanCheckout.php:1255
+#: Includes/WcForceAuthPlanCheckout.php:1257
 msgid "Select a valid country."
 msgstr "Selecione um país válido."
 
 #: Includes/WcForceAuthPlanCheckout.php:635
-#: Includes/WcForceAuthPlanCheckout.php:1252
+#: Includes/WcForceAuthPlanCheckout.php:1254
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr "Informe um domínio válido, por exemplo www.site.com.br."
 
@@ -1233,16 +1233,20 @@ msgstr "Tudo pronto. Use o botão abaixo para concluir a compra."
 msgid "Finish purchase"
 msgstr "Concluir compra"
 
-#: Includes/WcForceAuthPlanCheckout.php:1250
+#: Includes/WcForceAuthPlanCheckout.php:1251
+msgid "Active plan"
+msgstr "Plano ativo"
+
+#: Includes/WcForceAuthPlanCheckout.php:1252
 msgid "Chosen plan"
 msgstr "Plano escolhido"
 
-#: Includes/WcForceAuthPlanCheckout.php:1251
+#: Includes/WcForceAuthPlanCheckout.php:1253
 #, fuzzy
 msgid "Cancel plan"
 msgstr "Cancelar"
 
-#: Includes/WcForceAuthPlanCheckout.php:1256
+#: Includes/WcForceAuthPlanCheckout.php:1258
 msgid "Could not complete the request. Please try again."
 msgstr "Não foi possível concluir a solicitação. Tente novamente."
 

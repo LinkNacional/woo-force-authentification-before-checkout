@@ -888,7 +888,7 @@
 				$card.toggleClass('wcfa-plan--chosen', isChosen);
 				$card.toggleClass('wcfa-plan--locked', hasChoice && !isChosen);
 				$cta.prop('disabled', hasChoice);
-				$cta.text(isChosen ? (cfg.i18n && cfg.i18n.chosenPlan ? cfg.i18n.chosenPlan : '') : (cfg.i18n && cfg.i18n.choosePlan ? cfg.i18n.choosePlan : ''));
+				$cta.text(isChosen ? (cfg.i18n && cfg.i18n.activePlan ? cfg.i18n.activePlan : '') : (cfg.i18n && cfg.i18n.choosePlan ? cfg.i18n.choosePlan : ''));
 			});
 
 			var $bar = $('[data-wcfa-plan-chosen]');
