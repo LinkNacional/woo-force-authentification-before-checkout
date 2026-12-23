@@ -643,13 +643,14 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		?>
 		<div class="wcfa-plans__detail" data-wcfa-plan-chosen<?php echo '' === $chosen_id ? ' hidden' : ''; ?>>
 			<span class="wcfa-plans__chosen-name" data-field="chosen-name"><?php echo esc_html( WcForceAuthSmtpCopy::chosen_plan() ); ?><?php echo '' !== (string) ( $chosen['name'] ?? '' ) ? ': ' . esc_html( (string) $chosen['name'] ) : ''; ?></span>
+			<span class="wcfa-plans__sep" aria-hidden="true">|</span>
 			<a class="wcfa-plans__details-link" data-wcfa-plan-details href="<?php echo esc_url( WcForceAuthPlanCheckout::DETAILS_URL ); ?>" target="_blank" rel="noopener noreferrer">
 				<?php echo esc_html( WcForceAuthSmtpCopy::view_details() ); ?>
 			</a>
-			<label class="wcfa-plans__switch">
-				<input type="checkbox" data-wcfa-plan-switch>
-				<span><?php echo esc_html( WcForceAuthSmtpCopy::switch_plans() ); ?></span>
-			</label>
+			<span class="wcfa-plans__sep" aria-hidden="true">|</span>
+			<button type="button" class="wcfa-plans__switch" data-wcfa-plan-switch>
+				<?php echo esc_html( WcForceAuthSmtpCopy::switch_plans() ); ?>
+			</button>
 		</div>
 		<div class="wcfa-plans"<?php echo '' !== $chosen_id ? ' hidden' : ''; ?>>
 			<?php foreach ( $plans as $plan ) : ?>

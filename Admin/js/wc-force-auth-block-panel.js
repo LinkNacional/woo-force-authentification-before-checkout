@@ -1780,17 +1780,16 @@
 						t.viewDetails || ''
 					),
 					el(
-						'label',
-						{ className: 'wcfa-block-smtp__switch' },
-						el( 'input', {
-							type: 'checkbox',
+						'button',
+						{
+							type: 'button',
+							className: 'wcfa-block-smtp__switch',
 							'data-wcfa-plan-switch': '1',
-							checked: !! showPlans,
-							onChange: function ( event ) {
-								setShowPlans( !! event.target.checked );
+							onClick: function () {
+								setShowPlans( ! showPlans );
 							},
-						} ),
-						el( 'span', null, showPlans ? ( t.switchPlansHide || '' ) : ( t.switchPlans || '' ) )
+						},
+						showPlans ? ( t.switchPlansHide || '' ) : ( t.switchPlans || '' )
 					)
 				),
 			( ! chosen || showPlans ) &&

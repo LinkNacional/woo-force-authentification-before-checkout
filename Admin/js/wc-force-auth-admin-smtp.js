@@ -901,13 +901,11 @@
 			if (productId) {
 				$bar.find('[data-field="chosen-name"]').text((cfg.i18n && cfg.i18n.chosenPlan ? cfg.i18n.chosenPlan : '') + (planName ? ': ' + planName : ''));
 				$bar.prop('hidden', false);
-				$bar.find('[data-wcfa-plan-switch]').prop('checked', false);
-				$bar.find('.wcfa-plans__switch span').text(cfg.i18n && cfg.i18n.switchPlans ? cfg.i18n.switchPlans : '');
+				$bar.find('[data-wcfa-plan-switch]').text(cfg.i18n && cfg.i18n.switchPlans ? cfg.i18n.switchPlans : '');
 				$cards.prop('hidden', true);
 			} else {
 				$bar.prop('hidden', true);
-				$bar.find('[data-wcfa-plan-switch]').prop('checked', false);
-				$bar.find('.wcfa-plans__switch span').text(cfg.i18n && cfg.i18n.switchPlans ? cfg.i18n.switchPlans : '');
+				$bar.find('[data-wcfa-plan-switch]').text(cfg.i18n && cfg.i18n.switchPlans ? cfg.i18n.switchPlans : '');
 				$cards.prop('hidden', false);
 			}
 		}
@@ -1058,13 +1056,16 @@
 		}
 	});
 
-	$(document).on('change', '[data-wcfa-plan-switch]', function () {
-		var on = $(this).is(':checked');
-		var cfg = planConfig();
+	$(document).on('click', '[data-wcfa-plan-switch]', function (e) {
+		e.preventDefault();
 
-		$('.wcfa-plans').prop('hidden', !on);
-		$(this).closest('.wcfa-plans__switch').find('span').text(
-			on
+		var $switch = $(this);
+		var cfg = planConfig();
+		var show = !$('.wcfa-plans').length ? false : !!$('.wcfa-plans').prop('hidden');
+
+		$('.wcfa-plans').prop('hidden', !show);
+		$switch.text(
+			show
 				? (cfg.i18n && cfg.i18n.switchPlansHide ? cfg.i18n.switchPlansHide : '')
 				: (cfg.i18n && cfg.i18n.switchPlans ? cfg.i18n.switchPlans : '')
 		);

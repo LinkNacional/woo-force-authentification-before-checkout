@@ -1390,55 +1390,26 @@ body.wcfa-preview-modal-open {
 }
 
 .wcfa-plans__switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 600;
     color: #0368BC;
+    text-decoration: underline;
     cursor: pointer;
 }
 
-.wcfa-plans__switch input[type="checkbox"] {
-    position: relative;
-    width: 34px;
-    height: 18px;
-    margin: 0;
-    border: 1px solid #0368BC;
-    border-radius: 999px;
-    background: #fff;
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-    transition: background .15s ease, border-color .15s ease;
+.wcfa-plans__switch:hover,
+.wcfa-plans__switch:focus {
+    color: #0356a0;
 }
 
-.wcfa-plans__switch input[type="checkbox"]::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #0368BC;
-    transition: transform .15s ease;
+.wcfa-plans__sep {
+    color: #94A3B8;
+    font-size: 13px;
 }
-
-.wcfa-plans__switch input[type="checkbox"]:checked {
-    background: #0368BC;
-}
-
-.wcfa-plans__switch input[type="checkbox"]:checked::after {
-    background: #fff;
-    transform: translateX(16px);
-}
-
-.wcfa-plans__switch input[type="checkbox"]:focus-visible {
-    outline: 2px solid #0368BC;
-    outline-offset: 2px;
-}
-
 
 .wcfa-plan {
     display: flex;

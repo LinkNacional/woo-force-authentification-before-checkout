@@ -51,21 +51,20 @@ class PlanSwitchTest extends WpTestCase {
 		$html = $this->page_html();
 
 		$this->assertContains( 'data-wcfa-plan-switch', $html, 'the switch is rendered' );
-		$this->assertContains( 'type="checkbox"', $html, 'the switch is a checkbox' );
-		$this->assertTrue(
-			(bool) preg_match( '/<[^>]*data-wcfa-plan-switch[^>]*>/', $html ),
-			'the switch markup is present'
+		$this->assertNotContains( 'type="checkbox"', $html, 'the switch has no checkbox knob' );
+		$this->assertMatches(
+			'/<button[^>]*data-wcfa-plan-switch[^>]*>/',
+			$html,
+			'the switch is a text button'
 		);
+		$this->assertContains( 'wcfa-plans__sep', $html, 'the detail items are separated by a bar' );
+		$this->assertMatches( '/<span[^>]*class="wcfa-plans__sep"[^>]*>\|</', $html, 'the bar itself is rendered' );
 		$this->assertNotContains( 'data-wcfa-plan-cancel', $html, 'the cancel button is gone' );
 		$this->assertTrue(
 			method_exists( WcForceAuthSmtpCopy::class, 'switch_plans' ),
 			'the copy helper exposes the switch label'
 		);
 		$this->assertContains( WcForceAuthSmtpCopy::switch_plans(), $html, 'the switch carries its label' );
-		$this->assertFalse(
-			(bool) preg_match( '/data-wcfa-plan-switch[^>]*\bchecked\b/', $html ),
-			'the switch starts unchecked while the cards are hidden'
-		);
 		$this->assertMatches( '/<div class="wcfa-plans" hidden>/', $html, 'the cards stay hidden with a chosen plan' );
 	}
 
@@ -118,6 +117,8 @@ class PlanSwitchTest extends WpTestCase {
 
 		$this->assertContains( 'wcfa-plans__switch', $admin_css, 'admin switch has styles' );
 		$this->assertContains( 'wcfa-block-smtp__switch', $block_css, 'block switch has styles' );
+		$this->assertNotContains( 'input[type="checkbox"]', $admin_css, 'admin has no checkbox knob left' );
+		$this->assertNotContains( 'input[type="checkbox"]', $block_css, 'block has no checkbox knob left' );
 		$this->assertNotContains( 'wcfa-plans__cancel', $admin_css, 'the admin cancel styles are gone' );
 		$this->assertNotContains( 'wcfa-block-smtp__cancel', $block_css, 'the block cancel styles are gone' );
 	}
