@@ -2192,7 +2192,7 @@
 						'test' === pending ? t.testing : t.test
 					)
 				),
-			el( DeliveryPlans, { plans: data.plans, texts: t } ),
+			isSmtp && el( DeliveryPlans, { plans: data.plans, texts: t } ),
 			message && el( 'p', { className: 'wcfa-block-smtp__message' }, message ),
 			! data.canSave && el( 'p', { className: 'wcfa-block-smtp__hint' }, t.noPermission ),
 			el(

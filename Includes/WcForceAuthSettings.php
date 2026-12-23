@@ -380,10 +380,9 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 					),
 				),
 				'default'           => 'php',
-				// One sentence, one place: the layout prints the block header inside
-				// the card and falls back to `description` when it is empty, so setting
-				// both with the same shared string printed it twice on the screen.
-				'description'       => '',
+				// The label column and the card header share the same sentence: the
+				// layout prints it once (in the label column) and skips the repeat.
+				'description'       => WcForceAuthSmtpCopy::delivery_desc(),
 				'block_title'       => WcForceAuthSmtpCopy::delivery_title(),
 				'block_sub_title'   => WcForceAuthSmtpCopy::delivery_desc(),
 				// The credential fields sit two per row on this screen.
@@ -499,7 +498,13 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'id'          => $p . 'plans',
 				'block_title' => WcForceAuthSmtpCopy::plans_title(),
 				'block_sub_title' => WcForceAuthSmtpCopy::plans_desc(),
-				'html'        => $this->render_plans_html(),
+				// The label column carries the same description the block header shows.
+				'description' => WcForceAuthSmtpCopy::plans_desc(),
+				// Buying a plan only makes sense once the store chose authenticated
+				// SMTP: under the native PHP mailer the block stays hidden.
+				'controlled_by' => $p . 'mail_delivery',
+				'show_when'     => 'smtp',
+				'html'          => $this->render_plans_html(),
 			),
 		);
 

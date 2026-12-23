@@ -80,7 +80,25 @@ foreach ($form_fields as $wcfa_field) {
                                 }
                             }
                         ?>
-                        <div class="admin-layout-field-parent-flex<?php echo !empty($field['hidden']) ? ' lkn-disabled-field' : ''; ?>">
+                        <?php
+                        // A whole field can be tied to another field's value (the plan
+                        // cards only belong to the authenticated SMTP scenario). The
+                        // server prints the wrapper already hidden so the wrong
+                        // scenario never flashes before the script runs.
+                        $wcfa_field_controlled_by = !empty($field['controlled_by']) ? (string) $field['controlled_by'] : '';
+                        $wcfa_field_show_when     = !empty($field['show_when']) ? (string) $field['show_when'] : '';
+                        $wcfa_field_hidden        = '' !== $wcfa_field_controlled_by && '' !== $wcfa_field_show_when
+                            && (string) get_option($wcfa_field_controlled_by, '') !== $wcfa_field_show_when;
+                        ?>
+                        <div class="admin-layout-field-parent-flex<?php echo !empty($field['hidden']) ? ' lkn-disabled-field' : ''; ?>"<?php
+                            if ('' !== $wcfa_field_controlled_by && '' !== $wcfa_field_show_when) {
+                                echo ' data-wcfa-controlled-by="' . esc_attr($wcfa_field_controlled_by) . '"';
+                                echo ' data-wcfa-show-when="' . esc_attr($wcfa_field_show_when) . '"';
+                            }
+                            if ($wcfa_field_hidden) {
+                                echo ' style="display: none"';
+                            }
+                        ?>>
                             <div class="admin-layout-field-label-desc">
                                 <?php if (!empty($field['title']) && $field['type'] !== 'title'): ?>
                                     <span class="admin-layout-label">
@@ -109,6 +127,11 @@ foreach ($form_fields as $wcfa_field) {
                                 </span>
                                 <?php
                                 $sub = !empty($field['block_sub_title']) ? $field['block_sub_title'] : (!empty($field['description']) ? $field['description'] : '');
+                                // One sentence, one place: when the header would repeat the
+                                // description already printed in the label column, skip it.
+                                if ($sub === (string) ($field['description'] ?? '')) {
+                                    $sub = '';
+                                }
                                 if ($sub):
                                 ?>
                                     <span class="admin-layout-description">
