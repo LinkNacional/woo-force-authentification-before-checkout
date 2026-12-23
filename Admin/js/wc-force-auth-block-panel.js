@@ -1768,6 +1768,7 @@
 								return found.length ? ': ' + ( found[ 0 ].name || found[ 0 ].badge || '' ) : '';
 							} )() )
 					),
+					el( 'span', { className: 'wcfa-block-smtp__sep', 'aria-hidden': 'true' }, '|' ),
 					el(
 						'a',
 						{
@@ -1779,6 +1780,7 @@
 						},
 						t.viewDetails || ''
 					),
+					el( 'span', { className: 'wcfa-block-smtp__sep', 'aria-hidden': 'true' }, '|' ),
 					el(
 						'button',
 						{

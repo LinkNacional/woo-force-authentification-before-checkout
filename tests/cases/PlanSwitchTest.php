@@ -111,6 +111,13 @@ class PlanSwitchTest extends WpTestCase {
 		}
 	}
 
+	public function test_the_block_renders_the_detail_separators(): void {
+		$block_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertContains( 'wcfa-block-smtp__sep', $block_js, 'block renders the detail separators' );
+		$this->assertSame( 2, substr_count( $block_js, "'wcfa-block-smtp__sep'" ), 'two bars separate the three items' );
+	}
+
 	public function test_styles_exist_for_the_switch_on_both_surfaces(): void {
 		$admin_css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
 		$block_css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
