@@ -30,6 +30,7 @@ class WcForceAuthSmtpPlugins {
 		$known = array(
 			'wp-mail-smtp'                 => 'WP Mail SMTP',
 			'wp-mail-smtp-pro'             => 'WP Mail SMTP',
+			'wp-smtp'                      => 'WP SMTP',
 			'fluent-smtp'                  => 'Fluent SMTP',
 			'post-smtp'                    => 'Post SMTP',
 			'easy-wp-smtp'                 => 'Easy WP SMTP',

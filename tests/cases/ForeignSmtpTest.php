@@ -64,6 +64,14 @@ class ForeignSmtpTest extends WpTestCase {
 		$this->assertContains( 'Fluent SMTP', $names, 'Fluent SMTP is recognized' );
 	}
 
+	public function test_detects_the_wp_smtp_plugin_too(): void {
+		$this->activate( 'wp-smtp/wp-smtp.php' );
+
+		$names = implode( ',', array_column( WcForceAuthSmtpPlugins::detected(), 'name' ) );
+
+		$this->assertContains( 'WP SMTP', $names, 'WP SMTP (Solid Mail) is recognized' );
+	}
+
 	public function test_inactive_smtp_plugins_are_not_detected(): void {
 		$this->assertSame( array(), WcForceAuthSmtpPlugins::detected(), 'only active plugins count' );
 	}
