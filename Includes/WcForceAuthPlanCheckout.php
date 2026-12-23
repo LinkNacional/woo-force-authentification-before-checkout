@@ -69,6 +69,11 @@ class WcForceAuthPlanCheckout {
 	public const CHECKOUT_ACTION = 'https://cliente.linknacional.com.br/modules/addons/wpcheckoutsmtp/public/api/checkout/entry';
 
 	/**
+	 * Link Nacional account: the plan detail link after the purchase.
+	 */
+	public const DETAILS_URL = 'https://cliente.linknacional.com.br/';
+
+	/**
 	 * AJAX action that validates the e-mail before the confirmation step.
 	 */
 	public const AJAX_CHECK = 'wc_force_auth_plan_check_email';
@@ -1202,6 +1207,7 @@ class WcForceAuthPlanCheckout {
 			'cancelAction' => self::AJAX_CANCEL,
 			'cancelNonce'  => wp_create_nonce( self::AJAX_CANCEL ),
 			'chosen'       => self::chosen( $scope ),
+			'detailsUrl'   => self::DETAILS_URL,
 			'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
 			// The admin is already on the site and logged in: offer both values
 			// so the customer only confirms them.
@@ -1251,6 +1257,7 @@ class WcForceAuthPlanCheckout {
 				'activePlan'   => __( 'Active plan', 'woo-force-authentification-before-checkout' ),
 				'chosenPlan'   => __( 'Chosen plan', 'woo-force-authentification-before-checkout' ),
 				'cancelPlan'   => __( 'Cancel plan', 'woo-force-authentification-before-checkout' ),
+				'viewDetails'  => WcForceAuthSmtpCopy::view_details(),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
 				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),

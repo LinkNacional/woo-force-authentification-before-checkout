@@ -165,6 +165,15 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Label of the link that opens the Link Nacional account.
+	 *
+	 * @return string
+	 */
+	public static function view_details(): string {
+		return __( 'View details', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
 	 * Price period of a plan.
 	 *
 	 * @return string
@@ -252,6 +261,7 @@ class WcForceAuthSmtpCopy {
 			'chosenPlan'    => self::chosen_plan(),
 			'activePlan'    => self::active_plan(),
 			'cancelPlan'    => self::cancel_plan(),
+			'viewDetails'   => self::view_details(),
 			'perMonth'      => self::per_month(),
 			'perMonthMail'  => self::per_month_mail(),
 			'passwordKept'  => self::password_hint(),

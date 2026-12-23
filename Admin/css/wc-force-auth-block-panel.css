@@ -229,22 +229,29 @@
 	margin-top: 12px;
 }
 
-.wcfa-block-smtp__chosen {
+.wcfa-block-smtp__detail {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
-	margin-bottom: 10px;
-	padding: 8px 10px;
+	padding: 10px 12px;
 	border: 1px solid #0368bc;
 	border-radius: 8px;
 	background: #eaf3fb;
 }
 
-.wcfa-block-smtp__chosen-name {
+.wcfa-block-smtp__detail-name {
 	font-size: 12px;
 	font-weight: 600;
 	color: #172b45;
+}
+
+.wcfa-block-smtp__detail-link {
+	margin-left: auto;
+	font-size: 12px;
+	font-weight: 600;
+	color: #0368bc;
+	text-decoration: underline;
 }
 
 .wcfa-block-smtp__cancel {

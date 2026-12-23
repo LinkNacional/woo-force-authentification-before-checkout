@@ -1774,10 +1774,10 @@
 			chosen &&
 				el(
 					'div',
-					{ className: 'wcfa-block-smtp__chosen', 'data-wcfa-plan-chosen': '1' },
+					{ className: 'wcfa-block-smtp__detail', 'data-wcfa-plan-chosen': '1' },
 					el(
 						'span',
-						{ className: 'wcfa-block-smtp__chosen-name' },
+						{ className: 'wcfa-block-smtp__detail-name' },
 						( t.chosenPlan || '' ) +
 							( ( function () {
 								var found = plans.filter( function ( plan ) {
@@ -1786,6 +1786,17 @@
 
 								return found.length ? ': ' + ( found[ 0 ].name || found[ 0 ].badge || '' ) : '';
 							} )() )
+					),
+					el(
+						'a',
+						{
+							className: 'wcfa-block-smtp__detail-link',
+							href: flow.detailsUrl || 'https://cliente.linknacional.com.br/',
+							target: '_blank',
+							rel: 'noopener noreferrer',
+							'data-wcfa-plan-details': '1',
+						},
+						t.viewDetails || ''
 					),
 					el(
 						'button',
@@ -1798,6 +1809,7 @@
 						t.cancelPlan || ''
 					)
 				),
+			! chosen &&
 			el(
 				'div',
 				{ className: 'wcfa-block-smtp__plan-grid' },
