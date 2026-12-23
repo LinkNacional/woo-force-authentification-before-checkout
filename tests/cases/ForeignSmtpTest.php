@@ -72,6 +72,45 @@ class ForeignSmtpTest extends WpTestCase {
 		$this->assertContains( 'WP SMTP', $names, 'WP SMTP (Solid Mail) is recognized' );
 	}
 
+	public function test_detects_the_most_used_smtp_plugins(): void {
+		$expected = array(
+			'wp-mail-smtp/wp_mail_smtp.php'                    => 'WP Mail SMTP',
+			'fluent-smtp/fluent-smtp.php'                      => 'Fluent SMTP',
+			'easy-wp-smtp/easy-wp-smtp.php'                    => 'Easy WP SMTP',
+			'gosmtp/gosmtp.php'                                => 'GoSMTP',
+			'post-smtp/postman-smtp.php'                       => 'Post SMTP',
+			'wp-smtp/wp-smtp.php'                              => 'WP SMTP',
+			'smtp2go/smtp2go.php'                              => 'SMTP2GO',
+			'smtp-mailer/main.php'                             => 'SMTP Mailer',
+			'yaysmtp/yaysmtp.php'                              => 'YaySMTP',
+			'site-mailer/site-mailer.php'                      => 'Site Mailer',
+			'suremails/suremails.php'                          => 'SureMail',
+			'wp-mail-smtp-mailer/wp-mail-smtp-mailer.php'      => 'WP SMTP Mailer (SMTP7)',
+			'wp-ses/wp-ses.php'                                => 'WP Offload SES',
+			'gmail-smtp/gmail-smtp.php'                        => 'Gmail SMTP',
+			'zoho-mail/zoho-mail.php'                          => 'Zoho Mail',
+			'sendwp/sendwp.php'                                => 'SendWP',
+			'welcome-email-editor/welcome-email-editor.php'    => 'Swift SMTP',
+			'bit-smtp/bit-smtp.php'                            => 'Bit SMTP',
+			'smart-smtp/smart-smtp.php'                        => 'SmartSMTP',
+			'simple-smtp/simple-smtp.php'                      => 'Simple SMTP',
+			'icegram-mailer/icegram-mailer.php'                => 'Icegram Mailer',
+			'mailhawk/mailhawk.php'                            => 'MailHawk',
+			'bws-smtp/bws-smtp.php'                            => 'SMTP by BestWebSoft',
+			'meow-mailer/meow-mailer.php'                      => 'Meow Mailer',
+		);
+
+		foreach ( array_keys( $expected ) as $file ) {
+			$this->activate( $file );
+		}
+
+		$names = implode( ',', array_column( WcForceAuthSmtpPlugins::detected(), 'name' ) );
+
+		foreach ( array_unique( $expected ) as $name ) {
+			$this->assertContains( $name, $names, $name . ' is recognized' );
+		}
+	}
+
 	public function test_inactive_smtp_plugins_are_not_detected(): void {
 		$this->assertSame( array(), WcForceAuthSmtpPlugins::detected(), 'only active plugins count' );
 	}
