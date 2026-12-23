@@ -118,31 +118,30 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertSame( '', WcForceAuthPlanCheckout::sanitize_domain( '' ), 'empty is rejected' );
 	}
 
-	public function test_the_site_generates_its_own_key_so_the_purchase_always_starts(): void {
+	public function test_the_shared_server_key_is_used_instead_of_a_local_one(): void {
 		remove_all_filters( 'wc_force_auth_plan_key' );
-		delete_option( WcForceAuthPlanCheckout::KEY_OPTION );
+		update_option( WcForceAuthPlanCheckout::KEY_OPTION, str_repeat( 'ab', 32 ), false );
 
 		$email = $this->trackEmail( 'wcfa-plan-sitekey-' . uniqid() . '@wpengine.local' );
 
-		$this->assertNotEmpty( WcForceAuthPlanCheckout::encrypt_token( array( 'v' => 1 ) ), 'a token is issued without any configured key' );
-
-		$key = (string) get_option( WcForceAuthPlanCheckout::KEY_OPTION, '' );
-
-		$this->assertMatches( '/^[a-f0-9]{64}$/', $key, 'the generated key has 64 hex characters' );
+		$this->assertSame(
+			hex2bin( WcForceAuthPlanCheckout::PLAN_KEY ),
+			WcForceAuthPlanCheckout::token_key(),
+			'the shared server key wins over a locally stored option'
+		);
 
 		$validated = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site1.com.br', $email, 'Ana', 'Silva', 'BR' );
 
-		$this->assertTrue( ! empty( $validated['success'] ), 'the purchase starts with the key the site generated' );
+		$this->assertTrue( ! empty( $validated['success'] ), 'the purchase starts with the shared key' );
 
 		$token   = (string) ( $validated['token'] ?? '' );
 		$payload = WcForceAuthPlanCheckout::decrypt_token( $token );
 
 		$this->assertNotEmpty( $token, 'the checkout link carries a token' );
 		$this->assertSame( 'www.site1.com.br', (string) ( $payload['domain'] ?? '' ), 'the token holds the customer domain' );
-		$this->assertSame( $key, (string) get_option( WcForceAuthPlanCheckout::KEY_OPTION, '' ), 'the same key is reused instead of regenerating' );
 	}
 
-	public function test_both_dialogs_send_the_purchase_data_in_the_url_query(): void {
+	public function test_both_dialogs_post_the_purchase_data_in_the_form_body(): void {
 		$files = array(
 			'admin' => 'Admin/js/wc-force-auth-admin-smtp.js',
 			'block' => 'Admin/js/wc-force-auth-block-panel.js',
@@ -151,8 +150,9 @@ class PlanCheckoutTest extends WpTestCase {
 		foreach ( $files as $name => $path ) {
 			$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/' . $path );
 
-			$this->assertContains( 'function checkoutUrl', $js, $name . ' builds the checkout URL from the query contract' );
-			$this->assertContains( 'form.action = checkoutUrl(', $js, $name . ' posts to the URL carrying domain, email and token' );
+			$this->assertContains( 'function submitToAction', $js, $name . ' posts the form to the entry route' );
+			$this->assertContains( "form.method = 'POST'", $js, $name . ' builds a POST form' );
+			$this->assertContains( 'input.name = name', $js, $name . ' sends domain, email and token as hidden inputs' );
 		}
 	}
 
@@ -207,7 +207,7 @@ class PlanCheckoutTest extends WpTestCase {
 		$token  = (string) ( $result['token'] ?? '' );
 		$action = (string) ( $result['action'] ?? '' );
 
-		$this->assertSame( 'https://cliente.linknacional.com.br/solicitar/smtp/', $action, 'the form posts to the Link Nacional endpoint' );
+		$this->assertSame( 'https://cliente.linknacional.com.br/modules/addons/wpcheckoutsmtp/public/api/checkout/entry', $action, 'the form posts to the WHMCS entry route' );
 		$this->assertMatches( '/^[A-Za-z0-9_-]+$/', $token, 'the token is base64url without padding' );
 		$this->assertFalse( false !== strpos( $token, '=' ), 'the token carries no padding' );
 
@@ -932,8 +932,8 @@ class PlanCheckoutTest extends WpTestCase {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
-		$this->assertContains( "window.open('', 'wcfaPlanCheckout')", $admin, 'admin opens the new tab on the button click' );
-		$this->assertContains( "window.open( '', 'wcfaPlanCheckout' )", $block, 'block opens the new tab on the button click' );
+		$this->assertFalse( false !== strpos( $admin, "window.open('', 'wcfaPlanCheckout')" ), 'admin does not open a new tab on the button click' );
+		$this->assertFalse( false !== strpos( $block, "window.open( '', 'wcfaPlanCheckout' )" ), 'block does not open a new tab on the button click' );
 		$this->assertMatches( '/state\.step === \'country\'[\s\S]{0,400}state\.step = \'link\'/', $admin, 'admin advances to the final step without requesting the token' );
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
 	}

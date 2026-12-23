@@ -255,19 +255,6 @@
 		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
 	}
 
-	// The Link Nacional endpoint reads domain, email and token from the URL
-	// query, and compares domain/email with the signed payload.
-	function checkoutUrl(action, domain, email, token) {
-		var base = String(action || '');
-		var query = ['domain', 'email', 'token'].map(function (name) {
-			var value = name === 'token' ? token : (name === 'domain' ? domain : email);
-
-			return encodeURIComponent(name) + '=' + encodeURIComponent(String(value || ''));
-		}).join('&');
-
-		return base + (base.indexOf('?') === -1 ? '?' : '&') + query;
-	}
-
 	var watchTimer = null;
 	var CHECKOUT_KEY = 'wcfaPlanCheckoutUrl';
 
@@ -304,7 +291,7 @@
 		try {
 			var parsed = JSON.parse(raw);
 
-			return parsed && parsed.token ? parsed : null;
+			return parsed && parsed.productId ? parsed : null;
 		} catch (e) {
 			return null;
 		}
@@ -669,7 +656,7 @@
 
 		return (
 			summaryMarkup(i18n, cfg, state) +
-			'<form class="wcfa-plan-modal__form" data-field="checkout-form" method="POST" target="_blank" rel="noopener noreferrer">' +
+			'<form class="wcfa-plan-modal__form" data-field="checkout-form" method="POST" referrerpolicy="no-referrer">' +
 				'<input type="hidden" name="domain" />' +
 				'<input type="hidden" name="email" />' +
 				'<input type="hidden" name="token" />' +
@@ -697,8 +684,7 @@
 			firstName: '',
 			lastName: '',
 			country: String(cfg.country || '').toUpperCase(),
-			action: (stored && stored.action) || '',
-			token: (stored && stored.token) || '',
+			action: '',
 			busy: false,
 		};
 
@@ -784,10 +770,9 @@
 			if (state.step === 'link') {
 				var $form = $modal.find('[data-field="checkout-form"]');
 
-				$form.attr('action', checkoutUrl(state.action, state.domain, state.email, state.token));
+				$form.attr('action', state.action || '');
 				$form.find('[name="domain"]').val(state.domain);
 				$form.find('[name="email"]').val(state.email);
-				$form.find('[name="token"]').val(state.token);
 			}
 
 			$modal.find('.wcfa-plan-modal__error').text('');
@@ -848,13 +833,27 @@
 			});
 		}
 
-		function submitToAction(tabName) {
+		function submitToAction(payload) {
 			var form = document.createElement('form');
+			var fields = {
+				domain: payload.domain,
+				email: payload.email,
+				token: payload.token
+			};
 
 			form.method = 'POST';
-			form.action = checkoutUrl(state.action, state.domain, state.email, state.token);
-			form.target = tabName || 'wcfaPlanCheckout';
+			form.action = payload.action;
+			form.referrerPolicy = 'no-referrer';
 			form.style.display = 'none';
+
+			Object.keys(fields).forEach(function (name) {
+				var input = document.createElement('input');
+
+				input.type = 'hidden';
+				input.name = name;
+				input.value = String(fields[name] || '');
+				form.appendChild(input);
+			});
 
 			document.body.appendChild(form);
 			form.submit();
@@ -866,10 +865,8 @@
 			}, 100);
 
 			rememberCheckout({
-				action: state.action,
 				domain: state.domain,
 				email: state.email,
-				token: state.token,
 				productId: state.productId,
 				planName: state.planName,
 			});
@@ -903,9 +900,12 @@
 					state.domain = response.data.domain;
 				}
 
-				state.action = (response.data && response.data.action) || '';
-				state.token = (response.data && response.data.token) || '';
-				submitToAction('wcfaPlanCheckout');
+				submitToAction({
+					action: (response.data && response.data.action) || '',
+					domain: (response.data && response.data.domain) || state.domain,
+					email: state.email,
+					token: (response.data && response.data.token) || '',
+				});
 			});
 		}
 
@@ -943,16 +943,8 @@
 				return;
 			}
 
-			// The new tab is opened inside the click so the browser does not
-			// treat it as a popup; it receives the form POST once the token
-			// is ready.
-			window.open('', 'wcfaPlanCheckout');
-
-			if (state.token) {
-				submitToAction('wcfaPlanCheckout');
-				return;
-			}
-
+			// Each click issues a new token: the POST goes out in the same tab
+			// once the entry route and the token are ready.
 			validateEmail();
 		});
 

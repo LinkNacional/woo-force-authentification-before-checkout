@@ -163,6 +163,9 @@ abstract class WcForceAuthSettingsPage {
 			return;
 		}
 
+		// The screen carries the checkout token in its markup: never cached.
+		WcForceAuthPlanCheckout::send_no_store_header();
+
 		$this->enqueue_assets();
 
 		$form_fields  = $this->get_fields();

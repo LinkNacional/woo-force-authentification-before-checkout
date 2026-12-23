@@ -1114,31 +1114,6 @@
 	}
 
 	/**
-	 * Checkout URL carrying the signed purchase data in the query.
-	 *
-	 * The Link Nacional endpoint reads domain, email and token from the URL
-	 * query, and compares domain/email with the signed payload.
-	 *
-	 * @param {string} base   Endpoint URL.
-	 * @param {string} domain Customer domain.
-	 * @param {string} email  Customer e-mail.
-	 * @param {string} token  Encrypted token.
-	 * @return {string} URL.
-	 */
-	function checkoutUrl( base, domain, email, token ) {
-		var url = String( base || '' );
-		var query = [ 'domain', 'email', 'token' ]
-			.map( function ( name ) {
-				var value = 'token' === name ? token : ( 'domain' === name ? domain : email );
-
-				return encodeURIComponent( name ) + '=' + encodeURIComponent( String( value || '' ) );
-			} )
-			.join( '&' );
-
-		return url + ( -1 === url.indexOf( '?' ) ? '?' : '&' ) + query;
-	}
-
-	/**
 	 * The "Choose plan" multi-step dialog: identity, e-mail confirmation, domain,
 	 * country and the encrypted token form POST.
 	 *
@@ -1188,10 +1163,6 @@
 		var actionState = useState( '' );
 		var action = actionState[ 0 ];
 		var setAction = actionState[ 1 ];
-
-		var tokenState = useState( '' );
-		var token = tokenState[ 0 ];
-		var setToken = tokenState[ 1 ];
 
 		var errorState = useState( '' );
 		var error = errorState[ 0 ];
@@ -1284,13 +1255,27 @@
 			} );
 		}
 
-		function submitToAction( payload, tabName ) {
+		function submitToAction( payload ) {
 			var form = document.createElement( 'form' );
+			var fields = {
+				domain: payload.domain,
+				email: payload.email,
+				token: payload.token
+			};
 
 			form.method = 'POST';
-			form.action = checkoutUrl( payload.action, payload.domain, payload.email, payload.token );
-			form.target = tabName || 'wcfaPlanCheckout';
+			form.action = payload.action;
+			form.referrerPolicy = 'no-referrer';
 			form.style.display = 'none';
+
+			Object.keys( fields ).forEach( function ( name ) {
+				var input = document.createElement( 'input' );
+
+				input.type = 'hidden';
+				input.name = name;
+				input.value = String( fields[ name ] || '' );
+				form.appendChild( input );
+			} );
 
 			document.body.appendChild( form );
 			form.submit();
@@ -1319,13 +1304,12 @@
 				}
 
 				setAction( result.action || '' );
-				setToken( result.token || '' );
 				submitToAction( {
 					action: result.action || '',
 					domain: result.domain || domain,
 					email: email.trim(),
 					token: result.token || '',
-				}, 'wcfaPlanCheckout' );
+				} );
 			} );
 		}
 
@@ -1554,12 +1538,11 @@
 						className: 'wcfa-plan-modal__form',
 						'data-field': 'checkout-form',
 						method: 'POST',
-						action: checkoutUrl( action, domain, email.trim(), token ),
-						target: '_blank',
+						action: action,
+						referrerPolicy: 'no-referrer',
 					},
 					el( 'input', { type: 'hidden', name: 'domain', value: domain } ),
 					el( 'input', { type: 'hidden', name: 'email', value: email.trim() } ),
-					el( 'input', { type: 'hidden', name: 'token', value: token } ),
 					el(
 						'button',
 						{
@@ -1573,19 +1556,10 @@
 									return;
 								}
 
-								// Opened during the click so the browser allows the tab.
-								window.open( '', 'wcfaPlanCheckout' );
-
-								if ( ! token ) {
-									finish();
-								} else {
-									submitToAction( {
-										action: action,
-										domain: domain,
-										email: email.trim(),
-										token: token,
-									}, 'wcfaPlanCheckout' );
-								}
+								// Each click issues a new token: the POST goes out in
+								// the same tab once the entry route and the token
+								// are ready.
+								finish();
 
 								watchRequest( flow, watchContext, true, function ( state ) {
 									if ( ! state || ! state.active || watchTimer.current ) {
