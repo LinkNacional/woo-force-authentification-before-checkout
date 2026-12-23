@@ -4,7 +4,7 @@ msgstr ""
 "1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-"
 "authentification-before-checkout\n"
-"POT-Creation-Date: 2026-12-23T18:15:03+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:18:56+00:00\n"
 "PO-Revision-Date: 2026-10-02T19:55:45+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1081,23 +1081,23 @@ msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:571
 #: Includes/WcForceAuthPlanCheckout.php:619
-#: Includes/WcForceAuthPlanCheckout.php:1264
+#: Includes/WcForceAuthPlanCheckout.php:1265
 msgid "Enter your first and last name."
 msgstr "Informe seu nome e sobrenome."
 
 #: Includes/WcForceAuthPlanCheckout.php:578
 #: Includes/WcForceAuthPlanCheckout.php:633
-#: Includes/WcForceAuthPlanCheckout.php:1263
+#: Includes/WcForceAuthPlanCheckout.php:1264
 msgid "Enter a valid e-mail address."
 msgstr "Informe um e-mail válido."
 
 #: Includes/WcForceAuthPlanCheckout.php:626
-#: Includes/WcForceAuthPlanCheckout.php:1265
+#: Includes/WcForceAuthPlanCheckout.php:1266
 msgid "Select a valid country."
 msgstr "Selecione um país válido."
 
 #: Includes/WcForceAuthPlanCheckout.php:640
-#: Includes/WcForceAuthPlanCheckout.php:1262
+#: Includes/WcForceAuthPlanCheckout.php:1263
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr "Informe um domínio válido, por exemplo www.site.com.br."
 
@@ -1249,7 +1249,7 @@ msgstr "Plano escolhido"
 msgid "Cancel plan"
 msgstr "Cancelar plano"
 
-#: Includes/WcForceAuthPlanCheckout.php:1266
+#: Includes/WcForceAuthPlanCheckout.php:1267
 msgid "Could not complete the request. Please try again."
 msgstr "Não foi possível concluir a solicitação. Tente novamente."
 
@@ -1949,39 +1949,42 @@ msgid "Choose plan"
 msgstr "Escolher plano"
 
 #: Includes/WcForceAuthSmtpCopy.php:173
-#, fuzzy
 msgid "Show SMTP plans"
-msgstr "Ver planos de SMTP"
+msgstr "Mostrar planos de SMTP"
 
 #: Includes/WcForceAuthSmtpCopy.php:182
+msgid "Hide SMTP plans"
+msgstr "Ocultar planos de SMTP"
+
+#: Includes/WcForceAuthSmtpCopy.php:191
 msgid "View details"
 msgstr "Ver detalhes"
 
-#: Includes/WcForceAuthSmtpCopy.php:191
+#: Includes/WcForceAuthSmtpCopy.php:200
 msgid "/month"
 msgstr ""
 
-#: Includes/WcForceAuthSmtpCopy.php:200
+#: Includes/WcForceAuthSmtpCopy.php:209
 msgid "e-mails per month"
 msgstr ""
 
-#: Includes/WcForceAuthSmtpCopy.php:209
+#: Includes/WcForceAuthSmtpCopy.php:218
 msgid "Leave it empty to keep the saved password. It is never displayed again."
 msgstr ""
 
-#: Includes/WcForceAuthSmtpCopy.php:218
+#: Includes/WcForceAuthSmtpCopy.php:227
 msgid "Saved — leave empty to keep"
 msgstr ""
 
-#: Includes/WcForceAuthSmtpCopy.php:227
+#: Includes/WcForceAuthSmtpCopy.php:236
 msgid "Send test"
 msgstr "Enviar teste"
 
-#: Includes/WcForceAuthSmtpCopy.php:236
+#: Includes/WcForceAuthSmtpCopy.php:245
 msgid "The test uses the settings saved above, not what is on screen."
 msgstr ""
 
-#: Includes/WcForceAuthSmtpCopy.php:245
+#: Includes/WcForceAuthSmtpCopy.php:254
 msgid "Import Cloud SMTP"
 msgstr "Importar Cloud SMTP"
 

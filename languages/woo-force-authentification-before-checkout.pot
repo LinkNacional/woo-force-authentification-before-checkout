@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T18:15:03+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:18:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-force-authentification-before-checkout\n"
@@ -997,23 +997,23 @@ msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:571
 #: Includes/WcForceAuthPlanCheckout.php:619
-#: Includes/WcForceAuthPlanCheckout.php:1264
+#: Includes/WcForceAuthPlanCheckout.php:1265
 msgid "Enter your first and last name."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:578
 #: Includes/WcForceAuthPlanCheckout.php:633
-#: Includes/WcForceAuthPlanCheckout.php:1263
+#: Includes/WcForceAuthPlanCheckout.php:1264
 msgid "Enter a valid e-mail address."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:626
-#: Includes/WcForceAuthPlanCheckout.php:1265
+#: Includes/WcForceAuthPlanCheckout.php:1266
 msgid "Select a valid country."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:640
-#: Includes/WcForceAuthPlanCheckout.php:1262
+#: Includes/WcForceAuthPlanCheckout.php:1263
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr ""
 
@@ -1165,7 +1165,7 @@ msgstr ""
 msgid "Cancel plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1266
+#: Includes/WcForceAuthPlanCheckout.php:1267
 msgid "Could not complete the request. Please try again."
 msgstr ""
 
@@ -1747,33 +1747,37 @@ msgid "Show SMTP plans"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:182
-msgid "View details"
+msgid "Hide SMTP plans"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:191
-msgid "/month"
+msgid "View details"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:200
-msgid "e-mails per month"
+msgid "/month"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:209
-msgid "Leave it empty to keep the saved password. It is never displayed again."
+msgid "e-mails per month"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:218
-msgid "Saved — leave empty to keep"
+msgid "Leave it empty to keep the saved password. It is never displayed again."
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:227
-msgid "Send test"
+msgid "Saved — leave empty to keep"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:236
-msgid "The test uses the settings saved above, not what is on screen."
+msgid "Send test"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:245
+msgid "The test uses the settings saved above, not what is on screen."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:254
 msgid "Import Cloud SMTP"
 msgstr ""

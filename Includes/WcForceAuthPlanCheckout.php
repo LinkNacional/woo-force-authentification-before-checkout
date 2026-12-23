@@ -1259,6 +1259,7 @@ class WcForceAuthPlanCheckout {
 				'cancelPlan'   => __( 'Cancel plan', 'woo-force-authentification-before-checkout' ),
 				'viewDetails'  => WcForceAuthSmtpCopy::view_details(),
 				'switchPlans'  => WcForceAuthSmtpCopy::switch_plans(),
+				'switchPlansHide' => WcForceAuthSmtpCopy::hide_plans(),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
 				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),

@@ -80,6 +80,25 @@ class PlanSwitchTest extends WpTestCase {
 		$data = WcForceAuthPlanCheckout::script_data( 'store' );
 
 		$this->assertNotEmpty( $data['i18n']['switchPlans'] ?? '', 'the switch has a label in the payload' );
+		$this->assertNotEmpty( $data['i18n']['switchPlansHide'] ?? '', 'the switch has a label for the visible state' );
+	}
+
+	public function test_the_switch_label_flips_between_show_and_hide(): void {
+		$this->assertTrue(
+			method_exists( WcForceAuthSmtpCopy::class, 'hide_plans' ),
+			'the copy helper exposes the visible-state label'
+		);
+		$this->assertTrue(
+			WcForceAuthSmtpCopy::switch_plans() !== WcForceAuthSmtpCopy::hide_plans(),
+			'show and hide are different sentences'
+		);
+
+		$admin_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		foreach ( array( 'admin' => $admin_js, 'block' => $block_js ) as $name => $js ) {
+			$this->assertContains( 'switchPlansHide', $js, $name . ' reads the visible-state label' );
+		}
 	}
 
 	public function test_scripts_toggle_the_cards_and_never_call_cancel(): void {

@@ -1790,7 +1790,7 @@
 								setShowPlans( !! event.target.checked );
 							},
 						} ),
-						el( 'span', null, t.switchPlans || '' )
+						el( 'span', null, showPlans ? ( t.switchPlansHide || '' ) : ( t.switchPlans || '' ) )
 					)
 				),
 			( ! chosen || showPlans ) &&
