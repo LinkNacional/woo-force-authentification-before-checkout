@@ -642,14 +642,25 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		ob_start();
 		?>
 		<div class="wcfa-plans__detail" data-wcfa-plan-chosen<?php echo '' === $chosen_id ? ' hidden' : ''; ?>>
-			<span class="wcfa-plans__chosen-name" data-field="chosen-name"><?php echo esc_html( WcForceAuthSmtpCopy::chosen_plan() ); ?><?php echo '' !== (string) ( $chosen['name'] ?? '' ) ? ': ' . esc_html( (string) $chosen['name'] ) : ''; ?></span>
-			<a class="wcfa-plans__details-link" data-wcfa-plan-details href="<?php echo esc_url( WcForceAuthPlanCheckout::DETAILS_URL ); ?>" target="_blank" rel="noopener noreferrer">
-				<?php echo esc_html( WcForceAuthSmtpCopy::view_details() ); ?>
-			</a>
-			<span class="wcfa-plans__sep" aria-hidden="true">|</span>
-			<button type="button" class="wcfa-plans__switch" data-wcfa-plan-switch>
-				<?php echo esc_html( WcForceAuthSmtpCopy::switch_plans() ); ?>
-			</button>
+			<div class="wcfa-plans__detail-head">
+				<span class="wcfa-plans__chosen-name" data-field="chosen-name"><?php echo esc_html( WcForceAuthSmtpCopy::chosen_plan() ); ?><?php echo '' !== (string) ( $chosen['name'] ?? '' ) ? ': ' . esc_html( (string) $chosen['name'] ) : ''; ?></span>
+				<a class="wcfa-plans__details-link" data-wcfa-plan-details href="<?php echo esc_url( WcForceAuthPlanCheckout::DETAILS_URL ); ?>" target="_blank" rel="noopener noreferrer">
+					<?php echo esc_html( WcForceAuthSmtpCopy::view_details() ); ?>
+				</a>
+				<span class="wcfa-plans__sep" aria-hidden="true">|</span>
+				<button type="button" class="wcfa-plans__switch" data-wcfa-plan-switch>
+					<?php echo esc_html( WcForceAuthSmtpCopy::switch_plans() ); ?>
+				</button>
+			</div>
+			<?php $chosen_country = strtoupper( (string) ( $chosen['country'] ?? '' ) ); ?>
+			<?php $countries      = WcForceAuthPlanCheckout::countries(); ?>
+			<div class="wcfa-plans__fields">
+				<span class="wcfa-plans__field" data-field="chosen-firstname"><?php echo esc_html( (string) ( $chosen['firstname'] ?? '' ) ); ?></span>
+				<span class="wcfa-plans__field" data-field="chosen-lastname"><?php echo esc_html( (string) ( $chosen['lastname'] ?? '' ) ); ?></span>
+				<span class="wcfa-plans__field" data-field="chosen-email"><?php echo esc_html( (string) ( $chosen['email'] ?? '' ) ); ?></span>
+				<span class="wcfa-plans__field" data-field="chosen-domain"><?php echo esc_html( (string) ( $chosen['domain'] ?? '' ) ); ?></span>
+				<span class="wcfa-plans__field" data-field="chosen-country"><?php echo esc_html( (string) ( $countries[ $chosen_country ] ?? $chosen_country ) ); ?></span>
+			</div>
 		</div>
 		<div class="wcfa-plans"<?php echo '' !== $chosen_id ? ' hidden' : ''; ?>>
 			<?php foreach ( $plans as $plan ) : ?>

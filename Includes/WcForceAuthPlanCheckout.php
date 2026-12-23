@@ -690,6 +690,11 @@ class WcForceAuthPlanCheckout {
 				'product_id' => $pid,
 				'pid'        => $pid_int,
 				'name'       => (string) ( $plan['name'] ?? '' ),
+				'firstname'  => $first_name,
+				'lastname'   => $last_name,
+				'email'      => $email,
+				'domain'     => $domain,
+				'country'    => $country,
 				'chosen_at'  => $now,
 			),
 			false

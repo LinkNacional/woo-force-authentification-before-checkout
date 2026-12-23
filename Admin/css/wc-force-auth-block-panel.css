@@ -231,6 +231,7 @@
 
 .wcfa-block-smtp__detail {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
@@ -238,6 +239,19 @@
 	border: 1px solid #0368bc;
 	border-radius: 8px;
 	background: #eaf3fb;
+}
+
+.wcfa-block-smtp__fields {
+	display: flex;
+	flex-basis: 100%;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	font-size: 11px;
+	color: #475569;
+}
+
+.wcfa-block-smtp__field {
+	line-height: 1.4;
 }
 
 .wcfa-block-smtp__detail-name {

@@ -872,21 +872,30 @@
 				planName: state.planName,
 			});
 			setReopenVisible(true);
-			markChosen(state.productId, state.planName);
+			markChosen(state.productId, state.planName, state);
 			watchStart(cfg, 'store');
 			closeModal($modal);
 		}
 
-		function markChosen(productId, planName) {
+		function markChosen(productId, planName, data) {
 			var $bar = $('.wcfa-plans__detail, [data-wcfa-plan-chosen]');
 			var $cards = $('.wcfa-plans');
+			var info = data || {};
 
 			if (!$bar.length) {
 				return;
 			}
 
 			if (productId) {
+				var countries = cfg.countries || {};
+				var country = String(info.country || '').toUpperCase();
+
 				$bar.find('[data-field="chosen-name"]').text((cfg.i18n && cfg.i18n.chosenPlan ? cfg.i18n.chosenPlan : '') + (planName ? ': ' + planName : ''));
+				$bar.find('[data-field="chosen-firstname"]').text(info.firstName || '');
+				$bar.find('[data-field="chosen-lastname"]').text(info.lastName || '');
+				$bar.find('[data-field="chosen-email"]').text(info.email || '');
+				$bar.find('[data-field="chosen-domain"]').text(info.domain || '');
+				$bar.find('[data-field="chosen-country"]').text(countries[country] || country);
 				$bar.prop('hidden', false);
 				$bar.find('[data-wcfa-plan-switch]').text(cfg.i18n && cfg.i18n.switchPlans ? cfg.i18n.switchPlans : '');
 				$cards.prop('hidden', true);

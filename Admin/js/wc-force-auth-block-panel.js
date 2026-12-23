@@ -1307,7 +1307,13 @@
 				setAction( result.action || '' );
 
 				if ( props.onStarted ) {
-					props.onStarted( props.planId );
+					props.onStarted( props.planId, {
+						firstname: String( firstName || '' ).trim(),
+						lastname: String( lastName || '' ).trim(),
+						email: email.trim(),
+						domain: result.domain || domain,
+						country: String( country || '' ).trim().toUpperCase(),
+					} );
 				}
 
 				submitToAction( {
@@ -1738,6 +1744,10 @@
 		var chosen = chosenState[ 0 ];
 		var setChosen = chosenState[ 1 ];
 
+		var chosenInfoState = useState( flow.chosen || {} );
+		var chosenInfo = chosenInfoState[ 0 ];
+		var setChosenInfo = chosenInfoState[ 1 ];
+
 		// The switch only reveals the cards; the chosen plan stays stored.
 		var showState = useState( false );
 		var showPlans = showState[ 0 ];
@@ -1791,6 +1801,28 @@
 							},
 						},
 						showPlans ? ( t.switchPlansHide || '' ) : ( t.switchPlans || '' )
+					),
+					el(
+						'div',
+						{ className: 'wcfa-block-smtp__fields' },
+						( function () {
+							var countries = flow.countries || {};
+							var code = String( chosenInfo.country || '' ).toUpperCase();
+
+							return [
+								[ 'chosen-firstname', chosenInfo.firstname ],
+								[ 'chosen-lastname', chosenInfo.lastname ],
+								[ 'chosen-email', chosenInfo.email ],
+								[ 'chosen-domain', chosenInfo.domain ],
+								[ 'chosen-country', countries[ code ] || code ],
+							].map( function ( pair ) {
+								return el(
+									'span',
+									{ key: pair[ 0 ], className: 'wcfa-block-smtp__field', 'data-field': pair[ 0 ] },
+									String( pair[ 1 ] || '' )
+								);
+							} );
+						} )()
 					)
 				),
 			( ! chosen || showPlans ) &&
@@ -1854,8 +1886,9 @@
 
 						return chosen.length ? chosen[ 0 ].name || chosen[ 0 ].badge || '' : '';
 					} )(),
-					onStarted: function ( productId ) {
+					onStarted: function ( productId, info ) {
 						setChosen( String( productId || '' ) );
+						setChosenInfo( info || {} );
 					},
 					onClose: function () {
 						setActive( null );
