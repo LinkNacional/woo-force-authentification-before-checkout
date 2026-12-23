@@ -15,10 +15,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-/**
- * Delete the plugin's option rows, by prefix.
- */
-function wc_force_auth_uninstall_options() {
+( static function () {
 	global $wpdb;
 
 	$prefixes = array(
@@ -40,6 +37,4 @@ function wc_force_auth_uninstall_options() {
 			delete_option( $name );
 		}
 	}
-}
-
-wc_force_auth_uninstall_options();
+} )();
