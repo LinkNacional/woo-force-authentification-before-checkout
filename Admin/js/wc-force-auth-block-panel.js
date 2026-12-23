@@ -1809,7 +1809,8 @@
 							className:
 								'wcfa-block-smtp__plan' +
 								( plan.featured ? ' is-featured' : '' ) +
-								( String( plan.product_id || '' ) === String( chosen ) ? ' wcfa-plan--chosen' : '' ),
+								( String( plan.product_id || '' ) === String( chosen ) ? ' wcfa-plan--chosen' : '' ) +
+								( chosen && String( plan.product_id || '' ) !== String( chosen ) ? ' wcfa-plan--locked' : '' ),
 						},
 						el( 'span', { className: 'wcfa-block-smtp__plan-badge' }, plan.badge || plan.name ),
 						el(
@@ -1841,6 +1842,7 @@
 								className: 'wcfa-block-smtp__plan-cta',
 								'data-wcfa-plan-cta': '1',
 								'data-plan-id': String( plan.product_id || '' ),
+								disabled: !! chosen && String( plan.product_id || '' ) !== String( chosen ),
 								onClick: function () {
 									setActive( String( plan.product_id || '' ) );
 								},

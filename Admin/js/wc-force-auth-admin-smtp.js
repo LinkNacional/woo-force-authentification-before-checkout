@@ -878,10 +878,16 @@
 		}
 
 		function markChosen(productId, planName) {
-			$('[data-wcfa-plan-cta]').each(function () {
-				var $card = $(this).closest('.wcfa-plan');
+			var hasChoice = !!productId;
 
-				$card.toggleClass('wcfa-plan--chosen', String($(this).data('plan-id')) === String(productId));
+			$('[data-wcfa-plan-cta]').each(function () {
+				var $cta = $(this);
+				var $card = $cta.closest('.wcfa-plan');
+				var isChosen = hasChoice && String($cta.data('plan-id')) === String(productId);
+
+				$card.toggleClass('wcfa-plan--chosen', isChosen);
+				$card.toggleClass('wcfa-plan--locked', hasChoice && !isChosen);
+				$cta.prop('disabled', hasChoice && !isChosen);
 			});
 
 			var $bar = $('[data-wcfa-plan-chosen]');
@@ -1062,7 +1068,8 @@
 				return;
 			}
 
-			$('.wcfa-plan').removeClass('wcfa-plan--chosen');
+			$('.wcfa-plan').removeClass('wcfa-plan--chosen').removeClass('wcfa-plan--locked');
+			$('[data-wcfa-plan-cta]').prop('disabled', false);
 			$('[data-wcfa-plan-chosen]').prop('hidden', true);
 			rememberCheckout('');
 			setReopenVisible(false);

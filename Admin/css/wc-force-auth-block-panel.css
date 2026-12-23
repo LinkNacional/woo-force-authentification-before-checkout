@@ -260,7 +260,81 @@
 
 .wcfa-block-smtp__plan.wcfa-plan--chosen {
 	border-color: #0368bc;
+	background: #0368bc;
+	color: #fff;
 	box-shadow: 0 0 0 2px #0368bc;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-badge {
+	background: #fff;
+	color: #0368bc;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-volume,
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-price {
+	color: #fff;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-volume span,
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-price span {
+	color: #dce8f6;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-features {
+	border-top-color: rgba(255, 255, 255, 0.35);
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-features li {
+	color: #fff;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-features li::before {
+	background: #fff;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--chosen .wcfa-block-smtp__plan-cta {
+	background: #fff;
+	color: #0368bc;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked {
+	border-color: #e3e7ed;
+	background: #f1f3f6;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-badge {
+	background: #e3e7ed;
+	color: #94a3b8;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-volume,
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-price {
+	color: #94a3b8;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-volume span,
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-price span {
+	color: #a5b3c4;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-features {
+	border-top-color: #dfe3ea;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-features li {
+	color: #94a3b8;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-features li::before {
+	background: #cbd5e1;
+}
+
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-cta,
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-cta:hover,
+.wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-cta:focus {
+	background: #e4e7ec;
+	color: #94a3b8;
+	cursor: not-allowed;
 }
 
 .wcfa-block-smtp__plans {
@@ -760,4 +834,56 @@ select.wcfa-plan-modal__input {
 	font-size: 12px;
 	text-decoration: underline;
 	cursor: pointer;
+}
+
+/* Cascade guard: the middle card is `is-featured` by default, and those rules
+   are declared later in this file. A locked or chosen card must win over the
+   featured paint while a plan is chosen. */
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked {
+	border-color: #e3e7ed;
+	background: #f1f3f6;
+	color: #64748b;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-badge {
+	background: #e3e7ed;
+	color: #94a3b8;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-volume,
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-price {
+	color: #94a3b8;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-volume span,
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-price span {
+	color: #a5b3c4;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-features {
+	border-top-color: #dfe3ea;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-features li {
+	color: #94a3b8;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-features li::before {
+	background: #cbd5e1;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-cta,
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-cta:hover,
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--locked .wcfa-block-smtp__plan-cta:focus {
+	border-color: #e4e7ec;
+	background: #e4e7ec;
+	color: #94a3b8;
+	cursor: not-allowed;
+}
+
+.wcfa-block-smtp__plan.is-featured.wcfa-plan--chosen {
+	border-color: #0368bc;
+	background: #0368bc;
+	color: #fff;
 }

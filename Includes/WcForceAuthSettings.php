@@ -649,7 +649,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		</div>
 		<div class="wcfa-plans">
 			<?php foreach ( $plans as $plan ) : ?>
-				<div class="wcfa-plan<?php echo ! empty( $plan['featured'] ) ? ' wcfa-plan--featured' : ''; ?><?php echo (string) $plan['product_id'] === $chosen_id ? ' wcfa-plan--chosen' : ''; ?>">
+				<div class="wcfa-plan<?php echo ! empty( $plan['featured'] ) ? ' wcfa-plan--featured' : ''; ?><?php echo (string) $plan['product_id'] === $chosen_id ? ' wcfa-plan--chosen' : ''; ?><?php echo '' !== $chosen_id && (string) $plan['product_id'] !== $chosen_id ? ' wcfa-plan--locked' : ''; ?>">
 					<span class="wcfa-plan__badge"><?php echo esc_html( ! empty( $plan['badge'] ) ? $plan['badge'] : $plan['name'] ); ?></span>
 					<p class="wcfa-plan__volume"><?php echo esc_html( $plan['volume'] ); ?><span class="wcfa-plan__unit"><?php echo esc_html( WcForceAuthSmtpCopy::per_month_mail() ); ?></span></p>
 					<p class="wcfa-plan__price"><?php echo esc_html( $plan['price'] ); ?><span class="wcfa-plan__period"><?php echo esc_html( WcForceAuthSmtpCopy::per_month() ); ?></span></p>
@@ -658,7 +658,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 							<li><?php echo esc_html( $feature ); ?></li>
 						<?php endforeach; ?>
 					</ul>
-					<button type="button" class="wcfa-plan__cta" data-wcfa-plan-cta data-plan-id="<?php echo esc_attr( $plan['product_id'] ); ?>" data-plan-name="<?php echo esc_attr( $plan['name'] ); ?>">
+					<button type="button" class="wcfa-plan__cta" data-wcfa-plan-cta data-plan-id="<?php echo esc_attr( $plan['product_id'] ); ?>" data-plan-name="<?php echo esc_attr( $plan['name'] ); ?>"<?php echo '' !== $chosen_id && (string) $plan['product_id'] !== $chosen_id ? ' disabled' : ''; ?>>
 						<?php echo esc_html( WcForceAuthSmtpCopy::choose_plan() ); ?>
 					</button>
 				</div>
