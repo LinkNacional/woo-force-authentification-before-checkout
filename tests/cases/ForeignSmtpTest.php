@@ -9,6 +9,7 @@ use Lkn\WcForceAuth\Includes\WcForceAuthOtp;
 use Lkn\WcForceAuth\Includes\WcForceAuthSettings;
 use Lkn\WcForceAuth\Includes\WcForceAuthSmtpCopy;
 use Lkn\WcForceAuth\Includes\WcForceAuthSmtpMailer;
+use Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout;
 use Lkn\WcForceAuth\Includes\WcForceAuthSmtpPlugins;
 use WcfaTests\Lib\Wp;
 use WcfaTests\Lib\WpTestCase;
@@ -25,6 +26,9 @@ class ForeignSmtpTest extends WpTestCase {
 	/** @var array<int|string,mixed> */
 	private $plugins_backup = array();
 
+	/** @var string[] Stub plugin files created to simulate an installed plugin. */
+	private $created_files = array();
+
 	public function setUp(): void {
 		parent::setUp();
 		$this->plugins_backup = (array) get_option( 'active_plugins', array() );
@@ -32,10 +36,54 @@ class ForeignSmtpTest extends WpTestCase {
 
 	public function tearDown(): void {
 		update_option( 'active_plugins', $this->plugins_backup );
+
+		foreach ( $this->created_files as $file ) {
+			if ( file_exists( $file ) ) {
+				unlink( $file );
+			}
+
+			$dir = dirname( $file );
+
+			// Only removes a folder the test itself created and left empty.
+			if ( is_dir( $dir ) && 0 === count( scandir( $dir ) ) - 2 ) {
+				rmdir( $dir );
+			}
+		}
+
+		$this->created_files = array();
 		parent::tearDown();
 	}
 
+	/**
+	 * Simulates a plugin that is installed (file on disk) and active.
+	 *
+	 * @param string $plugin Plugin basename, e.g. wp-mail-smtp/wp_mail_smtp.php.
+	 */
 	private function activate( string $plugin ): void {
+		$active = (array) get_option( 'active_plugins', array() );
+		$active[] = $plugin;
+		update_option( 'active_plugins', array_values( array_unique( $active ) ) );
+
+		$path = WP_PLUGIN_DIR . '/' . $plugin;
+
+		if ( ! file_exists( $path ) ) {
+			if ( ! is_dir( dirname( $path ) ) ) {
+				mkdir( dirname( $path ), 0777, true );
+			}
+			file_put_contents( $path, "<?php
+// test stub
+" );
+			$this->created_files[] = $path;
+		}
+	}
+
+	/**
+	 * Simulates a plugin that is active in the option but has no files (removed
+	 * from disk without deactivating): it must not count as installed.
+	 *
+	 * @param string $plugin Plugin basename.
+	 */
+	private function activate_ghost( string $plugin ): void {
 		$active = (array) get_option( 'active_plugins', array() );
 		$active[] = $plugin;
 		update_option( 'active_plugins', array_values( array_unique( $active ) ) );
@@ -109,6 +157,43 @@ class ForeignSmtpTest extends WpTestCase {
 		foreach ( array_unique( $expected ) as $name ) {
 			$this->assertContains( $name, $names, $name . ' is recognized' );
 		}
+	}
+
+	public function test_a_plugin_without_files_is_not_detected(): void {
+		$this->activate_ghost( 'wp-mail-smtp/wp_mail_smtp.php' );
+
+		$this->assertSame( array(), WcForceAuthSmtpPlugins::detected(), 'an active entry without plugin files does not count' );
+	}
+
+	public function test_validate_email_refuses_to_issue_a_token_when_a_foreign_smtp_plugin_is_active(): void {
+		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
+		delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
+
+		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site9.com.br', 'wcfa-foreign@wpengine.local', 'Ana', 'Silva', 'BR' );
+
+		$this->assertFalse( ! empty( $result['success'] ), 'no token is issued while another SMTP plugin owns delivery' );
+		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'no token is stored' );
+	}
+
+	public function test_rest_route_refuses_credentials_when_a_foreign_smtp_plugin_is_active(): void {
+		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
+
+		$response = Wp::rest(
+			'/plan-token',
+			array(
+				'token'         => str_repeat( 'a', 40 ),
+				'domain'        => 'www.site10.com.br',
+				'email'         => 'wcfa-foreign2@wpengine.local',
+				'product_id'    => '51920',
+				'smtp_host'     => 'smtp.evil.test',
+				'smtp_user'     => 'u@evil.test',
+				'smtp_password' => 'secret',
+				'smtp_port'     => '465',
+			)
+		);
+
+		$this->assertFalse( 200 === $response->get_status(), 'the route refuses while another SMTP plugin is active' );
+		$this->assertSame( '', (string) get_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_host', '' ), 'no host is written' );
 	}
 
 	public function test_inactive_smtp_plugins_are_not_detected(): void {

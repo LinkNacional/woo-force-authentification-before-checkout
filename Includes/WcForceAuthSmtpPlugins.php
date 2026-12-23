@@ -116,6 +116,12 @@ class WcForceAuthSmtpPlugins {
 				continue;
 			}
 
+			// Installed AND active: an entry left in the option without the
+			// plugin files on disk is not a plugin that can deliver anything.
+			if ( ! file_exists( WP_PLUGIN_DIR . '/' . $file ) ) {
+				continue;
+			}
+
 			$detected[] = array(
 				'file' => $file,
 				'name' => (string) $known[ $folder ],
