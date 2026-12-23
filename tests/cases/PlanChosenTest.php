@@ -165,8 +165,8 @@ class PlanChosenTest extends WpTestCase {
 
 		wp_set_current_user( 0 );
 
-		$this->assertContains( 'wcfa-plan--chosen', $html, 'the chosen card is marked' );
 		$this->assertContains( 'data-wcfa-plan-chosen', $html, 'the cards block has the chosen state holder' );
+		$this->assertNotContains( 'wcfa-plan--chosen', $html, 'the cards are not repainted by the choice' );
 		$this->assertContains( 'data-wcfa-plan-switch', $html, 'the switch sits above the cards' );
 		$this->assertTrue(
 			strpos( $html, 'data-wcfa-plan-switch' ) < strpos( $html, 'class="wcfa-plans"' ),
@@ -204,7 +204,7 @@ class PlanChosenTest extends WpTestCase {
 			);
 			$this->assertContains( 'data-wcfa-plan-switch', $js, $name . ' wires the cards switch' );
 			$this->assertNotContains( 'data-wcfa-plan-cancel', $js, $name . ' has no cancel button left' );
-			$this->assertContains( 'wcfa-plan--chosen', $js, $name . ' marks the chosen card' );
+			$this->assertNotContains( 'wcfa-plan--chosen', $js, $name . ' no longer marks a chosen card' );
 		}
 	}
 }

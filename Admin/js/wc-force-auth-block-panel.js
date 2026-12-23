@@ -1768,7 +1768,6 @@
 								return found.length ? ': ' + ( found[ 0 ].name || found[ 0 ].badge || '' ) : '';
 							} )() )
 					),
-					el( 'span', { className: 'wcfa-block-smtp__sep', 'aria-hidden': 'true' }, '|' ),
 					el(
 						'a',
 						{
@@ -1803,11 +1802,7 @@
 						'div',
 						{
 							key: i,
-							className:
-								'wcfa-block-smtp__plan' +
-								( plan.featured ? ' is-featured' : '' ) +
-								( String( plan.product_id || '' ) === String( chosen ) ? ' wcfa-plan--chosen' : '' ) +
-								( chosen && String( plan.product_id || '' ) !== String( chosen ) ? ' wcfa-plan--locked' : '' ),
+							className: 'wcfa-block-smtp__plan' + ( plan.featured ? ' is-featured' : '' ),
 						},
 						el( 'span', { className: 'wcfa-block-smtp__plan-badge' }, plan.badge || plan.name ),
 						el(
@@ -1839,12 +1834,11 @@
 								className: 'wcfa-block-smtp__plan-cta',
 								'data-wcfa-plan-cta': '1',
 								'data-plan-id': String( plan.product_id || '' ),
-								disabled: !! chosen,
 								onClick: function () {
 									setActive( String( plan.product_id || '' ) );
 								},
 							},
-							String( plan.product_id || '' ) === String( chosen ) ? t.activePlan : t.choosePlan
+							t.choosePlan
 						)
 					);
 				} )

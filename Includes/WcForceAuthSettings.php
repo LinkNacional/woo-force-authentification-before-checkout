@@ -643,7 +643,6 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		?>
 		<div class="wcfa-plans__detail" data-wcfa-plan-chosen<?php echo '' === $chosen_id ? ' hidden' : ''; ?>>
 			<span class="wcfa-plans__chosen-name" data-field="chosen-name"><?php echo esc_html( WcForceAuthSmtpCopy::chosen_plan() ); ?><?php echo '' !== (string) ( $chosen['name'] ?? '' ) ? ': ' . esc_html( (string) $chosen['name'] ) : ''; ?></span>
-			<span class="wcfa-plans__sep" aria-hidden="true">|</span>
 			<a class="wcfa-plans__details-link" data-wcfa-plan-details href="<?php echo esc_url( WcForceAuthPlanCheckout::DETAILS_URL ); ?>" target="_blank" rel="noopener noreferrer">
 				<?php echo esc_html( WcForceAuthSmtpCopy::view_details() ); ?>
 			</a>
@@ -654,7 +653,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		</div>
 		<div class="wcfa-plans"<?php echo '' !== $chosen_id ? ' hidden' : ''; ?>>
 			<?php foreach ( $plans as $plan ) : ?>
-				<div class="wcfa-plan<?php echo ! empty( $plan['featured'] ) ? ' wcfa-plan--featured' : ''; ?><?php echo (string) $plan['product_id'] === $chosen_id ? ' wcfa-plan--chosen' : ''; ?><?php echo '' !== $chosen_id && (string) $plan['product_id'] !== $chosen_id ? ' wcfa-plan--locked' : ''; ?>">
+				<div class="wcfa-plan<?php echo ! empty( $plan['featured'] ) ? ' wcfa-plan--featured' : ''; ?>">
 					<span class="wcfa-plan__badge"><?php echo esc_html( ! empty( $plan['badge'] ) ? $plan['badge'] : $plan['name'] ); ?></span>
 					<p class="wcfa-plan__volume"><?php echo esc_html( $plan['volume'] ); ?><span class="wcfa-plan__unit"><?php echo esc_html( WcForceAuthSmtpCopy::per_month_mail() ); ?></span></p>
 					<p class="wcfa-plan__price"><?php echo esc_html( $plan['price'] ); ?><span class="wcfa-plan__period"><?php echo esc_html( WcForceAuthSmtpCopy::per_month() ); ?></span></p>
@@ -663,8 +662,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 							<li><?php echo esc_html( $feature ); ?></li>
 						<?php endforeach; ?>
 					</ul>
-					<button type="button" class="wcfa-plan__cta" data-wcfa-plan-cta data-plan-id="<?php echo esc_attr( $plan['product_id'] ); ?>" data-plan-name="<?php echo esc_attr( $plan['name'] ); ?>"<?php echo '' !== $chosen_id ? ' disabled' : ''; ?>>
-						<?php echo esc_html( (string) $plan['product_id'] === $chosen_id ? WcForceAuthSmtpCopy::active_plan() : WcForceAuthSmtpCopy::choose_plan() ); ?>
+					<button type="button" class="wcfa-plan__cta" data-wcfa-plan-cta data-plan-id="<?php echo esc_attr( $plan['product_id'] ); ?>" data-plan-name="<?php echo esc_attr( $plan['name'] ); ?>">
+						<?php echo esc_html( WcForceAuthSmtpCopy::choose_plan() ); ?>
 					</button>
 				</div>
 			<?php endforeach; ?>

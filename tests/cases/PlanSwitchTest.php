@@ -115,7 +115,7 @@ class PlanSwitchTest extends WpTestCase {
 		$block_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
 		$this->assertContains( 'wcfa-block-smtp__sep', $block_js, 'block renders the detail separators' );
-		$this->assertSame( 2, substr_count( $block_js, "'wcfa-block-smtp__sep'" ), 'two bars separate the three items' );
+		$this->assertSame( 1, substr_count( $block_js, "'wcfa-block-smtp__sep'" ), 'one bar separates the link and the switch' );
 	}
 
 	public function test_styles_exist_for_the_switch_on_both_surfaces(): void {

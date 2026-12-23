@@ -878,19 +878,6 @@
 		}
 
 		function markChosen(productId, planName) {
-			var hasChoice = !!productId;
-
-			$('[data-wcfa-plan-cta]').each(function () {
-				var $cta = $(this);
-				var $card = $cta.closest('.wcfa-plan');
-				var isChosen = hasChoice && String($cta.data('plan-id')) === String(productId);
-
-				$card.toggleClass('wcfa-plan--chosen', isChosen);
-				$card.toggleClass('wcfa-plan--locked', hasChoice && !isChosen);
-				$cta.prop('disabled', hasChoice);
-				$cta.text(isChosen ? (cfg.i18n && cfg.i18n.activePlan ? cfg.i18n.activePlan : '') : (cfg.i18n && cfg.i18n.choosePlan ? cfg.i18n.choosePlan : ''));
-			});
-
 			var $bar = $('.wcfa-plans__detail, [data-wcfa-plan-chosen]');
 			var $cards = $('.wcfa-plans');
 
