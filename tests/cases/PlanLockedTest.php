@@ -156,6 +156,24 @@ class PlanLockedTest extends WpTestCase {
 		);
 	}
 
+	public function test_the_admin_stylesheet_is_cache_busted_by_the_file_mtime(): void {
+		wp_set_current_user( 1 );
+		$settings = new WcForceAuthSettings( 'woo-force', '1.7.0' );
+		$settings->enqueue_assets();
+
+		$registered = wp_styles()->registered;
+
+		$this->assertTrue( isset( $registered['wc-force-auth-admin-settings'] ), 'the settings stylesheet is enqueued' );
+
+		$file = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css';
+
+		$this->assertSame(
+			(string) filemtime( $file ),
+			(string) $registered['wc-force-auth-admin-settings']->ver,
+			'the stylesheet version follows the file, so a new build is never served from cache'
+		);
+	}
+
 	public function test_scripts_toggle_the_lock_with_the_choice(): void {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );

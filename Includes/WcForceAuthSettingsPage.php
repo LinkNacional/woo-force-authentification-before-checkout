@@ -223,11 +223,17 @@ abstract class WcForceAuthSettingsPage {
 			WcForceAuthOtp::SWEETALERT_VERSION
 		);
 
+		// The plugin version does not change between commits, so the stylesheet
+		// would be served stale to every browser that already loaded the screen
+		// once. The file's own timestamp follows the build: a new file is
+		// always a new URL.
+		$settings_css_file = WC_FORCE_AUTH_DIR . 'Admin/css/wc-force-auth-admin-settings.css';
+
 		wp_enqueue_style(
 			'wc-force-auth-admin-settings',
 			WC_FORCE_AUTH_URL . 'Admin/css/wc-force-auth-admin-settings.css',
 			array( 'wc-force-auth-sweetalert2' ),
-			WC_FORCE_AUTH_VERSION
+			is_file( $settings_css_file ) ? (string) filemtime( $settings_css_file ) : WC_FORCE_AUTH_VERSION
 		);
 
 		wp_enqueue_style(
