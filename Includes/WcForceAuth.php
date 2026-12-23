@@ -93,8 +93,9 @@ class WcForceAuth {
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthSettings::AJAX_ACTION, $settings, 'ajax_save_settings' );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthSettings::AJAX_TEST_ACTION, $settings, 'ajax_test_email' );
 
-		// Authenticated SMTP for the OTP e-mail only: the mailer stays idle for
-		// every other message the store sends.
+		// Authenticated SMTP for the whole site's mail (once chosen): the mailer
+		// applies the store's credentials to every wp_mail() call, and steps
+		// aside when another SMTP plugin already delivers.
 		WcForceAuthSmtpMailer::instance()->register();
 
 		// Delivery setup of the login page built with the Gutenberg block: its own

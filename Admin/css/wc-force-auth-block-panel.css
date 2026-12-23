@@ -803,3 +803,23 @@ select.wcfa-plan-modal__input {
 	text-decoration: underline;
 	cursor: pointer;
 }
+
+/* Notice shown in the delivery dialog when another SMTP plugin is active. */
+.wcfa-block-smtp__foreign {
+	padding: 10px 12px;
+	border: 1px solid #B7D2EC;
+	border-left: 3px solid #0368bc;
+	border-radius: 6px;
+	background: #f7f9fc;
+	color: #475569;
+}
+
+.wcfa-block-smtp__foreign-title {
+	margin: 0 0 4px;
+	color: #172b45;
+	font-weight: 600;
+}
+
+.wcfa-block-smtp__foreign-text {
+	margin: 0;
+}

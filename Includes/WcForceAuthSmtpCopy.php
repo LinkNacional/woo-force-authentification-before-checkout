@@ -255,6 +255,33 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Heading of the notice shown when another SMTP plugin is active.
+	 *
+	 * @return string
+	 */
+	public static function external_title(): string {
+		return __( 'Another SMTP plugin is active', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
+	 * Body of the notice shown when another SMTP plugin is active.
+	 *
+	 * @param string $names Name(s) of the detected plugin(s), ready to print.
+	 * @return string
+	 */
+	public static function external_text( string $names = '' ): string {
+		if ( '' === $names ) {
+			return __( 'This site already has an SMTP plugin configured. Finish the configuration in that plugin, or deactivate it to fill in the credentials here instead.', 'woo-force-authentification-before-checkout' );
+		}
+
+		return sprintf(
+			/* translators: %s: name of the SMTP plugin already active. */
+			__( '%s is already configured on this site. Finish the configuration in that plugin, or deactivate it to fill in the credentials here instead.', 'woo-force-authentification-before-checkout' ),
+			$names
+		);
+	}
+
+	/**
 	 * Every shared string, keyed for the block editor payload.
 	 *
 	 * The block draws elements instead of markup, so the warning arrives split
@@ -289,6 +316,8 @@ class WcForceAuthSmtpCopy {
 			'test'          => self::test_label(),
 			'testHint'      => self::test_hint(),
 			'import'        => self::import_label(),
+			'externalTitle' => self::external_title(),
+			'externalText'  => self::external_text(),
 		);
 	}
 }

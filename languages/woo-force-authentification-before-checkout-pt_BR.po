@@ -1992,5 +1992,23 @@ msgstr ""
 msgid "Import Cloud SMTP"
 msgstr "Importar Cloud SMTP"
 
+#: Includes/WcForceAuthSmtpCopy.php:271
+msgid "Another SMTP plugin is active"
+msgstr "Outro plugin de SMTP está ativo"
+
+#: Includes/WcForceAuthSmtpCopy.php:274
+msgid "This site already has an SMTP plugin configured. Finish the configuration in that plugin, or deactivate it to fill in the credentials here instead."
+msgstr "Este site já tem um plugin de SMTP configurado. Finalize a configuração nesse plugin ou desative-o para preencher as credenciais aqui."
+
+#. translators: %s: name of the SMTP plugin already active.
+#: Includes/WcForceAuthSmtpCopy.php:279
+#, php-format
+msgid "%s is already configured on this site. Finish the configuration in that plugin, or deactivate it to fill in the credentials here instead."
+msgstr "%s já está configurado neste site. Finalize a configuração nesse plugin ou desative-o para preencher as credenciais aqui."
+
+#: Admin/WcForceAuthMenu.php:124
+msgid "SMTP"
+msgstr "SMTP"
+
 #~ msgid "Could not validate the e-mail. Please try again."
 #~ msgstr "Não foi possível validar o e-mail. Tente novamente."

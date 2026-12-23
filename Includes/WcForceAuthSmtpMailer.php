@@ -7,11 +7,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Authenticated SMTP delivery, scoped to this plugin's OTP e-mail.
+ * Authenticated SMTP delivery for the whole site.
  *
- * The store keeps using the WordPress mailer for everything else. The SMTP
- * settings are only applied to a PHPMailer instance while this mailer is
- * "armed", and the OTP send path arms it around its own wp_mail() call.
+ * Once the store chooses authenticated SMTP, the credentials apply to every
+ * message WordPress sends (orders, WooCommerce e-mails, password resets, not
+ * just this plugin's OTP). The block editor's own code flow can still arm a
+ * separate set of credentials around its send, and an OTP send arms the set
+ * that belongs to the surface that asked for the code.
+ *
+ * When another SMTP plugin is active the mailer steps aside: that plugin owns
+ * delivery.
  *
  * @package Lkn\WcForceAuth
  */
@@ -98,11 +103,15 @@ class WcForceAuthSmtpMailer {
 	 * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer Mailer instance.
 	 */
 	public function apply( $phpmailer ) {
-		if ( ! $this->is_armed() ) {
+		// Another SMTP plugin already delivers the site's mail: never fight it.
+		if ( WcForceAuthSmtpPlugins::is_active() ) {
 			return;
 		}
 
-		$config = self::config( $this->scope );
+		// Armed sends follow their own scope (the block editor's flow or this
+		// plugin's screen); everything else uses the store's SMTP, so the whole
+		// site goes through the configured server.
+		$config = self::config( $this->is_armed() ? $this->scope : 'store' );
 
 		if ( 'smtp' !== $config['delivery'] || '' === $config['host'] ) {
 			return;

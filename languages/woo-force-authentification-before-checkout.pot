@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T18:18:56+00:00\n"
+"POT-Creation-Date: 2026-12-23T19:28:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-force-authentification-before-checkout\n"
@@ -76,6 +76,17 @@ msgstr ""
 
 #: Admin/WcForceAuthMenu.php:112
 msgid "OTP"
+msgstr ""
+
+#: Admin/WcForceAuthMenu.php:123
+#: Includes/WcForceAuthBlockSmtp.php:163
+#: Includes/WcForceAuthSettings.php:361
+#: Includes/WcForceAuthSmtpCopy.php:70
+msgid "Authenticated SMTP"
+msgstr ""
+
+#: Admin/WcForceAuthMenu.php:124
+msgid "SMTP"
 msgstr ""
 
 #: Includes/templates/emails/block/wc-force-auth-otp-content.php:39
@@ -183,22 +194,22 @@ msgid "Telegram"
 msgstr ""
 
 #: Includes/templates/WcForceAuthSettingsJoined.php:190
-#: Includes/templates/WcForceAuthSettingsLayout.php:401
+#: Includes/templates/WcForceAuthSettingsLayout.php:424
 msgid "Last file uploaded:"
 msgstr ""
 
 #: Includes/templates/WcForceAuthSettingsJoined.php:226
-#: Includes/templates/WcForceAuthSettingsLayout.php:331
+#: Includes/templates/WcForceAuthSettingsLayout.php:354
 msgid "Importar Cloud SMTP"
 msgstr ""
 
 #: Includes/templates/WcForceAuthSettingsJoined.php:238
-#: Includes/templates/WcForceAuthSettingsLayout.php:414
+#: Includes/templates/WcForceAuthSettingsLayout.php:437
 msgid "Visualizar"
 msgstr ""
 
 #: Includes/templates/WcForceAuthSettingsJoined.php:251
-#: Includes/templates/WcForceAuthSettingsLayout.php:427
+#: Includes/templates/WcForceAuthSettingsLayout.php:450
 #: Includes/WcForceAuthBlockPanel.php:298
 msgid "Use the 'My account' page"
 msgstr ""
@@ -211,54 +222,54 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:502
-#: Includes/templates/WcForceAuthSettingsLayout.php:504
+#: Includes/templates/WcForceAuthSettingsLayout.php:525
+#: Includes/templates/WcForceAuthSettingsLayout.php:527
 msgid "Preview"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:505
+#: Includes/templates/WcForceAuthSettingsLayout.php:528
 msgid "Close"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:513
+#: Includes/templates/WcForceAuthSettingsLayout.php:536
 msgid "Save changes"
 msgstr ""
 
 #. translators: 1: plugin name and version, 2: WooCommerce version.
-#: Includes/templates/WcForceAuthSettingsLayout.php:530
+#: Includes/templates/WcForceAuthSettingsLayout.php:553
 #, php-format
 msgid "%1$s | WooCommerce v%2$s"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:541
+#: Includes/templates/WcForceAuthSettingsLayout.php:564
 msgid "NEW: Email OTP Authentication"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:544
+#: Includes/templates/WcForceAuthSettingsLayout.php:567
 msgid "Let customers sign in and register with a one-time password sent to their email — no password required."
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:551
+#: Includes/templates/WcForceAuthSettingsLayout.php:574
 msgid "NEW: Modern Settings Interface"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:554
+#: Includes/templates/WcForceAuthSettingsLayout.php:577
 msgid "A brand-new, clean and organized settings screen, built for a faster and simpler configuration."
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:562
+#: Includes/templates/WcForceAuthSettingsLayout.php:585
 msgid "Plugin: Invoice Payment Link for WooCommerce"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:565
+#: Includes/templates/WcForceAuthSettingsLayout.php:588
 msgid "The Invoice Payment Plugin is the complete solution for your business. With it, you can generate payment links, split purchases across multiple cards, set up recurring charges, apply discounts and fees, and create detailed quotes."
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:569
+#: Includes/templates/WcForceAuthSettingsLayout.php:592
 msgid "Learn more"
 msgstr ""
 
-#: Includes/templates/WcForceAuthSettingsLayout.php:575
+#: Includes/templates/WcForceAuthSettingsLayout.php:598
 msgid "Install"
 msgstr ""
 
@@ -387,7 +398,7 @@ msgid "Email code (OTP)"
 msgstr ""
 
 #: Includes/WcForceAuthBlockPanel.php:264
-#: Includes/WcForceAuthBlockSmtp.php:171
+#: Includes/WcForceAuthBlockSmtp.php:179
 msgid "Saving…"
 msgstr ""
 
@@ -396,12 +407,12 @@ msgid "Saved"
 msgstr ""
 
 #: Includes/WcForceAuthBlockPanel.php:266
-#: Includes/WcForceAuthBlockSmtp.php:174
+#: Includes/WcForceAuthBlockSmtp.php:182
 msgid "Could not save the settings."
 msgstr ""
 
 #: Includes/WcForceAuthBlockPanel.php:267
-#: Includes/WcForceAuthBlockSmtp.php:175
+#: Includes/WcForceAuthBlockSmtp.php:183
 msgid "Only the store manager can change these settings."
 msgstr ""
 
@@ -509,134 +520,128 @@ msgstr ""
 msgid "Turn off \"Return to the previous page\" above to use this address."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:155
-#: Includes/WcForceAuthSettings.php:361
-#: Includes/WcForceAuthSmtpCopy.php:70
-msgid "Authenticated SMTP"
-msgstr ""
-
-#: Includes/WcForceAuthBlockSmtp.php:156
+#: Includes/WcForceAuthBlockSmtp.php:164
 msgid "No authenticated SMTP"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:157
+#: Includes/WcForceAuthBlockSmtp.php:165
 msgid "About 95% of the messages sent this way land in spam or junk."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:158
+#: Includes/WcForceAuthBlockSmtp.php:166
 msgid "See SMTP plans"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:159
+#: Includes/WcForceAuthBlockSmtp.php:167
 msgid "Configure delivery"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:160
+#: Includes/WcForceAuthBlockSmtp.php:168
 msgid "Authenticated SMTP is on"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:163
+#: Includes/WcForceAuthBlockSmtp.php:171
 msgid "Reads a .txt or .csv exported by the Link Nacional panel and fills the fields below."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:164
+#: Includes/WcForceAuthBlockSmtp.php:172
 msgid "File read. Review the fields and save."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:165
-#: Includes/WcForceAuthSettings.php:417
-#: Includes/WcForceAuthSettings.php:423
+#: Includes/WcForceAuthBlockSmtp.php:173
+#: Includes/WcForceAuthSettings.php:416
+#: Includes/WcForceAuthSettings.php:422
 msgid "host"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:166
-#: Includes/WcForceAuthSettings.php:430
-#: Includes/WcForceAuthSettings.php:436
+#: Includes/WcForceAuthBlockSmtp.php:174
+#: Includes/WcForceAuthSettings.php:429
+#: Includes/WcForceAuthSettings.php:435
 msgid "user"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:167
-#: Includes/WcForceAuthSettings.php:442
-#: Includes/WcForceAuthSettings.php:450
+#: Includes/WcForceAuthBlockSmtp.php:175
+#: Includes/WcForceAuthSettings.php:441
+#: Includes/WcForceAuthSettings.php:449
 msgid "password"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:168
-#: Includes/WcForceAuthSettings.php:464
-#: Includes/WcForceAuthSettings.php:470
+#: Includes/WcForceAuthBlockSmtp.php:176
+#: Includes/WcForceAuthSettings.php:463
+#: Includes/WcForceAuthSettings.php:469
 msgid "port"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:169
+#: Includes/WcForceAuthBlockSmtp.php:177
 msgid "Save settings"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:170
+#: Includes/WcForceAuthBlockSmtp.php:178
 #: Includes/WcForceAuthOtp.php:2265
-#: Includes/WcForceAuthPlanCheckout.php:1252
+#: Includes/WcForceAuthPlanCheckout.php:1257
 #: Includes/WcForceAuthSettingsPage.php:343
 msgid "Cancel"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:172
+#: Includes/WcForceAuthBlockSmtp.php:180
 msgid "Settings saved."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:173
+#: Includes/WcForceAuthBlockSmtp.php:181
 msgid "Sending…"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:188
-#: Includes/WcForceAuthBlockSmtp.php:223
+#: Includes/WcForceAuthBlockSmtp.php:196
+#: Includes/WcForceAuthBlockSmtp.php:235
 #: Includes/WcForceAuthLoginPage.php:367
-#: Includes/WcForceAuthPlanCheckout.php:733
-#: Includes/WcForceAuthPlanCheckout.php:759
-#: Includes/WcForceAuthPlanCheckout.php:1088
-#: Includes/WcForceAuthPlanCheckout.php:1111
-#: Includes/WcForceAuthSettings.php:768
+#: Includes/WcForceAuthPlanCheckout.php:738
+#: Includes/WcForceAuthPlanCheckout.php:764
+#: Includes/WcForceAuthPlanCheckout.php:1093
+#: Includes/WcForceAuthPlanCheckout.php:1116
+#: Includes/WcForceAuthSettings.php:822
 #: Includes/WcForceAuthSettingsPage.php:378
 msgid "Permission denied."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:198
+#: Includes/WcForceAuthBlockSmtp.php:210
 #: Includes/WcForceAuthSettingsPage.php:388
 msgid "Invalid settings data."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:210
+#: Includes/WcForceAuthBlockSmtp.php:222
 #: Includes/WcForceAuthSettingsPage.php:296
 #: Includes/WcForceAuthSettingsPage.php:412
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:231
-#: Includes/WcForceAuthSettings.php:776
+#: Includes/WcForceAuthBlockSmtp.php:247
+#: Includes/WcForceAuthSettings.php:834
 msgid "Select Authenticated SMTP and fill in the host before testing."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:237
-#: Includes/WcForceAuthSettings.php:782
+#: Includes/WcForceAuthBlockSmtp.php:253
+#: Includes/WcForceAuthSettings.php:840
 msgid "The store admin e-mail is not configured."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:246
-#: Includes/WcForceAuthSettings.php:790
+#: Includes/WcForceAuthBlockSmtp.php:262
+#: Includes/WcForceAuthSettings.php:848
 msgid "SMTP test from your store"
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:247
-#: Includes/WcForceAuthSettings.php:791
+#: Includes/WcForceAuthBlockSmtp.php:263
+#: Includes/WcForceAuthSettings.php:849
 msgid "This message was delivered through the authenticated SMTP server configured in the plugin."
 msgstr ""
 
-#: Includes/WcForceAuthBlockSmtp.php:254
-#: Includes/WcForceAuthSettings.php:797
+#: Includes/WcForceAuthBlockSmtp.php:270
+#: Includes/WcForceAuthSettings.php:855
 msgid "The test message could not be sent. Check the host, user, password and port."
 msgstr ""
 
 #. translators: %s: recipient e-mail address.
-#: Includes/WcForceAuthBlockSmtp.php:261
-#: Includes/WcForceAuthSettings.php:804
+#: Includes/WcForceAuthBlockSmtp.php:277
+#: Includes/WcForceAuthSettings.php:862
 #, php-format
 msgid "Test message sent to %s."
 msgstr ""
@@ -997,23 +1002,23 @@ msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:571
 #: Includes/WcForceAuthPlanCheckout.php:619
-#: Includes/WcForceAuthPlanCheckout.php:1265
+#: Includes/WcForceAuthPlanCheckout.php:1271
 msgid "Enter your first and last name."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:578
 #: Includes/WcForceAuthPlanCheckout.php:633
-#: Includes/WcForceAuthPlanCheckout.php:1264
+#: Includes/WcForceAuthPlanCheckout.php:1270
 msgid "Enter a valid e-mail address."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:626
-#: Includes/WcForceAuthPlanCheckout.php:1266
+#: Includes/WcForceAuthPlanCheckout.php:1272
 msgid "Select a valid country."
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:640
-#: Includes/WcForceAuthPlanCheckout.php:1263
+#: Includes/WcForceAuthPlanCheckout.php:1269
 msgid "Enter a valid domain, for example www.site.com.br."
 msgstr ""
 
@@ -1026,127 +1031,132 @@ msgstr ""
 msgid "Could not start the checkout. Please try again."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:889
+#: Includes/WcForceAuthPlanCheckout.php:894
 msgid "Origin not allowed."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:901
-#: Includes/WcForceAuthPlanCheckout.php:927
-#: Includes/WcForceAuthPlanCheckout.php:941
-#: Includes/WcForceAuthPlanCheckout.php:951
-#: Includes/WcForceAuthPlanCheckout.php:965
-#: Includes/WcForceAuthPlanCheckout.php:994
+#: Includes/WcForceAuthPlanCheckout.php:906
+#: Includes/WcForceAuthPlanCheckout.php:932
+#: Includes/WcForceAuthPlanCheckout.php:946
+#: Includes/WcForceAuthPlanCheckout.php:956
+#: Includes/WcForceAuthPlanCheckout.php:970
+#: Includes/WcForceAuthPlanCheckout.php:999
 msgid "Invalid or expired token."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1221
+#: Includes/WcForceAuthPlanCheckout.php:1226
 msgid "Authenticated SMTP plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1222
+#: Includes/WcForceAuthPlanCheckout.php:1227
 msgid "Inform your name and e-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1223
+#: Includes/WcForceAuthPlanCheckout.php:1228
 msgid "We use these details on the purchase."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1224
+#: Includes/WcForceAuthPlanCheckout.php:1229
+#: Includes/WcForceAuthSettings.php:687
 msgid "First name"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1225
+#: Includes/WcForceAuthPlanCheckout.php:1230
+#: Includes/WcForceAuthSettings.php:691
 msgid "Last name"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1226
-#: Includes/WcForceAuthPlanCheckout.php:1244
+#: Includes/WcForceAuthPlanCheckout.php:1231
+#: Includes/WcForceAuthPlanCheckout.php:1249
+#: Includes/WcForceAuthSettings.php:695
 msgid "E-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1230
+#: Includes/WcForceAuthPlanCheckout.php:1235
 msgid "Use my WordPress data"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1231
+#: Includes/WcForceAuthPlanCheckout.php:1236
 msgid "Inform your e-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1232
+#: Includes/WcForceAuthPlanCheckout.php:1237
 msgid "Is this e-mail really valid?"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1233
+#: Includes/WcForceAuthPlanCheckout.php:1238
 msgid "If it is not, go back and enter another e-mail."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1234
+#: Includes/WcForceAuthPlanCheckout.php:1239
 msgid "Yes, it is valid"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1235
+#: Includes/WcForceAuthPlanCheckout.php:1240
 msgid "No, change the e-mail"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1236
+#: Includes/WcForceAuthPlanCheckout.php:1241
 msgid "Inform the domain you will authenticate"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1237
+#: Includes/WcForceAuthPlanCheckout.php:1242
 msgid "Only the root host, for example www.site.com.br."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1239
+#: Includes/WcForceAuthPlanCheckout.php:1244
 msgid "Use this site"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1240
+#: Includes/WcForceAuthPlanCheckout.php:1245
 msgid "Inform your country"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1241
+#: Includes/WcForceAuthPlanCheckout.php:1246
 msgid "We use the country on the purchase."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1242
-#: Includes/WcForceAuthPlanCheckout.php:1246
+#: Includes/WcForceAuthPlanCheckout.php:1247
+#: Includes/WcForceAuthPlanCheckout.php:1251
+#: Includes/WcForceAuthSettings.php:703
 msgid "Country"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1243
+#: Includes/WcForceAuthPlanCheckout.php:1248
 msgid "Name"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1245
-#: Includes/WcForceAuthPlanCheckout.php:1249
+#: Includes/WcForceAuthPlanCheckout.php:1250
+#: Includes/WcForceAuthPlanCheckout.php:1254
+#: Includes/WcForceAuthSettings.php:699
 msgid "Domain"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1247
+#: Includes/WcForceAuthPlanCheckout.php:1252
 msgid "Finish"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1248
+#: Includes/WcForceAuthPlanCheckout.php:1253
 msgid "Plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1250
+#: Includes/WcForceAuthPlanCheckout.php:1255
 msgid "Continue"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1251
+#: Includes/WcForceAuthPlanCheckout.php:1256
 msgid "Back"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1253
+#: Includes/WcForceAuthPlanCheckout.php:1258
 msgid "Verifying…"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1254
+#: Includes/WcForceAuthPlanCheckout.php:1259
 msgid "All set. Use the button below to finish the purchase."
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1255
+#: Includes/WcForceAuthPlanCheckout.php:1260
 msgid "Finish purchase"
 msgstr ""
 
@@ -1154,22 +1164,22 @@ msgstr ""
 msgid "You will be redirected to the Link Nacional environment to finish the purchase. Continue?"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1257
+#: Includes/WcForceAuthPlanCheckout.php:1263
 #: Includes/WcForceAuthSmtpCopy.php:155
 msgid "Active plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1258
+#: Includes/WcForceAuthPlanCheckout.php:1264
 #: Includes/WcForceAuthSmtpCopy.php:146
 msgid "Chosen plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1259
+#: Includes/WcForceAuthPlanCheckout.php:1265
 #: Includes/WcForceAuthSmtpCopy.php:164
 msgid "Cancel plan"
 msgstr ""
 
-#: Includes/WcForceAuthPlanCheckout.php:1267
+#: Includes/WcForceAuthPlanCheckout.php:1273
 msgid "Could not complete the request. Please try again."
 msgstr ""
 
@@ -1656,41 +1666,41 @@ msgstr ""
 msgid "Texts"
 msgstr ""
 
-#: Includes/WcForceAuthSettings.php:400
+#: Includes/WcForceAuthSettings.php:399
 msgid "Open the checkout link"
 msgstr ""
 
-#: Includes/WcForceAuthSettings.php:481
+#: Includes/WcForceAuthSettings.php:480
 msgid "Test delivery"
 msgstr ""
 
-#: Includes/WcForceAuthSettings.php:578
-#: Includes/WcForceAuthSettings.php:594
-#: Includes/WcForceAuthSettings.php:610
+#: Includes/WcForceAuthSettings.php:606
+#: Includes/WcForceAuthSettings.php:622
+#: Includes/WcForceAuthSettings.php:638
 msgid "Live guided setup"
 msgstr ""
 
-#: Includes/WcForceAuthSettings.php:579
-#: Includes/WcForceAuthSettings.php:595
-#: Includes/WcForceAuthSettings.php:611
+#: Includes/WcForceAuthSettings.php:607
+#: Includes/WcForceAuthSettings.php:623
+#: Includes/WcForceAuthSettings.php:639
 msgid "Premium shared IP"
 msgstr ""
 
-#: Includes/WcForceAuthSettings.php:580
-#: Includes/WcForceAuthSettings.php:596
-#: Includes/WcForceAuthSettings.php:612
+#: Includes/WcForceAuthSettings.php:608
+#: Includes/WcForceAuthSettings.php:624
+#: Includes/WcForceAuthSettings.php:640
 msgid "Reports dashboard"
 msgstr ""
 
-#: Includes/WcForceAuthSettings.php:581
-#: Includes/WcForceAuthSettings.php:597
-#: Includes/WcForceAuthSettings.php:613
+#: Includes/WcForceAuthSettings.php:609
+#: Includes/WcForceAuthSettings.php:625
+#: Includes/WcForceAuthSettings.php:641
 msgid "SPF, DKIM and DMARC authentication"
 msgstr ""
 
-#: Includes/WcForceAuthSettings.php:582
-#: Includes/WcForceAuthSettings.php:598
-#: Includes/WcForceAuthSettings.php:614
+#: Includes/WcForceAuthSettings.php:610
+#: Includes/WcForceAuthSettings.php:626
+#: Includes/WcForceAuthSettings.php:642
 msgid "No commitment"
 msgstr ""
 
@@ -1784,4 +1794,18 @@ msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:254
 msgid "Import Cloud SMTP"
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:263
+msgid "Another SMTP plugin is active"
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:274
+msgid "This site already has an SMTP plugin configured. Finish the configuration in that plugin, or deactivate it to fill in the credentials here instead."
+msgstr ""
+
+#. translators: %s: name of the SMTP plugin already active.
+#: Includes/WcForceAuthSmtpCopy.php:279
+#, php-format
+msgid "%s is already configured on this site. Finish the configuration in that plugin, or deactivate it to fill in the credentials here instead."
 msgstr ""

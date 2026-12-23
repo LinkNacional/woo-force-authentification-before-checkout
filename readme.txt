@@ -29,6 +29,7 @@ Optionally, replace the login and registration forms on the "My account" page wi
 * "Didn't receive the code?" report: opens a popup (email, contact and editable message) that emails every [WordPress](https://www.linknacional.com.br/wordpress/) administrator.
 * Branded login and verification screens using your store identity (logo, primary color, headings and legal text are configurable).
 * Notification style per store: floating pop-ups (SweetAlert2) or inline messages shown inside the component.
+* Authenticated SMTP for the site's mail: choose "Authenticated SMTP", fill in the host, user, password and port (or import the Link Nacional Cloud SMTP export file) and every message WordPress sends goes through that server, with a test send. When another SMTP plugin (WP Mail SMTP, Fluent SMTP, Post SMTP and others) is already active, the plugin detects it and only asks you to finish the configuration there or deactivate it.
 * Codes stored hashed, with attempt limiting and resend throttling.
 * Force Authentication settings to enable/disable the requirement, set custom login and checkout pages, and choose the destination after login.
 

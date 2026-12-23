@@ -508,6 +508,27 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			),
 		);
 
+		// Another SMTP plugin already delivers the site's mail: the credential
+		// fields, the import, the test and the plans belong to it, so the tab
+		// only explains where to finish the configuration.
+		if ( WcForceAuthSmtpPlugins::is_active() ) {
+			foreach ( array( 'mail_delivery', 'smtp_import', 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test', 'plans' ) as $wcfa_hidden ) {
+				unset( $fields[ $p . $wcfa_hidden ] );
+			}
+
+			$fields[ $p . 'smtp_external' ] = array(
+				'title'       => '',
+				'type'        => 'html',
+				'id'          => $p . 'smtp_external',
+				'block_title' => WcForceAuthSmtpCopy::external_title(),
+				'block_sub_title' => '',
+				'description' => '',
+				'html'        => '<div class="wcfa-smtp-external"><p>'
+					. esc_html( WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) )
+					. '</p></div>',
+			);
+		}
+
 		return $fields;
 	}
 
@@ -800,6 +821,10 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		}
 
 		check_ajax_referer( self::AJAX_TEST_ACTION );
+
+		if ( WcForceAuthSmtpPlugins::is_active() ) {
+			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ) );
+		}
 
 		$config = WcForceAuthSmtpMailer::config();
 

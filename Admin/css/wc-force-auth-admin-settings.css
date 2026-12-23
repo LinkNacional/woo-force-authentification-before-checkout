@@ -1949,3 +1949,24 @@ input[type="password"].admin-layout-input[data-wcfa-password-saved="1"] {
     background-color: #EAF3FB;
     border-color: #4B91CC;
 }
+
+/* Notice shown in place of the SMTP fields when another SMTP plugin is active:
+   that plugin owns delivery, so the tab only says where to finish configuring. */
+.wcfa-smtp-external {
+    padding: 10px 12px;
+    border: 1px solid #B7D2EC;
+    border-left: 3px solid #0368BC;
+    border-radius: 6px;
+    background: #F7F9FC;
+    color: #475569;
+}
+
+.wcfa-smtp-external strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #172B45;
+}
+
+.wcfa-smtp-external p {
+    margin: 0;
+}

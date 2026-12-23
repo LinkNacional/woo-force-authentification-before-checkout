@@ -1920,6 +1920,7 @@
 		var data = delivery();
 		var t = data.i18n || {};
 		var base = data.values || {};
+		var foreign = data.externalSmtp || {};
 
 		var form = useState( {
 			delivery: base.delivery || 'php',
@@ -2050,6 +2051,31 @@
 		}
 
 		var isSmtp = 'smtp' === values.delivery;
+
+		// Another SMTP plugin already delivers the site's mail: only say where
+		// to finish the configuration, instead of showing fields that would not
+		// be used while that plugin is active.
+		if ( foreign.active ) {
+			return el(
+				components.Modal,
+				{
+					title: t.modalTitle,
+					onRequestClose: props.onClose,
+					className: 'wcfa-block-smtp__modal',
+				},
+				el(
+					'div',
+					{ className: 'wcfa-block-smtp__foreign' },
+					el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
+					el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
+				),
+				el(
+					'div',
+					{ className: 'wcfa-block-smtp__actions' },
+					el( components.Button, { variant: 'tertiary', onClick: props.onClose }, t.cancel )
+				)
+			);
+		}
 
 		var choices = [
 			[ 'php', t.phpLabel, t.phpDesc ],

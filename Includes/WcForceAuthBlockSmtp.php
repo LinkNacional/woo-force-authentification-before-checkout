@@ -145,6 +145,14 @@ class WcForceAuthBlockSmtp {
 			// Purchase flow of the cards on this surface: its own scope, code
 			// and token, separate from the plugin screen.
 			'planCheckout' => WcForceAuthPlanCheckout::script_data( 'block' ),
+			// Another SMTP plugin already delivers the site's mail: the dialog
+			// shows where to finish the configuration instead of the fields.
+			'externalSmtp' => array(
+				'active' => WcForceAuthSmtpPlugins::is_active(),
+				'name'   => WcForceAuthSmtpPlugins::detected_names(),
+				'title'  => WcForceAuthSmtpCopy::external_title(),
+				'text'   => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ),
+			),
 			'canSave'     => current_user_can( 'manage_woocommerce' ),
 			'i18n'        => array_merge(
 				// The delivery wording is shared with the plugin's own screen, so
@@ -190,6 +198,10 @@ class WcForceAuthBlockSmtp {
 
 		check_ajax_referer( self::AJAX_SAVE );
 
+		if ( WcForceAuthSmtpPlugins::is_active() ) {
+			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ) );
+		}
+
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded below; each value is sanitized per field.
 		$raw      = isset( $_POST['settings'] ) ? wp_unslash( $_POST['settings'] ) : '';
 		$settings = json_decode( (string) $raw, true );
@@ -224,6 +236,10 @@ class WcForceAuthBlockSmtp {
 		}
 
 		check_ajax_referer( self::AJAX_TEST );
+
+		if ( WcForceAuthSmtpPlugins::is_active() ) {
+			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ) );
+		}
 
 		$config = WcForceAuthSmtpMailer::config( 'block' );
 

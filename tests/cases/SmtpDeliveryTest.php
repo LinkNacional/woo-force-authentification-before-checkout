@@ -12,8 +12,8 @@ use WcfaTests\Lib\Wp;
 use WcfaTests\Lib\WpTestCase;
 
 /**
- * The "SMTP Autenticado" tab: delivery choice, the SMTP credentials, and the
- * rule that authenticated SMTP only ever carries this plugin's OTP e-mail.
+ * The "SMTP Autenticado" tab: delivery choice and the SMTP credentials. Once
+ * chosen, authenticated SMTP carries every message the site sends.
  */
 class SmtpDeliveryTest extends WpTestCase {
 
@@ -99,7 +99,7 @@ class SmtpDeliveryTest extends WpTestCase {
 		);
 	}
 
-	public function test_mailer_applies_smtp_only_while_armed(): void {
+	public function test_mailer_applies_the_store_smtp_to_every_send(): void {
 		$mailer = new WcForceAuthSmtpMailer();
 
 		Wp::setOtpConfig(
@@ -114,9 +114,11 @@ class SmtpDeliveryTest extends WpTestCase {
 
 		$class = $this->phpmailer_class();
 
+		// Not armed: an ordinary message of the site (order, password reset,
+		// WooCommerce e-mail) also goes through the configured SMTP.
 		$idle = new $class( true );
 		$mailer->apply( $idle );
-		$this->assertSame( 'mail', $idle->Mailer, 'an unarmed mailer leaves the site on the PHP mailer' );
+		$this->assertSame( 'smtp', $idle->Mailer, 'every message of the site uses the configured SMTP' );
 
 		$mailer->arm();
 		$armed = new $class( true );
