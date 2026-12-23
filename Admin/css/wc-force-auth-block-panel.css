@@ -244,14 +244,34 @@
 .wcfa-block-smtp__fields {
 	display: flex;
 	flex-basis: 100%;
-	flex-wrap: wrap;
-	gap: 4px 12px;
+	flex-direction: column;
+	gap: 6px;
+	padding-top: 8px;
+	border-top: 1px solid rgba(3, 104, 188, 0.2);
 	font-size: 11px;
 	color: #475569;
 }
 
 .wcfa-block-smtp__field {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
 	line-height: 1.4;
+}
+
+.wcfa-block-smtp__field-label {
+	flex: 0 0 78px;
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: #64748b;
+}
+
+.wcfa-block-smtp__field-value {
+	min-width: 0;
+	color: #172b45;
+	overflow-wrap: anywhere;
 }
 
 .wcfa-block-smtp__detail-name {

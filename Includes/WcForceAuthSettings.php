@@ -655,11 +655,26 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			<?php $chosen_country = strtoupper( (string) ( $chosen['country'] ?? '' ) ); ?>
 			<?php $countries      = WcForceAuthPlanCheckout::countries(); ?>
 			<div class="wcfa-plans__fields">
-				<span class="wcfa-plans__field" data-field="chosen-firstname"><?php echo esc_html( (string) ( $chosen['firstname'] ?? '' ) ); ?></span>
-				<span class="wcfa-plans__field" data-field="chosen-lastname"><?php echo esc_html( (string) ( $chosen['lastname'] ?? '' ) ); ?></span>
-				<span class="wcfa-plans__field" data-field="chosen-email"><?php echo esc_html( (string) ( $chosen['email'] ?? '' ) ); ?></span>
-				<span class="wcfa-plans__field" data-field="chosen-domain"><?php echo esc_html( (string) ( $chosen['domain'] ?? '' ) ); ?></span>
-				<span class="wcfa-plans__field" data-field="chosen-country"><?php echo esc_html( (string) ( $countries[ $chosen_country ] ?? $chosen_country ) ); ?></span>
+				<div class="wcfa-plans__field">
+					<span class="wcfa-plans__field-label"><?php echo esc_html__( 'First name', 'woo-force-authentification-before-checkout' ); ?></span>
+					<span class="wcfa-plans__field-value" data-field="chosen-firstname"><?php echo esc_html( (string) ( $chosen['firstname'] ?? '' ) ); ?></span>
+				</div>
+				<div class="wcfa-plans__field">
+					<span class="wcfa-plans__field-label"><?php echo esc_html__( 'Last name', 'woo-force-authentification-before-checkout' ); ?></span>
+					<span class="wcfa-plans__field-value" data-field="chosen-lastname"><?php echo esc_html( (string) ( $chosen['lastname'] ?? '' ) ); ?></span>
+				</div>
+				<div class="wcfa-plans__field">
+					<span class="wcfa-plans__field-label"><?php echo esc_html__( 'E-mail', 'woo-force-authentification-before-checkout' ); ?></span>
+					<span class="wcfa-plans__field-value" data-field="chosen-email"><?php echo esc_html( (string) ( $chosen['email'] ?? '' ) ); ?></span>
+				</div>
+				<div class="wcfa-plans__field">
+					<span class="wcfa-plans__field-label"><?php echo esc_html__( 'Domain', 'woo-force-authentification-before-checkout' ); ?></span>
+					<span class="wcfa-plans__field-value" data-field="chosen-domain"><?php echo esc_html( (string) ( $chosen['domain'] ?? '' ) ); ?></span>
+				</div>
+				<div class="wcfa-plans__field">
+					<span class="wcfa-plans__field-label"><?php echo esc_html__( 'Country', 'woo-force-authentification-before-checkout' ); ?></span>
+					<span class="wcfa-plans__field-value" data-field="chosen-country"><?php echo esc_html( (string) ( $countries[ $chosen_country ] ?? $chosen_country ) ); ?></span>
+				</div>
 			</div>
 		</div>
 		<div class="wcfa-plans"<?php echo '' !== $chosen_id ? ' hidden' : ''; ?>>

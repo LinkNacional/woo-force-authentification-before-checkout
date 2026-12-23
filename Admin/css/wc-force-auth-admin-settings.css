@@ -1371,14 +1371,35 @@ body.wcfa-preview-modal-open {
 
 .wcfa-plans__fields {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid rgba(3, 104, 188, 0.2);
     font-size: 12px;
     color: #475569;
 }
 
 .wcfa-plans__field {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
     line-height: 1.4;
+}
+
+.wcfa-plans__field-label {
+    flex: 0 0 96px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.wcfa-plans__field-value {
+    min-width: 0;
+    color: #172B45;
+    overflow-wrap: anywhere;
 }
 
 .wcfa-plans__detail[hidden] {

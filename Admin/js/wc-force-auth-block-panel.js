@@ -1809,17 +1809,24 @@
 							var countries = flow.countries || {};
 							var code = String( chosenInfo.country || '' ).toUpperCase();
 
+							var label = flow.i18n || {};
+
 							return [
-								[ 'chosen-firstname', chosenInfo.firstname ],
-								[ 'chosen-lastname', chosenInfo.lastname ],
-								[ 'chosen-email', chosenInfo.email ],
-								[ 'chosen-domain', chosenInfo.domain ],
-								[ 'chosen-country', countries[ code ] || code ],
-							].map( function ( pair ) {
+								[ 'chosen-firstname', label.labelFirstName, chosenInfo.firstname ],
+								[ 'chosen-lastname', label.labelLastName, chosenInfo.lastname ],
+								[ 'chosen-email', label.labelEmail, chosenInfo.email ],
+								[ 'chosen-domain', label.labelDomain, chosenInfo.domain ],
+								[ 'chosen-country', label.labelCountry, countries[ code ] || code ],
+							].map( function ( row ) {
 								return el(
-									'span',
-									{ key: pair[ 0 ], className: 'wcfa-block-smtp__field', 'data-field': pair[ 0 ] },
-									String( pair[ 1 ] || '' )
+									'div',
+									{ key: row[ 0 ], className: 'wcfa-block-smtp__field' },
+									el( 'span', { className: 'wcfa-block-smtp__field-label' }, String( row[ 1 ] || '' ) ),
+									el(
+										'span',
+										{ className: 'wcfa-block-smtp__field-value', 'data-field': row[ 0 ] },
+										String( row[ 2 ] || '' )
+									)
 								);
 							} );
 						} )()
