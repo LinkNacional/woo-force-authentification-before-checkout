@@ -6,7 +6,7 @@ Version: 1.7.0
 Author: Link Nacional
 Author URI: https://linknacional.com.br/
 
-Requires at least: 6.0
+Requires at least: 7.1
 Requires PHP: 8.2
 Requires Plugins: woocommerce
 

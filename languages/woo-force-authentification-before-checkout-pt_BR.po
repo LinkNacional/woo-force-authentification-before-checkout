@@ -4,7 +4,7 @@ msgstr ""
 "1.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-force-"
 "authentification-before-checkout\n"
-"POT-Creation-Date: 2026-12-23T14:06:16+00:00\n"
+"POT-Creation-Date: 2026-12-23T15:32:16+00:00\n"
 "PO-Revision-Date: 2026-10-02T19:55:45+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -563,6 +563,7 @@ msgid "Turn off \"Return to the previous page\" above to use this address."
 msgstr "Desligue \"Voltar à página anterior\" acima para usar este endereço."
 
 #: Includes/WcForceAuthBlockSmtp.php:155 Includes/WcForceAuthSettings.php:361
+#: Includes/WcForceAuthSmtpCopy.php:70
 msgid "Authenticated SMTP"
 msgstr "SMTP Autenticado"
 
@@ -1234,17 +1235,19 @@ msgid "Finish purchase"
 msgstr "Concluir compra"
 
 #: Includes/WcForceAuthPlanCheckout.php:1251
+#: Includes/WcForceAuthSmtpCopy.php:155
 msgid "Active plan"
 msgstr "Plano ativo"
 
 #: Includes/WcForceAuthPlanCheckout.php:1252
+#: Includes/WcForceAuthSmtpCopy.php:146
 msgid "Chosen plan"
 msgstr "Plano escolhido"
 
 #: Includes/WcForceAuthPlanCheckout.php:1253
-#, fuzzy
+#: Includes/WcForceAuthSmtpCopy.php:164
 msgid "Cancel plan"
-msgstr "Cancelar"
+msgstr "Cancelar plano"
 
 #: Includes/WcForceAuthPlanCheckout.php:1258
 msgid "Could not complete the request. Please try again."
@@ -1467,6 +1470,11 @@ msgstr "Login e cadastro"
 #, php-format
 msgid "Login and register (unavailable: enable “%s” in WooCommerce first)"
 msgstr "Login e cadastro (indisponível: ative “%s” no WooCommerce primeiro)"
+
+#. translators: %s: the WooCommerce setting name.
+#: Includes/WcForceAuthSettings.php:133
+msgid "Allow customers to create an account"
+msgstr "Permitir que os clientes criem uma conta"
 
 #: Includes/WcForceAuthSettings.php:137
 msgid ""
@@ -1888,6 +1896,85 @@ msgstr "Ocorreu um erro ao salvar as configurações."
 #: Includes/WcForceAuthSettingsPage.php:342
 msgid "Save"
 msgstr "Salvar"
+
+#: Includes/WcForceAuthSmtpCopy.php:31
+msgid "Delivery options"
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:43
+msgid "Choose how WordPress delivers your e-mails."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:52
+msgid "WordPress default"
+msgstr "Padrão do WordPress"
+
+#: Includes/WcForceAuthSmtpCopy.php:61
+msgid "Delivered by the native PHP mailer. There is no domain authentication."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:79
+msgid "Delivered through authenticated SMTP, with a validated domain."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:92
+msgid "Using the native PHP mail() function"
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:101
+msgid ""
+"There is no SMTP authentication in this configuration. Messages sent this "
+"way have a high chance of landing in spam. Select Authenticated SMTP to "
+"configure a reliable service."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:110
+msgid "Cloud SMTP plans"
+msgstr "Planos de Cloud SMTP"
+
+#: Includes/WcForceAuthSmtpCopy.php:119
+msgid ""
+"Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus "
+"delivery reports."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:128
+msgid ""
+"Prices are defined by the Link Nacional checkout. The plugin only sends the "
+"customer to the chosen plan."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:137
+msgid "Choose plan"
+msgstr "Escolher plano"
+
+#: Includes/WcForceAuthSmtpCopy.php:173
+msgid "/month"
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:182
+msgid "e-mails per month"
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:191
+msgid "Leave it empty to keep the saved password. It is never displayed again."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:200
+msgid "Saved — leave empty to keep"
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:209
+msgid "Send test"
+msgstr "Enviar teste"
+
+#: Includes/WcForceAuthSmtpCopy.php:218
+msgid "The test uses the settings saved above, not what is on screen."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:227
+msgid "Import Cloud SMTP"
+msgstr "Importar Cloud SMTP"
 
 #~ msgid "Could not validate the e-mail. Please try again."
 #~ msgstr "Não foi possível validar o e-mail. Tente novamente."

@@ -23,17 +23,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WcForceAuthSmtpCopy {
 
 	/**
-	 * Text domain.
-	 */
-	private const DOMAIN = 'woo-force-authentification-before-checkout';
-
-	/**
 	 * Title of the delivery choice block.
 	 *
 	 * @return string
 	 */
 	public static function delivery_title(): string {
-		return __( 'Delivery options', self::DOMAIN );
+		return __( 'Delivery options', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -45,7 +40,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function delivery_desc(): string {
-		return __( 'Choose how WordPress delivers your e-mails.', self::DOMAIN );
+		return __( 'Choose how WordPress delivers your e-mails.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -54,7 +49,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function php_label(): string {
-		return __( 'WordPress default', self::DOMAIN );
+		return __( 'WordPress default', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -63,7 +58,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function php_desc(): string {
-		return __( 'Delivered by the native PHP mailer. There is no domain authentication.', self::DOMAIN );
+		return __( 'Delivered by the native PHP mailer. There is no domain authentication.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -72,7 +67,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function smtp_label(): string {
-		return __( 'Authenticated SMTP', self::DOMAIN );
+		return __( 'Authenticated SMTP', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -81,7 +76,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function smtp_desc(): string {
-		return __( 'Delivered through authenticated SMTP, with a validated domain.', self::DOMAIN );
+		return __( 'Delivered through authenticated SMTP, with a validated domain.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -94,7 +89,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function warning_title(): string {
-		return __( 'Using the native PHP mail() function', self::DOMAIN );
+		return __( 'Using the native PHP mail() function', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -103,7 +98,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function warning_text(): string {
-		return __( 'There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service.', self::DOMAIN );
+		return __( 'There is no SMTP authentication in this configuration. Messages sent this way have a high chance of landing in spam. Select Authenticated SMTP to configure a reliable service.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -112,7 +107,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function plans_title(): string {
-		return __( 'Cloud SMTP plans', self::DOMAIN );
+		return __( 'Cloud SMTP plans', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -121,7 +116,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function plans_desc(): string {
-		return __( 'Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus delivery reports.', self::DOMAIN );
+		return __( 'Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus delivery reports.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -130,7 +125,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function plans_note(): string {
-		return __( 'Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan.', self::DOMAIN );
+		return __( 'Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -139,7 +134,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function choose_plan(): string {
-		return __( 'Choose plan', self::DOMAIN );
+		return __( 'Choose plan', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -148,7 +143,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function chosen_plan(): string {
-		return __( 'Chosen plan', self::DOMAIN );
+		return __( 'Chosen plan', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -157,7 +152,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function active_plan(): string {
-		return __( 'Active plan', self::DOMAIN );
+		return __( 'Active plan', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -166,7 +161,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function cancel_plan(): string {
-		return __( 'Cancel plan', self::DOMAIN );
+		return __( 'Cancel plan', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -175,7 +170,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function per_month(): string {
-		return __( '/month', self::DOMAIN );
+		return __( '/month', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -184,7 +179,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function per_month_mail(): string {
-		return __( 'e-mails per month', self::DOMAIN );
+		return __( 'e-mails per month', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -193,7 +188,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function password_hint(): string {
-		return __( 'Leave it empty to keep the saved password. It is never displayed again.', self::DOMAIN );
+		return __( 'Leave it empty to keep the saved password. It is never displayed again.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -202,7 +197,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function password_saved_placeholder(): string {
-		return __( 'Saved — leave empty to keep', self::DOMAIN );
+		return __( 'Saved — leave empty to keep', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -211,7 +206,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function test_label(): string {
-		return __( 'Send test', self::DOMAIN );
+		return __( 'Send test', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -220,7 +215,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function test_hint(): string {
-		return __( 'The test uses the settings saved above, not what is on screen.', self::DOMAIN );
+		return __( 'The test uses the settings saved above, not what is on screen.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -229,7 +224,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function import_label(): string {
-		return __( 'Import Cloud SMTP', self::DOMAIN );
+		return __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**

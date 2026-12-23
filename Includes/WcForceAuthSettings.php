@@ -130,7 +130,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 					'register_and_login' => 'yes' === get_option( 'woocommerce_enable_myaccount_registration', 'no' )
 						? __( 'Login and register', 'woo-force-authentification-before-checkout' )
 						/* translators: %s: the WooCommerce setting name. */
-						: sprintf( __( 'Login and register (unavailable: enable “%s” in WooCommerce first)', 'woo-force-authentification-before-checkout' ), __( 'Allow customers to create an account', 'woocommerce' ) ),
+						: sprintf( __( 'Login and register (unavailable: enable “%s” in WooCommerce first)', 'woo-force-authentification-before-checkout' ), __( 'Allow customers to create an account', 'woo-force-authentification-before-checkout' ) ),
 				),
 				'options_disabled'  => 'yes' === get_option( 'woocommerce_enable_myaccount_registration', 'no' ) ? array() : array( 'register_and_login' ),
 				'default'           => 'disabled',

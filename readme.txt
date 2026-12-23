@@ -2,8 +2,8 @@
 Contributors: linknacional
 Donate link: https://linknacional.com.br/
 Tags: woocommerce, checkout, login, register, cart
-Requires at least: 6.0
-Tested up to: 7.1
+Requires at least: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 1.7.0
 License: GPLv3
@@ -66,6 +66,20 @@ The code can be entered as a single field or one box per digit (PIN style). The 
 = Does the OTP replace the default login form? =
 
 Yes. When OTP is enabled, the plugin serves its own account template, so the email OTP screens replace the default [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/) login and registration forms.
+
+== External services ==
+
+= Link Nacional Cloud SMTP checkout =
+
+When the store administrator opens the Cloud SMTP plans (the plugin's own settings screen or the "Login and Register Form" block editor) and chooses a plan, the plugin sends the purchase form to the Link Nacional checkout:
+
+* **Endpoint:** `https://cliente.linknacional.com.br/modules/addons/wpcheckoutsmtp/public/api/checkout/entry`
+* **When:** only after the administrator clicks the final purchase button; nothing is sent in the background.
+* **Data sent:** the domain to authenticate, the administrator's first and last name, the e-mail address, the country and the plan identifier, plus an encrypted single-use token (AES-256-GCM).
+* **Purpose:** to start the plan purchase on the Link Nacional store and, after payment, to receive back the SMTP credentials.
+* **Terms and privacy policy:** [Link Nacional policies](https://www.linknacional.com.br/politicas/)
+
+The plugin does not send data anywhere else. The SMTP credentials are stored on the site and are never sent back to Link Nacional.
 
 == Screenshots ==
 
