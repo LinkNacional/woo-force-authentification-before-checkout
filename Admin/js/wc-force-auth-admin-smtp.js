@@ -887,7 +887,8 @@
 
 				$card.toggleClass('wcfa-plan--chosen', isChosen);
 				$card.toggleClass('wcfa-plan--locked', hasChoice && !isChosen);
-				$cta.prop('disabled', hasChoice && !isChosen);
+				$cta.prop('disabled', hasChoice);
+				$cta.text(isChosen ? (cfg.i18n && cfg.i18n.chosenPlan ? cfg.i18n.chosenPlan : '') : (cfg.i18n && cfg.i18n.choosePlan ? cfg.i18n.choosePlan : ''));
 			});
 
 			var $bar = $('[data-wcfa-plan-chosen]');
@@ -1069,7 +1070,9 @@
 			}
 
 			$('.wcfa-plan').removeClass('wcfa-plan--chosen').removeClass('wcfa-plan--locked');
-			$('[data-wcfa-plan-cta]').prop('disabled', false);
+			$('[data-wcfa-plan-cta]')
+				.prop('disabled', false)
+				.text(cfg.i18n && cfg.i18n.choosePlan ? cfg.i18n.choosePlan : '');
 			$('[data-wcfa-plan-chosen]').prop('hidden', true);
 			rememberCheckout('');
 			setReopenVisible(false);

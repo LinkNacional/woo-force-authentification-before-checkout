@@ -299,7 +299,7 @@
 
 .wcfa-block-smtp__plan.wcfa-plan--locked {
 	border-color: #e3e7ed;
-	background: #f1f3f6;
+	background: #f7f9fc;
 }
 
 .wcfa-block-smtp__plan.wcfa-plan--locked .wcfa-block-smtp__plan-badge {
@@ -842,7 +842,7 @@ select.wcfa-plan-modal__input {
 
 .wcfa-block-smtp__plan.is-featured.wcfa-plan--locked {
 	border-color: #e3e7ed;
-	background: #f1f3f6;
+	background: #f7f9fc;
 	color: #64748b;
 }
 

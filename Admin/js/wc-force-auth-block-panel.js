@@ -1842,12 +1842,12 @@
 								className: 'wcfa-block-smtp__plan-cta',
 								'data-wcfa-plan-cta': '1',
 								'data-plan-id': String( plan.product_id || '' ),
-								disabled: !! chosen && String( plan.product_id || '' ) !== String( chosen ),
+								disabled: !! chosen,
 								onClick: function () {
 									setActive( String( plan.product_id || '' ) );
 								},
 							},
-							t.choosePlan
+							String( plan.product_id || '' ) === String( chosen ) ? t.chosenPlan : t.choosePlan
 						)
 					);
 				} )

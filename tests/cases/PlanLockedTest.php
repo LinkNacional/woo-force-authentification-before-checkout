@@ -82,10 +82,12 @@ class PlanLockedTest extends WpTestCase {
 		$this->assertSame( 1, count( $chosen ), 'exactly one card is the chosen one' );
 		$this->assertSame( 2, count( $locked ), 'the other two cards are locked' );
 		$this->assertFalse( false !== strpos( $chosen[0]['class'], 'wcfa-plan--locked' ), 'the chosen card is never locked' );
-		$this->assertFalse(
+		$this->assertTrue(
 			(bool) preg_match( '/<button[^>]*data-wcfa-plan-cta[^>]*\bdisabled\b/', $chosen[0]['inner'] ),
-			'the chosen card button stays clickable'
+			'the chosen card button is locked too'
 		);
+		$this->assertContains( 'Chosen plan', $chosen[0]['inner'], 'the chosen card button is renamed' );
+		$this->assertNotContains( 'Choose plan', $chosen[0]['inner'], 'the chosen card no longer offers Choose plan' );
 
 		foreach ( $locked as $card ) {
 			$this->assertTrue(
@@ -120,7 +122,7 @@ class PlanLockedTest extends WpTestCase {
 			'admin chosen card has the blue background'
 		);
 		$this->assertMatches(
-			'/\.wcfa-plan--locked\s*\{[^}]*background:\s*#F1F3F6/is',
+			'/\.wcfa-plan--locked\s*\{[^}]*background:\s*#F7F9FC/is',
 			$admin,
 			'admin locked card has the gray background'
 		);

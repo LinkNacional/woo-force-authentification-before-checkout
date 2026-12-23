@@ -1247,6 +1247,7 @@ class WcForceAuthPlanCheckout {
 				'verifying'    => __( 'Verifying…', 'woo-force-authentification-before-checkout' ),
 				'linkReady'    => __( 'All set. Use the button below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
 				'finish'       => __( 'Finish purchase', 'woo-force-authentification-before-checkout' ),
+				'choosePlan'   => WcForceAuthSmtpCopy::choose_plan(),
 				'chosenPlan'   => __( 'Chosen plan', 'woo-force-authentification-before-checkout' ),
 				'cancelPlan'   => __( 'Cancel plan', 'woo-force-authentification-before-checkout' ),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
