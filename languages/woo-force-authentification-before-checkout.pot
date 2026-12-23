@@ -1150,6 +1150,10 @@ msgstr ""
 msgid "Finish purchase"
 msgstr ""
 
+#: Includes/WcForceAuthPlanCheckout.php:1261
+msgid "You will be redirected to the Link Nacional environment to finish the purchase. Continue?"
+msgstr ""
+
 #: Includes/WcForceAuthPlanCheckout.php:1257
 #: Includes/WcForceAuthSmtpCopy.php:155
 msgid "Active plan"

@@ -974,6 +974,10 @@
 				return;
 			}
 
+			if (!window.confirm(i18n.confirmFinish || '')) {
+				return;
+			}
+
 			// The new tab is opened inside the click so the browser does not
 			// treat it as a popup; it receives the form POST once the token
 			// is ready.

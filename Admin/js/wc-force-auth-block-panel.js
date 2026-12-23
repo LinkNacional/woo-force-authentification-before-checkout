@@ -1568,6 +1568,10 @@
 									return;
 								}
 
+								if ( ! window.confirm( t.confirmFinish || '' ) ) {
+									return;
+								}
+
 								// The new tab is opened inside the click so the browser
 								// allows it; it receives the POST once the token is
 								// ready.

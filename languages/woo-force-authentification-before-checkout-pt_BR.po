@@ -1234,6 +1234,10 @@ msgstr "Tudo pronto. Use o botão abaixo para concluir a compra."
 msgid "Finish purchase"
 msgstr "Concluir compra"
 
+#: Includes/WcForceAuthPlanCheckout.php:1261
+msgid "You will be redirected to the Link Nacional environment to finish the purchase. Continue?"
+msgstr "Você será redirecionado para o ambiente da Link Nacional para concluir a compra. Continuar?"
+
 #: Includes/WcForceAuthPlanCheckout.php:1257
 #: Includes/WcForceAuthSmtpCopy.php:155
 msgid "Active plan"

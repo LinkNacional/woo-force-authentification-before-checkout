@@ -1258,6 +1258,7 @@ class WcForceAuthPlanCheckout {
 				'verifying'    => __( 'Verifying…', 'woo-force-authentification-before-checkout' ),
 				'linkReady'    => __( 'All set. Use the button below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
 				'finish'       => __( 'Finish purchase', 'woo-force-authentification-before-checkout' ),
+				'confirmFinish' => __( 'You will be redirected to the Link Nacional environment to finish the purchase. Continue?', 'woo-force-authentification-before-checkout' ),
 				'choosePlan'   => WcForceAuthSmtpCopy::choose_plan(),
 				'activePlan'   => __( 'Active plan', 'woo-force-authentification-before-checkout' ),
 				'chosenPlan'   => __( 'Chosen plan', 'woo-force-authentification-before-checkout' ),
