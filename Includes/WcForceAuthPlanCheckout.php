@@ -37,6 +37,11 @@ class WcForceAuthPlanCheckout {
 	public const AJAX_WATCH = 'wc_force_auth_plan_watch';
 
 	/**
+	 * AJAX action that clears the chosen plan of a surface.
+	 */
+	public const AJAX_CANCEL = 'wc_force_auth_plan_cancel';
+
+	/**
 	 * Seconds the post-checkout watch stays active after the link is clicked.
 	 */
 	public const WATCH_TTL_SECONDS = 300;
@@ -144,6 +149,45 @@ class WcForceAuthPlanCheckout {
 		$scope = self::normalize_scope( $scope );
 
 		return 'wc_force_auth_plan_watch_' . $scope;
+	}
+
+	/**
+	 * Option that holds the plan chosen on a surface.
+	 *
+	 * Kept per surface, like the token: the plugin screen and the block editor
+	 * never read each other's choice.
+	 *
+	 * @param string $scope Scope.
+	 * @return string
+	 */
+	public static function chosen_option( string $scope ): string {
+		$scope = self::normalize_scope( $scope );
+
+		return 'wc_force_auth_plan_chosen_' . $scope;
+	}
+
+	/**
+	 * The plan chosen on a surface, empty array when none.
+	 *
+	 * @param string $scope Scope.
+	 * @return array<string,mixed>
+	 */
+	public static function chosen( string $scope ): array {
+		$stored = get_option( self::chosen_option( $scope ) );
+
+		return is_array( $stored ) ? $stored : array();
+	}
+
+	/**
+	 * Clear the chosen plan of a surface.
+	 *
+	 * @param string $scope Scope.
+	 * @return array<string,mixed>
+	 */
+	public static function cancel( string $scope ): array {
+		delete_option( self::chosen_option( $scope ) );
+
+		return array( 'success' => true );
 	}
 
 	/**
@@ -636,6 +680,17 @@ class WcForceAuthPlanCheckout {
 		}
 
 		update_option(
+			self::chosen_option( $scope ),
+			array(
+				'product_id' => $pid,
+				'pid'        => $pid_int,
+				'name'       => (string) ( $plan['name'] ?? '' ),
+				'chosen_at'  => $now,
+			),
+			false
+		);
+
+		update_option(
 			self::token_option( $scope ),
 			array(
 				'token_hash'  => self::hash_token( $token ),
@@ -1042,6 +1097,23 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
+	 * AJAX handler: clear the chosen plan of a surface.
+	 *
+	 * Hook: wp_ajax_<action>.
+	 */
+	public function ajax_cancel(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'woo-force-authentification-before-checkout' ) ) );
+		}
+
+		check_ajax_referer( self::AJAX_CANCEL );
+
+		$scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'store';
+
+		wp_send_json_success( self::cancel( $scope ) );
+	}
+
+	/**
 	 * Store the SMTP credentials delivered with a validated token.
 	 *
 	 * The password is accepted, saved and never returned. All four credentials
@@ -1127,6 +1199,9 @@ class WcForceAuthPlanCheckout {
 			'watchAction'  => self::AJAX_WATCH,
 			'watchNonce'   => wp_create_nonce( self::AJAX_WATCH ),
 			'watchInterval' => self::WATCH_INTERVAL_MS,
+			'cancelAction' => self::AJAX_CANCEL,
+			'cancelNonce'  => wp_create_nonce( self::AJAX_CANCEL ),
+			'chosen'       => self::chosen( $scope ),
 			'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
 			// The admin is already on the site and logged in: offer both values
 			// so the customer only confirms them.
@@ -1172,6 +1247,8 @@ class WcForceAuthPlanCheckout {
 				'verifying'    => __( 'Verifying…', 'woo-force-authentification-before-checkout' ),
 				'linkReady'    => __( 'All set. Use the button below to finish the purchase.', 'woo-force-authentification-before-checkout' ),
 				'finish'       => __( 'Finish purchase', 'woo-force-authentification-before-checkout' ),
+				'chosenPlan'   => __( 'Chosen plan', 'woo-force-authentification-before-checkout' ),
+				'cancelPlan'   => __( 'Cancel plan', 'woo-force-authentification-before-checkout' ),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
 				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),

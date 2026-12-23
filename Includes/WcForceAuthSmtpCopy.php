@@ -143,6 +143,24 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Label above the cards once a plan is chosen.
+	 *
+	 * @return string
+	 */
+	public static function chosen_plan(): string {
+		return __( 'Chosen plan', self::DOMAIN );
+	}
+
+	/**
+	 * Label of the control that clears the chosen plan.
+	 *
+	 * @return string
+	 */
+	public static function cancel_plan(): string {
+		return __( 'Cancel plan', self::DOMAIN );
+	}
+
+	/**
 	 * Price period of a plan.
 	 *
 	 * @return string
@@ -227,6 +245,8 @@ class WcForceAuthSmtpCopy {
 			'plansDesc'     => self::plans_desc(),
 			'plansNote'     => self::plans_note(),
 			'choosePlan'    => self::choose_plan(),
+			'chosenPlan'    => self::chosen_plan(),
+			'cancelPlan'    => self::cancel_plan(),
 			'perMonth'      => self::per_month(),
 			'perMonthMail'  => self::per_month_mail(),
 			'passwordKept'  => self::password_hint(),

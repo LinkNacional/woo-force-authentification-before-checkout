@@ -167,9 +167,10 @@ class PlanCheckoutEntryContractTest extends WpTestCase {
 
 		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
 			$this->assertFalse( false !== strpos( $js, '/solicitar/smtp' ), $name . ' no longer sends the browser to the SPA URL' );
-			$this->assertFalse( false !== strpos( $js, "window.open('', 'wcfaPlanCheckout')" ), $name . ' no longer opens a new tab' );
-			$this->assertFalse( false !== strpos( $js, "window.open( '', 'wcfaPlanCheckout' )" ), $name . ' no longer opens a new tab' );
-			$this->assertFalse( (bool) preg_match( "/target:\s*'_blank'/", $js ), $name . ' the form posts in the same tab' );
+			$this->assertTrue(
+				(bool) preg_match( '/window\.open\(\s*[\'"]{2}\s*,\s*[\'"]wcfaPlanCheckout[\'"]\s*\)/', $js ),
+				$name . ' opens the checkout in a new tab'
+			);
 			$this->assertFalse( false !== strpos( $js, 'function checkoutUrl' ), $name . ' no longer puts domain/email/token in the query string' );
 			$this->assertTrue(
 				false !== stripos( $js, 'referrerPolicy' ) || false !== stripos( $js, 'referrerpolicy' ),

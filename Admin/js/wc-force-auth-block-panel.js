@@ -1265,6 +1265,7 @@
 
 			form.method = 'POST';
 			form.action = payload.action;
+			form.target = 'wcfaPlanCheckout';
 			form.referrerPolicy = 'no-referrer';
 			form.style.display = 'none';
 
@@ -1304,6 +1305,11 @@
 				}
 
 				setAction( result.action || '' );
+
+				if ( props.onStarted ) {
+					props.onStarted( props.planId );
+				}
+
 				submitToAction( {
 					action: result.action || '',
 					domain: result.domain || domain,
@@ -1556,9 +1562,10 @@
 									return;
 								}
 
-								// Each click issues a new token: the POST goes out in
-								// the same tab once the entry route and the token
-								// are ready.
+								// The new tab is opened inside the click so the browser
+								// allows it; it receives the POST once the token is
+								// ready.
+								window.open( '', 'wcfaPlanCheckout' );
 								finish();
 
 								watchRequest( flow, watchContext, true, function ( state ) {
@@ -1721,9 +1728,39 @@
 		var plans = props.plans || [];
 		var rootRef = useRef( null );
 
+		var flow = ( delivery().planCheckout ) || {};
+
 		var activeState = useState( null );
 		var active = activeState[ 0 ];
 		var setActive = activeState[ 1 ];
+
+		var chosenState = useState( String( ( flow.chosen && flow.chosen.product_id ) || '' ) );
+		var chosen = chosenState[ 0 ];
+		var setChosen = chosenState[ 1 ];
+
+		function cancelPlan() {
+			if ( ! flow.cancelAction || ! flow.cancelNonce ) {
+				return;
+			}
+
+			var body = new FormData();
+
+			body.append( 'action', flow.cancelAction );
+			body.append( '_ajax_nonce', flow.cancelNonce );
+			body.append( 'scope', flow.scope || 'block' );
+
+			window
+				.fetch( flow.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+				.then( function ( response ) {
+					return response.json();
+				} )
+				.then( function ( response ) {
+					if ( response && response.success ) {
+						setChosen( '' );
+					}
+				} )
+				.catch( function () {} );
+		}
 
 		if ( ! plans.length ) {
 			return null;
@@ -1734,6 +1771,33 @@
 			{ className: 'wcfa-block-smtp__plans', ref: rootRef },
 			el( 'p', { className: 'wcfa-block-smtp__plans-title' }, t.plansTitle ),
 			el( 'p', { className: 'wcfa-block-smtp__plans-desc' }, t.plansDesc ),
+			chosen &&
+				el(
+					'div',
+					{ className: 'wcfa-block-smtp__chosen', 'data-wcfa-plan-chosen': '1' },
+					el(
+						'span',
+						{ className: 'wcfa-block-smtp__chosen-name' },
+						( t.chosenPlan || '' ) +
+							( ( function () {
+								var found = plans.filter( function ( plan ) {
+									return String( plan.product_id || '' ) === String( chosen );
+								} );
+
+								return found.length ? ': ' + ( found[ 0 ].name || found[ 0 ].badge || '' ) : '';
+							} )() )
+					),
+					el(
+						'button',
+						{
+							type: 'button',
+							className: 'wcfa-block-smtp__cancel',
+							'data-wcfa-plan-cancel': '1',
+							onClick: cancelPlan,
+						},
+						t.cancelPlan || ''
+					)
+				),
 			el(
 				'div',
 				{ className: 'wcfa-block-smtp__plan-grid' },
@@ -1742,7 +1806,10 @@
 						'div',
 						{
 							key: i,
-							className: 'wcfa-block-smtp__plan' + ( plan.featured ? ' is-featured' : '' ),
+							className:
+								'wcfa-block-smtp__plan' +
+								( plan.featured ? ' is-featured' : '' ) +
+								( String( plan.product_id || '' ) === String( chosen ) ? ' wcfa-plan--chosen' : '' ),
 						},
 						el( 'span', { className: 'wcfa-block-smtp__plan-badge' }, plan.badge || plan.name ),
 						el(
@@ -1794,6 +1861,9 @@
 
 						return chosen.length ? chosen[ 0 ].name || chosen[ 0 ].badge || '' : '';
 					} )(),
+					onStarted: function ( productId ) {
+						setChosen( String( productId || '' ) );
+					},
 					onClose: function () {
 						setActive( null );
 					},

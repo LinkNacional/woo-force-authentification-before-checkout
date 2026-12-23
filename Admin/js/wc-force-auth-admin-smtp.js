@@ -843,6 +843,7 @@
 
 			form.method = 'POST';
 			form.action = payload.action;
+			form.target = 'wcfaPlanCheckout';
 			form.referrerPolicy = 'no-referrer';
 			form.style.display = 'none';
 
@@ -871,8 +872,30 @@
 				planName: state.planName,
 			});
 			setReopenVisible(true);
+			markChosen(state.productId, state.planName);
 			watchStart(cfg, 'store');
 			closeModal($modal);
+		}
+
+		function markChosen(productId, planName) {
+			$('[data-wcfa-plan-cta]').each(function () {
+				var $card = $(this).closest('.wcfa-plan');
+
+				$card.toggleClass('wcfa-plan--chosen', String($(this).data('plan-id')) === String(productId));
+			});
+
+			var $bar = $('[data-wcfa-plan-chosen]');
+
+			if (!$bar.length) {
+				return;
+			}
+
+			if (productId) {
+				$bar.find('[data-field="chosen-name"]').text((cfg.i18n && cfg.i18n.chosenPlan ? cfg.i18n.chosenPlan : '') + (planName ? ': ' + planName : ''));
+				$bar.prop('hidden', false);
+			} else {
+				$bar.prop('hidden', true);
+			}
 		}
 
 		function validateEmail() {
@@ -943,8 +966,11 @@
 				return;
 			}
 
-			// Each click issues a new token: the POST goes out in the same tab
-			// once the entry route and the token are ready.
+			// The new tab is opened inside the click so the browser does not
+			// treat it as a popup; it receives the form POST once the token
+			// is ready.
+			window.open('', 'wcfaPlanCheckout');
+
 			validateEmail();
 		});
 
@@ -1016,5 +1042,30 @@
 		} else {
 			$modal.find('[data-field="checkout-submit"]').trigger('focus');
 		}
+	});
+
+	$(document).on('click', '[data-wcfa-plan-cancel]', function (e) {
+		e.preventDefault();
+
+		var cfg = planConfig();
+
+		if (!cfg.cancelAction || !cfg.cancelNonce) {
+			return;
+		}
+
+		post(cfg.ajaxUrl, {
+			action: cfg.cancelAction,
+			_ajax_nonce: cfg.cancelNonce,
+			scope: cfg.scope || 'store',
+		}, function (response) {
+			if (!response || !response.success) {
+				return;
+			}
+
+			$('.wcfa-plan').removeClass('wcfa-plan--chosen');
+			$('[data-wcfa-plan-chosen]').prop('hidden', true);
+			rememberCheckout('');
+			setReopenVisible(false);
+		});
 	});
 })(jQuery);

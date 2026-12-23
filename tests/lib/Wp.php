@@ -57,6 +57,7 @@ class Wp {
 		foreach ( array( 'store', 'block' ) as $scope ) {
 			$names[] = WcForceAuthPlanCheckout::token_option( $scope );
 			$names[] = WcForceAuthPlanCheckout::watch_option( $scope );
+			$names[] = WcForceAuthPlanCheckout::chosen_option( $scope );
 		}
 
 		// The login page is not a "config" option (it is a page id written by the

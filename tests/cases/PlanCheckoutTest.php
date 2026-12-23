@@ -932,8 +932,8 @@ class PlanCheckoutTest extends WpTestCase {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
-		$this->assertFalse( false !== strpos( $admin, "window.open('', 'wcfaPlanCheckout')" ), 'admin does not open a new tab on the button click' );
-		$this->assertFalse( false !== strpos( $block, "window.open( '', 'wcfaPlanCheckout' )" ), 'block does not open a new tab on the button click' );
+		$this->assertTrue( false !== strpos( $admin, "window.open('', 'wcfaPlanCheckout')" ), 'admin opens a new tab on the button click' );
+		$this->assertTrue( false !== strpos( $block, "window.open( '', 'wcfaPlanCheckout' )" ), 'block opens a new tab on the button click' );
 		$this->assertMatches( '/state\.step === \'country\'[\s\S]{0,400}state\.step = \'link\'/', $admin, 'admin advances to the final step without requesting the token' );
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
 	}

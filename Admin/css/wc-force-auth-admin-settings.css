@@ -1351,6 +1351,51 @@ body.wcfa-preview-modal-open {
     }
 }
 
+.wcfa-plans__chosen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    border: 1px solid #0368BC;
+    border-radius: 8px;
+    background: #EAF3FB;
+}
+
+.wcfa-plans__chosen[hidden] {
+    display: none;
+}
+
+.wcfa-plans__chosen-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #172B45;
+}
+
+.wcfa-plans__cancel {
+    padding: 6px 12px;
+    border: 1px solid #0368BC;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wcfa-plans__cancel:hover,
+.wcfa-plans__cancel:focus {
+    background: #fff;
+    border-color: #0356a0;
+}
+
+.wcfa-plan--chosen {
+    border-color: #0368BC;
+    box-shadow: 0 0 0 2px #0368BC;
+}
+
 .wcfa-plan {
     display: flex;
     flex-direction: column;
