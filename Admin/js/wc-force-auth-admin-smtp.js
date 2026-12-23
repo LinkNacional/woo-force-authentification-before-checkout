@@ -901,9 +901,11 @@
 			if (productId) {
 				$bar.find('[data-field="chosen-name"]').text((cfg.i18n && cfg.i18n.chosenPlan ? cfg.i18n.chosenPlan : '') + (planName ? ': ' + planName : ''));
 				$bar.prop('hidden', false);
+				$bar.find('[data-wcfa-plan-switch]').prop('checked', false);
 				$cards.prop('hidden', true);
 			} else {
 				$bar.prop('hidden', true);
+				$bar.find('[data-wcfa-plan-switch]').prop('checked', false);
 				$cards.prop('hidden', false);
 			}
 		}
@@ -1054,32 +1056,9 @@
 		}
 	});
 
-	$(document).on('click', '[data-wcfa-plan-cancel]', function (e) {
-		e.preventDefault();
+	$(document).on('change', '[data-wcfa-plan-switch]', function () {
+		var on = $(this).is(':checked');
 
-		var cfg = planConfig();
-
-		if (!cfg.cancelAction || !cfg.cancelNonce) {
-			return;
-		}
-
-		post(cfg.ajaxUrl, {
-			action: cfg.cancelAction,
-			_ajax_nonce: cfg.cancelNonce,
-			scope: cfg.scope || 'store',
-		}, function (response) {
-			if (!response || !response.success) {
-				return;
-			}
-
-			$('.wcfa-plan').removeClass('wcfa-plan--chosen').removeClass('wcfa-plan--locked');
-			$('[data-wcfa-plan-cta]')
-				.prop('disabled', false)
-				.text(cfg.i18n && cfg.i18n.choosePlan ? cfg.i18n.choosePlan : '');
-			$('.wcfa-plans__detail, [data-wcfa-plan-chosen]').prop('hidden', true);
-			$('.wcfa-plans').prop('hidden', false);
-			rememberCheckout('');
-			setReopenVisible(false);
-		});
+		$('.wcfa-plans').prop('hidden', !on);
 	});
 })(jQuery);

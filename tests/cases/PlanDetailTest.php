@@ -62,7 +62,7 @@ class PlanDetailTest extends WpTestCase {
 		$this->assertContains( 'Starter SMTP 50k', $html, 'the detail block names the acquired plan' );
 		$this->assertContains( 'https://cliente.linknacional.com.br/', $html, 'the detail link points to the Link Nacional account' );
 		$this->assertContains( 'View details', $html, 'the detail link has its own label' );
-		$this->assertContains( 'data-wcfa-plan-cancel', $html, 'the cancel control is still offered' );
+		$this->assertContains( 'data-wcfa-plan-switch', $html, 'the cards switch is still offered' );
 	}
 
 	public function test_without_a_chosen_plan_the_cards_stay_and_the_detail_is_hidden(): void {

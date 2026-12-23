@@ -646,9 +646,10 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			<a class="wcfa-plans__details-link" data-wcfa-plan-details href="<?php echo esc_url( WcForceAuthPlanCheckout::DETAILS_URL ); ?>" target="_blank" rel="noopener noreferrer">
 				<?php echo esc_html( WcForceAuthSmtpCopy::view_details() ); ?>
 			</a>
-			<button type="button" class="wcfa-plans__cancel" data-wcfa-plan-cancel>
-				<?php echo esc_html( WcForceAuthSmtpCopy::cancel_plan() ); ?>
-			</button>
+			<label class="wcfa-plans__switch">
+				<input type="checkbox" data-wcfa-plan-switch>
+				<span><?php echo esc_html( WcForceAuthSmtpCopy::switch_plans() ); ?></span>
+			</label>
 		</div>
 		<div class="wcfa-plans"<?php echo '' !== $chosen_id ? ' hidden' : ''; ?>>
 			<?php foreach ( $plans as $plan ) : ?>

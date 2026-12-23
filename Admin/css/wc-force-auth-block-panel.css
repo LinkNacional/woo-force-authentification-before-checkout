@@ -254,15 +254,48 @@
 	text-decoration: underline;
 }
 
-.wcfa-block-smtp__cancel {
-	padding: 4px 10px;
-	border: 1px solid #0368bc;
-	border-radius: 6px;
-	background: #fff;
-	color: #0368bc;
+.wcfa-block-smtp__switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 	font-size: 12px;
 	font-weight: 600;
+	color: #0368bc;
 	cursor: pointer;
+}
+
+.wcfa-block-smtp__switch input[type="checkbox"] {
+	position: relative;
+	width: 30px;
+	height: 16px;
+	margin: 0;
+	border: 1px solid #0368bc;
+	border-radius: 999px;
+	background: #fff;
+	appearance: none;
+	-webkit-appearance: none;
+	cursor: pointer;
+}
+
+.wcfa-block-smtp__switch input[type="checkbox"]::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #0368bc;
+	transition: transform .15s ease;
+}
+
+.wcfa-block-smtp__switch input[type="checkbox"]:checked {
+	background: #0368bc;
+}
+
+.wcfa-block-smtp__switch input[type="checkbox"]:checked::after {
+	background: #fff;
+	transform: translateX(14px);
 }
 
 .wcfa-block-smtp__plan.wcfa-plan--chosen {

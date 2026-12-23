@@ -165,6 +165,15 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Label of the switch that shows or hides the SMTP plan cards.
+	 *
+	 * @return string
+	 */
+	public static function switch_plans(): string {
+		return __( 'Show SMTP plans', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
 	 * Label of the link that opens the Link Nacional account.
 	 *
 	 * @return string
@@ -262,6 +271,7 @@ class WcForceAuthSmtpCopy {
 			'activePlan'    => self::active_plan(),
 			'cancelPlan'    => self::cancel_plan(),
 			'viewDetails'   => self::view_details(),
+			'switchPlans'   => self::switch_plans(),
 			'perMonth'      => self::per_month(),
 			'perMonthMail'  => self::per_month_mail(),
 			'passwordKept'  => self::password_hint(),

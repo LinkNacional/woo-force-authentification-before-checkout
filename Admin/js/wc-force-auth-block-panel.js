@@ -1738,29 +1738,10 @@
 		var chosen = chosenState[ 0 ];
 		var setChosen = chosenState[ 1 ];
 
-		function cancelPlan() {
-			if ( ! flow.cancelAction || ! flow.cancelNonce ) {
-				return;
-			}
-
-			var body = new FormData();
-
-			body.append( 'action', flow.cancelAction );
-			body.append( '_ajax_nonce', flow.cancelNonce );
-			body.append( 'scope', flow.scope || 'block' );
-
-			window
-				.fetch( flow.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-				.then( function ( response ) {
-					return response.json();
-				} )
-				.then( function ( response ) {
-					if ( response && response.success ) {
-						setChosen( '' );
-					}
-				} )
-				.catch( function () {} );
-		}
+		// The switch only reveals the cards; the chosen plan stays stored.
+		var showState = useState( false );
+		var showPlans = showState[ 0 ];
+		var setShowPlans = showState[ 1 ];
 
 		if ( ! plans.length ) {
 			return null;
@@ -1799,17 +1780,20 @@
 						t.viewDetails || ''
 					),
 					el(
-						'button',
-						{
-							type: 'button',
-							className: 'wcfa-block-smtp__cancel',
-							'data-wcfa-plan-cancel': '1',
-							onClick: cancelPlan,
-						},
-						t.cancelPlan || ''
+						'label',
+						{ className: 'wcfa-block-smtp__switch' },
+						el( 'input', {
+							type: 'checkbox',
+							'data-wcfa-plan-switch': '1',
+							checked: !! showPlans,
+							onChange: function ( event ) {
+								setShowPlans( !! event.target.checked );
+							},
+						} ),
+						el( 'span', null, t.switchPlans || '' )
 					)
 				),
-			! chosen &&
+			( ! chosen || showPlans ) &&
 			el(
 				'div',
 				{ className: 'wcfa-block-smtp__plan-grid' },

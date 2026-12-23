@@ -193,7 +193,23 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 					}
 					break;
 				case 'html':
-					echo wp_kses_post( $child_field['html'] ?? '' );
+					echo wp_kses(
+                                                $child_field['html'] ?? '',
+                                                array_merge(
+                                                    wp_kses_allowed_html( 'post' ),
+                                                    array(
+                                                        'input' => array(
+                                                            'type' => true, 'class' => true, 'id' => true, 'name' => true,
+                                                            'value' => true, 'checked' => true, 'disabled' => true,
+                                                            'data-wcfa-plan-switch' => true, 'aria-label' => true,
+                                                        ),
+                                                        'label' => array( 'class' => true, 'for' => true ),
+                                                        'a' => array( 'class' => true, 'href' => true, 'target' => true, 'rel' => true, 'data-wcfa-plan-details' => true ),
+                                                        'span' => array( 'class' => true, 'data-field' => true, 'data-wcfa-plan-cancel' => true ),
+                                                        'div' => array( 'class' => true, 'hidden' => true, 'data-wcfa-plan-chosen' => true ),
+                                                    )
+                                                )
+                                            );
 					break;
 				case 'smtp_import':
 					?>

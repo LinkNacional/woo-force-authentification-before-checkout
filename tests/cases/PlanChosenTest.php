@@ -152,7 +152,7 @@ class PlanChosenTest extends WpTestCase {
 		$this->assertNotEmpty( $data['i18n']['cancelPlan'] ?? '', 'the cancel control has a label' );
 	}
 
-	public function test_admin_marks_the_chosen_card_and_offers_the_cancel_control(): void {
+	public function test_admin_marks_the_chosen_card_and_offers_the_cards_switch(): void {
 		$this->as_admin();
 
 		$this->issue( 'store', '110095' );
@@ -167,10 +167,10 @@ class PlanChosenTest extends WpTestCase {
 
 		$this->assertContains( 'wcfa-plan--chosen', $html, 'the chosen card is marked' );
 		$this->assertContains( 'data-wcfa-plan-chosen', $html, 'the cards block has the chosen state holder' );
-		$this->assertContains( 'data-wcfa-plan-cancel', $html, 'the cancel control sits above the cards' );
+		$this->assertContains( 'data-wcfa-plan-switch', $html, 'the switch sits above the cards' );
 		$this->assertTrue(
-			strpos( $html, 'data-wcfa-plan-cancel' ) < strpos( $html, 'class="wcfa-plans"' ),
-			'the cancel control comes before the cards'
+			strpos( $html, 'data-wcfa-plan-switch' ) < strpos( $html, 'class="wcfa-plans"' ),
+			'the switch comes before the cards'
 		);
 	}
 
@@ -189,7 +189,7 @@ class PlanChosenTest extends WpTestCase {
 		$this->assertMatches( '/data-wcfa-plan-chosen[^>]*hidden/', $html, 'the cancel bar starts hidden' );
 	}
 
-	public function test_both_scripts_open_the_checkout_in_a_new_tab_and_handle_cancel(): void {
+	public function test_both_scripts_open_the_checkout_in_a_new_tab_and_wire_the_switch(): void {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
@@ -202,10 +202,9 @@ class PlanChosenTest extends WpTestCase {
 				(bool) preg_match( '/window\.open\(\s*[\'"]{2}\s*,\s*[\'"]wcfaPlanCheckout[\'"]\s*\)/', $js ),
 				$name . ' opens the new tab on the click'
 			);
-			$this->assertContains( 'cancelAction', $js, $name . ' reads the cancel action' );
-			$this->assertContains( 'cancelNonce', $js, $name . ' reads the cancel nonce' );
+			$this->assertContains( 'data-wcfa-plan-switch', $js, $name . ' wires the cards switch' );
+			$this->assertNotContains( 'data-wcfa-plan-cancel', $js, $name . ' has no cancel button left' );
 			$this->assertContains( 'wcfa-plan--chosen', $js, $name . ' marks the chosen card' );
-			$this->assertContains( 'data-wcfa-plan-cancel', $js, $name . ' wires the cancel control' );
 		}
 	}
 }
