@@ -1151,18 +1151,6 @@ body.wcfa-preview-modal-open {
     border-color: #4B91CC;
 }
 
-.wcfa-choice-card.is-locked {
-    cursor: not-allowed;
-}
-
-.wcfa-choice-card.is-locked:not(.is-selected) {
-    opacity: .6;
-}
-
-.wcfa-choice-card.is-locked:hover {
-    border-color: #E3E7ED;
-}
-
 .wcfa-choice-card__input {
     position: absolute;
     opacity: 0;

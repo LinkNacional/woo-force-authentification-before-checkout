@@ -2052,9 +2052,9 @@
 
 		var isSmtp = 'smtp' === values.delivery;
 
-		// Another SMTP plugin already delivers the site's mail: the delivery
-		// block stays on screen, locked on the native mailer, and the notice
-		// replaces the fields and the plans.
+		// Another SMTP plugin already delivers the site's mail: both delivery
+		// cards stay selectable, and the notice takes the place of the native
+		// warning and of the fields/plans.
 		var foreignActive = !! foreign.active;
 
 		var choices = [
@@ -2080,13 +2080,12 @@
 						'label',
 						{
 							key: choice[ 0 ],
-							className: 'wcfa-block-smtp__choice' + ( on ? ' is-selected' : '' ) + ( foreignActive ? ' is-locked' : '' ),
+							className: 'wcfa-block-smtp__choice' + ( on ? ' is-selected' : '' ),
 						},
 						el( 'input', {
 							type: 'radio',
 							name: 'wcfa-block-delivery',
 							checked: on,
-							disabled: foreignActive,
 							onChange: function () {
 								change( 'delivery', choice[ 0 ] );
 							},
@@ -2096,20 +2095,20 @@
 					);
 				} )
 			),
-			foreignActive &&
-				el(
-					'div',
-					{ className: 'wcfa-block-smtp__foreign' },
-					el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
-					el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
-				),
-			! foreignActive && ! isSmtp &&
+			! isSmtp &&
 				el(
 					'p',
 					{ className: 'wcfa-block-smtp__warning' },
 					el( 'strong', null, t.warningTitle ),
 					' ',
 					t.warning
+				),
+			foreignActive && isSmtp &&
+				el(
+					'div',
+					{ className: 'wcfa-block-smtp__foreign' },
+					el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
+					el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
 				),
 			! foreignActive && isSmtp &&
 				el(

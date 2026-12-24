@@ -286,11 +286,14 @@ class ForeignSmtpTest extends WpTestCase {
 		$this->assertNotContains( 'data-wcfa-smtp-import', $html, 'the import action is gone' );
 		$this->assertNotContains( 'wcfa-plans"', $html, 'the plan cards are hidden' );
 
-		// The delivery block stays visible, locked on WordPress default: the
-		// third-party plugin owns delivery, not this screen.
+		// The delivery block stays exactly as usual: both cards render and are
+		// selectable; the notice takes the warning slot when SMTP is chosen.
 		$this->assertContains( 'wcfa-choice-cards', $html, 'the delivery choice cards stay' );
-		$this->assertMatches( '/wcfa-choice-card[^"]*is-selected[^"]*is-locked[^"]*"[^>]*for="wc_force_auth_otp_mail_delivery_php"/', $html, 'WordPress default is selected and locked' );
-		$this->assertMatches( '/value="php"[^>]*checked[^>]*disabled/', $html, 'the php radio is checked and disabled' );
+		$this->assertContains( 'for="wc_force_auth_otp_mail_delivery_php"', $html, 'the WordPress default card stays' );
+		$this->assertContains( 'for="wc_force_auth_otp_mail_delivery_smtp"', $html, 'the Authenticated SMTP card stays' );
+		$this->assertTrue( false === strpos( $html, 'is-locked' ), 'the cards are not locked' );
+		$this->assertMatches( '/data-wcfa-warning-when="php"[^>]*>[\s\S]*Using the native PHP mail/', $html, 'the native mailer warning stays for the php card' );
+		$this->assertMatches( '/data-wcfa-warning-when="smtp"[^>]*>[\s\S]*Another SMTP plugin is active/', $html, 'the foreign notice takes the same slot for the smtp card' );
 	}
 
 	public function test_the_block_payload_carries_the_foreign_notice(): void {

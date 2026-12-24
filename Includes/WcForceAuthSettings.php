@@ -508,32 +508,22 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			),
 		);
 
-		// Another SMTP plugin already delivers the site's mail: the credential
-		// fields, the import, the test and the plans belong to it, so the tab
-		// only explains where to finish the configuration.
+		// Another SMTP plugin already delivers the site's mail: the delivery
+		// block stays as is (both cards selectable), but the fields, the import,
+		// the test and the plans belong to that plugin. Choosing Authenticated
+		// SMTP shows its notice in the same slot/format as the native warning.
 		if ( WcForceAuthSmtpPlugins::is_active() ) {
 			foreach ( array( 'smtp_import', 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test', 'plans' ) as $wcfa_hidden ) {
 				unset( $fields[ $p . $wcfa_hidden ] );
 			}
 
-			// The delivery block stays, locked on the native mailer: the third-party
-			// plugin owns delivery, so this plugin has no SMTP to configure here.
-			// The native PHP warning would be misleading (the site is not using
-			// mail() either), so it is replaced by the notice below.
-			$fields[ $p . 'mail_delivery' ]['force_value'] = 'php';
-			$fields[ $p . 'mail_delivery' ]['locked']      = true;
-			unset( $fields[ $p . 'mail_delivery' ]['input_warning'], $fields[ $p . 'mail_delivery' ]['input_warning_when'] );
-
-			$fields[ $p . 'smtp_external' ] = array(
-				'title'       => '',
-				'type'        => 'html',
-				'id'          => $p . 'smtp_external',
-				'block_title' => WcForceAuthSmtpCopy::external_title(),
-				'block_sub_title' => '',
-				'description' => '',
-				'html'        => '<div class="wcfa-smtp-external"><p>'
-					. esc_html( WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) )
-					. '</p></div>',
+			// Choosing Authenticated SMTP with a third-party plugin active shows
+			// the notice in the same place/format as the native mailer warning.
+			$fields[ $p . 'mail_delivery' ]['input_warnings'] = array(
+				'smtp' => '<strong>'
+					. esc_html( WcForceAuthSmtpCopy::external_title() )
+					. '</strong><br>'
+					. esc_html( WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ),
 			);
 		}
 
