@@ -32,6 +32,23 @@ class ForeignSmtpTest extends WpTestCase {
 	public function setUp(): void {
 		parent::setUp();
 		$this->plugins_backup = (array) get_option( 'active_plugins', array() );
+
+		// The real site may have a third-party SMTP plugin installed for a manual
+		// check; the suite starts from a clean slate so the stubs decide the result.
+		$known = WcForceAuthSmtpPlugins::known();
+		$clean = array();
+
+		foreach ( $this->plugins_backup as $plugin ) {
+			$folder = is_string( $plugin ) ? substr( $plugin, 0, (int) strpos( $plugin, '/' ) ) : '';
+
+			if ( isset( $known[ $folder ] ) ) {
+				continue;
+			}
+
+			$clean[] = $plugin;
+		}
+
+		update_option( 'active_plugins', array_values( $clean ) );
 	}
 
 	public function tearDown(): void {
@@ -266,9 +283,14 @@ class ForeignSmtpTest extends WpTestCase {
 		$this->assertContains( WcForceAuthSmtpCopy::external_title(), $html, 'the notice title is printed' );
 		$this->assertContains( 'WP Mail SMTP', $html, 'the detected plugin is named' );
 		$this->assertNotContains( 'id="wc_force_auth_otp_smtp_host"', $html, 'the host field is gone' );
-		$this->assertNotContains( 'wcfa-choice-cards', $html, 'the delivery choice cards are gone too' );
 		$this->assertNotContains( 'data-wcfa-smtp-import', $html, 'the import action is gone' );
 		$this->assertNotContains( 'wcfa-plans"', $html, 'the plan cards are hidden' );
+
+		// The delivery block stays visible, locked on WordPress default: the
+		// third-party plugin owns delivery, not this screen.
+		$this->assertContains( 'wcfa-choice-cards', $html, 'the delivery choice cards stay' );
+		$this->assertMatches( '/wcfa-choice-card[^"]*is-selected[^"]*is-locked[^"]*"[^>]*for="wc_force_auth_otp_mail_delivery_php"/', $html, 'WordPress default is selected and locked' );
+		$this->assertMatches( '/value="php"[^>]*checked[^>]*disabled/', $html, 'the php radio is checked and disabled' );
 	}
 
 	public function test_the_block_payload_carries_the_foreign_notice(): void {

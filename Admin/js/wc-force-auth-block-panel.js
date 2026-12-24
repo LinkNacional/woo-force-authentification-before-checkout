@@ -2052,30 +2052,10 @@
 
 		var isSmtp = 'smtp' === values.delivery;
 
-		// Another SMTP plugin already delivers the site's mail: only say where
-		// to finish the configuration, instead of showing fields that would not
-		// be used while that plugin is active.
-		if ( foreign.active ) {
-			return el(
-				components.Modal,
-				{
-					title: t.modalTitle,
-					onRequestClose: props.onClose,
-					className: 'wcfa-block-smtp__modal',
-				},
-				el(
-					'div',
-					{ className: 'wcfa-block-smtp__foreign' },
-					el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
-					el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
-				),
-				el(
-					'div',
-					{ className: 'wcfa-block-smtp__actions' },
-					el( components.Button, { variant: 'tertiary', onClick: props.onClose }, t.cancel )
-				)
-			);
-		}
+		// Another SMTP plugin already delivers the site's mail: the delivery
+		// block stays on screen, locked on the native mailer, and the notice
+		// replaces the fields and the plans.
+		var foreignActive = !! foreign.active;
 
 		var choices = [
 			[ 'php', t.phpLabel, t.phpDesc ],
@@ -2100,12 +2080,13 @@
 						'label',
 						{
 							key: choice[ 0 ],
-							className: 'wcfa-block-smtp__choice' + ( on ? ' is-selected' : '' ),
+							className: 'wcfa-block-smtp__choice' + ( on ? ' is-selected' : '' ) + ( foreignActive ? ' is-locked' : '' ),
 						},
 						el( 'input', {
 							type: 'radio',
 							name: 'wcfa-block-delivery',
 							checked: on,
+							disabled: foreignActive,
 							onChange: function () {
 								change( 'delivery', choice[ 0 ] );
 							},
@@ -2115,7 +2096,14 @@
 					);
 				} )
 			),
-			! isSmtp &&
+			foreignActive &&
+				el(
+					'div',
+					{ className: 'wcfa-block-smtp__foreign' },
+					el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
+					el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
+				),
+			! foreignActive && ! isSmtp &&
 				el(
 					'p',
 					{ className: 'wcfa-block-smtp__warning' },
@@ -2123,7 +2111,7 @@
 					' ',
 					t.warning
 				),
-			isSmtp &&
+			! foreignActive && isSmtp &&
 				el(
 					'div',
 					{ className: 'wcfa-block-smtp__form' },
@@ -2218,23 +2206,24 @@
 						'test' === pending ? t.testing : t.test
 					)
 				),
-			isSmtp && el( DeliveryPlans, { plans: data.plans, texts: t } ),
+			! foreignActive && isSmtp && el( DeliveryPlans, { plans: data.plans, texts: t } ),
 			message && el( 'p', { className: 'wcfa-block-smtp__message' }, message ),
 			! data.canSave && el( 'p', { className: 'wcfa-block-smtp__hint' }, t.noPermission ),
 			el(
 				'div',
 				{ className: 'wcfa-block-smtp__actions' },
-				el(
-					components.Button,
-					{
-						variant: 'primary',
-						disabled: !! pending || ! data.canSave,
-						onClick: function () {
-							save();
+				! foreignActive &&
+					el(
+						components.Button,
+						{
+							variant: 'primary',
+							disabled: !! pending || ! data.canSave,
+							onClick: function () {
+								save();
+							},
 						},
-					},
-					'save' === pending ? t.saving : t.save
-				),
+						'save' === pending ? t.saving : t.save
+					),
 				el( components.Button, { variant: 'tertiary', onClick: props.onClose }, t.cancel )
 			)
 		);

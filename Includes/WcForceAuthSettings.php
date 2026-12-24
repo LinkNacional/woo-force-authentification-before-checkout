@@ -512,9 +512,17 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		// fields, the import, the test and the plans belong to it, so the tab
 		// only explains where to finish the configuration.
 		if ( WcForceAuthSmtpPlugins::is_active() ) {
-			foreach ( array( 'mail_delivery', 'smtp_import', 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test', 'plans' ) as $wcfa_hidden ) {
+			foreach ( array( 'smtp_import', 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test', 'plans' ) as $wcfa_hidden ) {
 				unset( $fields[ $p . $wcfa_hidden ] );
 			}
+
+			// The delivery block stays, locked on the native mailer: the third-party
+			// plugin owns delivery, so this plugin has no SMTP to configure here.
+			// The native PHP warning would be misleading (the site is not using
+			// mail() either), so it is replaced by the notice below.
+			$fields[ $p . 'mail_delivery' ]['force_value'] = 'php';
+			$fields[ $p . 'mail_delivery' ]['locked']      = true;
+			unset( $fields[ $p . 'mail_delivery' ]['input_warning'], $fields[ $p . 'mail_delivery' ]['input_warning_when'] );
 
 			$fields[ $p . 'smtp_external' ] = array(
 				'title'       => '',

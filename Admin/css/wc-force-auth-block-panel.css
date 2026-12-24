@@ -161,6 +161,14 @@
 	background: #eaf3fb;
 }
 
+.wcfa-block-smtp__choice.is-locked {
+	cursor: not-allowed;
+}
+
+.wcfa-block-smtp__choice.is-locked:not(.is-selected) {
+	opacity: .6;
+}
+
 .wcfa-block-smtp__choice input {
 	margin-right: 6px;
 }

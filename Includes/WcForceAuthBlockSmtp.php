@@ -128,9 +128,13 @@ class WcForceAuthBlockSmtp {
 	public static function payload(): array {
 		$config = WcForceAuthSmtpMailer::config( 'block' );
 
+		$foreign = WcForceAuthSmtpPlugins::is_active();
+
 		return array(
 			'values'      => array(
-				'delivery' => $config['delivery'],
+				// With a third-party SMTP plugin active this plugin is not the one
+				// delivering, so the dialog shows the native mailer locked.
+				'delivery' => $foreign ? 'php' : $config['delivery'],
 				'host'     => $config['host'],
 				'user'     => $config['user'],
 				'port'     => (string) $config['port'],
@@ -148,7 +152,7 @@ class WcForceAuthBlockSmtp {
 			// Another SMTP plugin already delivers the site's mail: the dialog
 			// shows where to finish the configuration instead of the fields.
 			'externalSmtp' => array(
-				'active' => WcForceAuthSmtpPlugins::is_active(),
+				'active' => $foreign,
 				'name'   => WcForceAuthSmtpPlugins::detected_names(),
 				'title'  => WcForceAuthSmtpCopy::external_title(),
 				'text'   => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ),

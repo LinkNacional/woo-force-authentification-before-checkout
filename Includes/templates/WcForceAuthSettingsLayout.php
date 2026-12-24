@@ -287,7 +287,12 @@ foreach ($form_fields as $wcfa_field) {
                                             // Two (or more) selectable cards, drawn as radio inputs
                                             // so the existing save path keeps working unchanged.
                                             $wcfa_choice_name = $field['id'] ? $field['id'] : $key;
-                                            $wcfa_choice_val  = (string) get_option($wcfa_choice_name, $field['default'] ?? '');
+                                            // A field can pin the shown value (a foreign SMTP plugin
+                                            // owns delivery: the screen shows the native mailer).
+                                            $wcfa_choice_val  = isset($field['force_value'])
+                                                ? (string) $field['force_value']
+                                                : (string) get_option($wcfa_choice_name, $field['default'] ?? '');
+                                            $wcfa_choice_locked = ! empty($field['locked']);
                                             ?>
                                             <div class="wcfa-choice-cards">
                                                 <?php foreach ((array) $field['options'] as $option_value => $option): ?>
@@ -296,7 +301,7 @@ foreach ($form_fields as $wcfa_field) {
                                                     $is_on  = ((string) $option_value === $wcfa_choice_val);
                                                     $option_id = $wcfa_choice_name . '_' . sanitize_title((string) $option_value);
                                                     ?>
-                                                    <label class="wcfa-choice-card<?php echo $is_on ? ' is-selected' : ''; ?>" for="<?php echo esc_attr($option_id); ?>">
+                                                    <label class="wcfa-choice-card<?php echo $is_on ? ' is-selected' : ''; ?><?php echo $wcfa_choice_locked ? ' is-locked' : ''; ?>" for="<?php echo esc_attr($option_id); ?>">
                                                         <input
                                                             type="radio"
                                                             name="<?php echo esc_attr($wcfa_choice_name); ?>"
@@ -304,6 +309,7 @@ foreach ($form_fields as $wcfa_field) {
                                                             value="<?php echo esc_attr($option_value); ?>"
                                                             class="wcfa-choice-card__input"
                                                             <?php checked($is_on); ?>
+                                                            <?php disabled($wcfa_choice_locked); ?>
                                                         />
                                                         <span class="wcfa-choice-card__mark" aria-hidden="true"></span>
                                                         <span class="wcfa-choice-card__title"><?php echo esc_html($option['label'] ?? ''); ?></span>
