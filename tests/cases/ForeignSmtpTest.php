@@ -284,7 +284,10 @@ class ForeignSmtpTest extends WpTestCase {
 		$this->assertContains( 'WP Mail SMTP', $html, 'the detected plugin is named' );
 		$this->assertNotContains( 'id="wc_force_auth_otp_smtp_host"', $html, 'the host field is gone' );
 		$this->assertNotContains( 'data-wcfa-smtp-import', $html, 'the import action is gone' );
-		$this->assertNotContains( 'wcfa-plans"', $html, 'the plan cards are hidden' );
+		// The plan cards belong to the Authenticated SMTP choice and show up
+		// whichever plugin is delivering the mail.
+		$this->assertContains( 'wcfa-plans"', $html, 'the plan cards stay' );
+		$this->assertContains( 'data-wcfa-plan-cta', $html, 'the three plan cards are printed' );
 
 		// The delivery block stays exactly as usual: both cards render and are
 		// selectable; the notice takes the warning slot when SMTP is chosen.

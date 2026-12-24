@@ -513,9 +513,13 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		// the test and the plans belong to that plugin. Choosing Authenticated
 		// SMTP shows its notice in the same slot/format as the native warning.
 		if ( WcForceAuthSmtpPlugins::is_active() ) {
-			foreach ( array( 'smtp_import', 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test', 'plans' ) as $wcfa_hidden ) {
+			foreach ( array( 'smtp_import', 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test' ) as $wcfa_hidden ) {
 				unset( $fields[ $p . $wcfa_hidden ] );
 			}
+
+			// The plan cards stay: they belong to the Authenticated SMTP choice,
+			// whatever plugin is delivering the mail. The block is already tied
+			// to `mail_delivery = smtp`, so it only shows with that card marked.
 
 			// Choosing Authenticated SMTP with a third-party plugin active shows
 			// the notice in the same place/format as the native mailer warning.
