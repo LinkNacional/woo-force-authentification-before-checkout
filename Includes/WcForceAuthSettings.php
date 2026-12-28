@@ -494,77 +494,84 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			),
 		);
 
+		// Origin of the authenticated SMTP: the block opens right below the
+		// delivery choice, with Authenticated SMTP marked. External SMTP keeps the
+		// notice when another delivery path owns the site's mail; Cloud SMTP
+		// reveals the details button that scrolls to the plans.
+		$fields[ $p . 'smtp_source' ] = array(
+			'title'             => WcForceAuthSmtpCopy::source_title(),
+			'type'              => 'radio',
+			'id'                => $p . 'smtp_source',
+			'options'           => array(
+				'external' => WcForceAuthSmtpCopy::external_source_label(),
+				'cloud'    => WcForceAuthSmtpCopy::cloud_source_label(),
+			),
+			'default'           => 'external',
+			// The origin only makes sense with Authenticated SMTP marked: under
+			// the native PHP mailer the block stays hidden.
+			'controlled_by'     => $p . 'mail_delivery',
+			'show_when'         => 'smtp',
+			'block_title'       => WcForceAuthSmtpCopy::source_title(),
+			'block_sub_title'   => '',
+		);
+
+		// The notice only belongs to a site that actually has another delivery
+		// path owning its mail: on a clean site nothing is being overridden.
+		if ( WcForceAuthMailDetector::is_active() ) {
+			$fields[ $p . 'smtp_source' ]['input_warnings'] = array(
+				'external' => '<strong>'
+					. esc_html( WcForceAuthSmtpCopy::external_title() )
+					. '</strong><br>'
+					. esc_html( WcForceAuthSmtpCopy::external_text() ),
+			);
+		}
+
+		$fields[ $p . 'smtp_details' ] = array(
+			'title'             => '',
+			'type'              => 'button',
+			'id'                => $p . 'smtp_details',
+			'label'             => WcForceAuthSmtpCopy::view_details(),
+			'class'             => 'wcfa-cloud-details',
+			'join'              => $p . 'smtp_source',
+			'show_when'         => 'cloud',
+			'compact'           => true,
+			'full_width'        => true,
+			'block_title'       => '',
+			'block_sub_title'   => '',
+			'input_description' => '',
+			'custom_attributes' => array( 'data-wcfa-cloud-details' => '1' ),
+		);
+
+		// The plans belong to the Cloud SMTP choice now, and the purchase flow is
+		// released even with an external SMTP active.
+		$fields[ $p . 'plans' ]['controlled_by'] = $p . 'smtp_source';
+		$fields[ $p . 'plans' ]['show_when']     = 'cloud';
+
 		// An authenticated SMTP is already configured (external plugin, mu-plugin
-		// or theme): the manual credential fields stay hidden and a source block
-		// opens right below the delivery choice — external SMTP keeps the notice,
-		// Cloud SMTP reveals the details button that scrolls to the plans.
+		// or theme): the manual credential fields stay hidden.
 		if ( WcForceAuthMailDetector::is_active() ) {
 			foreach ( array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test' ) as $wcfa_hidden ) {
 				unset( $fields[ $p . $wcfa_hidden ] );
 			}
+		}
 
-			$fields[ $p . 'smtp_source' ] = array(
-				'title'             => WcForceAuthSmtpCopy::source_title(),
-				'type'              => 'radio',
-				'id'                => $p . 'smtp_source',
-				'options'           => array(
-					'external' => WcForceAuthSmtpCopy::external_source_label(),
-					'cloud'    => WcForceAuthSmtpCopy::cloud_source_label(),
-				),
-				'default'           => 'external',
-				// The origin only makes sense with Authenticated SMTP marked: under
-				// the native PHP mailer the block stays hidden.
-				'controlled_by'     => $p . 'mail_delivery',
-				'show_when'         => 'smtp',
-				'block_title'       => WcForceAuthSmtpCopy::source_title(),
-				'block_sub_title'   => '',
-				'input_warnings'    => array(
-					'external' => '<strong>'
-						. esc_html( WcForceAuthSmtpCopy::external_title() )
-						. '</strong><br>'
-						. esc_html( WcForceAuthSmtpCopy::external_text() ),
-				),
-			);
+		// Keep the source block right below the delivery block.
+		$wcfa_ordered = array();
 
-			$fields[ $p . 'smtp_details' ] = array(
-				'title'             => '',
-				'type'              => 'button',
-				'id'                => $p . 'smtp_details',
-				'label'             => WcForceAuthSmtpCopy::view_details(),
-				'class'             => 'wcfa-cloud-details',
-				'join'              => $p . 'smtp_source',
-				'show_when'         => 'cloud',
-				'compact'           => true,
-				'full_width'        => true,
-				'block_title'       => '',
-				'block_sub_title'   => '',
-				'input_description' => '',
-				'custom_attributes' => array( 'data-wcfa-cloud-details' => '1' ),
-			);
-
-			// The plans belong to the Cloud SMTP choice now, and the purchase
-			// flow is released even with an external SMTP active.
-			$fields[ $p . 'plans' ]['controlled_by'] = $p . 'smtp_source';
-			$fields[ $p . 'plans' ]['show_when']     = 'cloud';
-
-			// Keep the source block right below the delivery block.
-			$wcfa_ordered = array();
-
-			foreach ( $fields as $wcfa_key => $wcfa_field ) {
-				if ( $wcfa_key === $p . 'smtp_source' || $wcfa_key === $p . 'smtp_details' ) {
-					continue;
-				}
-
-				$wcfa_ordered[ $wcfa_key ] = $wcfa_field;
-
-				if ( $wcfa_key === $p . 'mail_delivery' ) {
-					$wcfa_ordered[ $p . 'smtp_source' ]  = $fields[ $p . 'smtp_source' ];
-					$wcfa_ordered[ $p . 'smtp_details' ] = $fields[ $p . 'smtp_details' ];
-				}
+		foreach ( $fields as $wcfa_key => $wcfa_field ) {
+			if ( $wcfa_key === $p . 'smtp_source' || $wcfa_key === $p . 'smtp_details' ) {
+				continue;
 			}
 
-			$fields = $wcfa_ordered;
+			$wcfa_ordered[ $wcfa_key ] = $wcfa_field;
+
+			if ( $wcfa_key === $p . 'mail_delivery' ) {
+				$wcfa_ordered[ $p . 'smtp_source' ]  = $fields[ $p . 'smtp_source' ];
+				$wcfa_ordered[ $p . 'smtp_details' ] = $fields[ $p . 'smtp_details' ];
+			}
 		}
+
+		$fields = $wcfa_ordered;
 
 		return $fields;
 	}

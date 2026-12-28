@@ -215,4 +215,14 @@ class SmtpSourceTest extends WpTestCase {
 			'the server prints the source block hidden while WordPress default is marked'
 		);
 	}
+
+	public function test_the_source_block_exists_without_an_external_smtp_too(): void {
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+
+		$this->assertArrayHasKey( $p . 'smtp_source', $fields, 'the source block exists even when no external SMTP is detected' );
+		$this->assertSame( $p . 'mail_delivery', (string) ( $fields[ $p . 'smtp_source' ]['controlled_by'] ?? '' ), 'it follows the delivery choice' );
+		$this->assertSame( 'smtp', (string) ( $fields[ $p . 'smtp_source' ]['show_when'] ?? '' ), 'it only shows with Authenticated SMTP marked' );
+		$this->assertArrayHasKey( $p . 'smtp_details', $fields, 'the details button exists too' );
+	}
 }

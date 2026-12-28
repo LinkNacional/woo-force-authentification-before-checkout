@@ -61,13 +61,13 @@ class SmtpPlansVisibilityTest extends WpTestCase {
 		$this->assertNotContains( 'display: none', $wrapper, 'the plans block is visible on authenticated SMTP' );
 	}
 
-	public function test_the_plans_field_declares_the_delivery_condition(): void {
+	public function test_the_plans_field_declares_the_cloud_condition(): void {
 		$p      = WcForceAuthOtp::OPTION_PREFIX;
 		$fields = ( new WcForceAuthSettings( 'x', '2' ) )->get_fields();
 		$field  = $fields[ $p . 'plans' ];
 
-		$this->assertSame( $p . 'mail_delivery', (string) ( $field['controlled_by'] ?? '' ), 'the plans block is controlled by the delivery choice' );
-		$this->assertSame( 'smtp', (string) ( $field['show_when'] ?? '' ), 'the plans block only shows on authenticated SMTP' );
+		$this->assertSame( $p . 'smtp_source', (string) ( $field['controlled_by'] ?? '' ), 'the plans block is controlled by the SMTP origin' );
+		$this->assertSame( 'cloud', (string) ( $field['show_when'] ?? '' ), 'the plans block only shows for Cloud SMTP' );
 	}
 
 	public function test_the_block_modal_only_renders_the_plans_for_authenticated_smtp(): void {
