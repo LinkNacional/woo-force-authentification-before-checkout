@@ -58,6 +58,7 @@ class Wp {
 			$names[] = WcForceAuthPlanCheckout::token_option( $scope );
 			$names[] = WcForceAuthPlanCheckout::watch_option( $scope );
 			$names[] = WcForceAuthPlanCheckout::chosen_option( $scope );
+			$names[] = WcForceAuthPlanCheckout::delivered_option( $scope );
 		}
 
 		// The login page is not a "config" option (it is a page id written by the

@@ -79,9 +79,26 @@ class WcForceAuthPlanCheckout {
 	public const AJAX_CHECK = 'wc_force_auth_plan_check_email';
 
 	/**
-	 * Minutes a generated token stays valid.
+	 * Minutes the token payload stays valid (contract with the WHMCS module).
+	 *
+	 * The payload keeps this window; the local record lives CLAIM_TTL_DAYS so
+	 * a payment confirmed after the checkout link can still deliver.
 	 */
 	public const TOKEN_TTL_MINUTES = 30;
+
+	/**
+	 * Days the stored local record stays claimable.
+	 *
+	 * The payload keeps its contract window; the local record lives longer so
+	 * a PIX, boleto or manual confirmation can still deliver the credentials
+	 * after the checkout link was opened.
+	 */
+	public const CLAIM_TTL_DAYS = 7;
+
+	/**
+	 * Seconds a delivered token is remembered, so a retry is idempotent.
+	 */
+	public const DELIVERED_TTL_SECONDS = 86400;
 
 	/**
 	 * Token payload version and AEAD context.
@@ -96,8 +113,8 @@ class WcForceAuthPlanCheckout {
 	 */
 	public const PLAN_PIDS = array(
 		'51920'  => 192,
-		'110095' => 193,
-		'120093' => 195,
+		'110095' => 195,
+		'120093' => 193,
 	);
 
 	/**
@@ -138,6 +155,75 @@ class WcForceAuthPlanCheckout {
 		$scope = self::normalize_scope( $scope );
 
 		return 'wc_force_auth_plan_token_' . $scope;
+	}
+
+	/**
+	 * Option that remembers a token that was already delivered.
+	 *
+	 * A retry after a 200 finds this record and gets a conflict instead of the
+	 * misleading "invalid or expired" answer.
+	 *
+	 * @param string $scope Scope.
+	 * @return string
+	 */
+	public static function delivered_option( string $scope ): string {
+		$scope = self::normalize_scope( $scope );
+
+		return 'wc_force_auth_plan_delivered_' . $scope;
+	}
+
+	/**
+	 * Whether this token hash was already delivered on a surface.
+	 *
+	 * @param string $scope Scope.
+	 * @param string $hash  Token hash.
+	 * @return bool
+	 */
+	private static function was_delivered( string $scope, string $hash ): bool {
+		$record = self::delivered_records( $scope );
+
+		return isset( $record[ $hash ] ) && (int) $record[ $hash ] >= time();
+	}
+
+	/**
+	 * Remember a delivered token hash for DELIVERED_TTL_SECONDS.
+	 *
+	 * @param string $scope Scope.
+	 * @param string $hash  Token hash.
+	 */
+	private static function remember_delivered( string $scope, string $hash ): void {
+		$record = self::delivered_records( $scope );
+
+		$record[ $hash ] = time() + self::DELIVERED_TTL_SECONDS;
+		$record          = array_slice( $record, -20, null, true );
+
+		update_option( self::delivered_option( $scope ), $record, false );
+	}
+
+	/**
+	 * Live delivered-token records of a surface, hash => expiry.
+	 *
+	 * Expired entries are pruned on read so the option never grows unbounded.
+	 *
+	 * @param string $scope Scope.
+	 * @return array<string,int>
+	 */
+	private static function delivered_records( string $scope ): array {
+		$stored = get_option( self::delivered_option( $scope ) );
+		$now    = time();
+		$live   = array();
+
+		if ( is_array( $stored ) ) {
+			foreach ( $stored as $hash => $expires_at ) {
+				if ( ! is_string( $hash ) || (int) $expires_at < $now ) {
+					continue;
+				}
+
+				$live[ $hash ] = (int) $expires_at;
+			}
+		}
+
+		return $live;
 	}
 
 	/**
@@ -718,7 +804,7 @@ class WcForceAuthPlanCheckout {
 				'email'       => $email,
 				'product_id'  => $pid,
 				'pid'         => $pid_int,
-				'expires_at'  => $exp,
+				'expires_at'  => $now + ( self::CLAIM_TTL_DAYS * DAY_IN_SECONDS ),
 			),
 			false
 		);
@@ -898,6 +984,7 @@ class WcForceAuthPlanCheckout {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
+					'code'    => 'origin_not_allowed',
 					'message' => __( 'Origin not allowed.', 'woo-force-authentification-before-checkout' ),
 				),
 				403
@@ -910,6 +997,7 @@ class WcForceAuthPlanCheckout {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
+					'code'    => 'smtp_plugin_active',
 					'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ),
 				),
 				403
@@ -922,13 +1010,30 @@ class WcForceAuthPlanCheckout {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
-					'message' => __( 'Invalid or expired token.', 'woo-force-authentification-before-checkout' ),
+					'code'    => 'invalid_token',
+					'message' => __( 'Invalid token.', 'woo-force-authentification-before-checkout' ),
 				),
 				403
 			);
 		}
 
 		$hash = self::hash_token( $token );
+
+		// A delivered token is remembered briefly: a retry after a lost
+		// response gets a conflict instead of "invalid or expired".
+		foreach ( self::SCOPES as $scope ) {
+			if ( self::was_delivered( $scope, $hash ) ) {
+				return new \WP_REST_Response(
+					array(
+						'success' => false,
+						'code'    => 'already_delivered',
+						'scope'   => $scope,
+						'message' => __( 'This token was already delivered.', 'woo-force-authentification-before-checkout' ),
+					),
+					409
+				);
+			}
+		}
 
 		foreach ( self::SCOPES as $scope ) {
 			$option = self::token_option( $scope );
@@ -948,7 +1053,8 @@ class WcForceAuthPlanCheckout {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
-						'message' => __( 'Invalid or expired token.', 'woo-force-authentification-before-checkout' ),
+						'code'    => 'token_expired',
+						'message' => __( 'This token has expired.', 'woo-force-authentification-before-checkout' ),
 					),
 					403
 				);
@@ -962,7 +1068,8 @@ class WcForceAuthPlanCheckout {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
-						'message' => __( 'Invalid or expired token.', 'woo-force-authentification-before-checkout' ),
+						'code'    => 'invalid_token',
+						'message' => __( 'Invalid token.', 'woo-force-authentification-before-checkout' ),
 					),
 					403
 				);
@@ -972,7 +1079,8 @@ class WcForceAuthPlanCheckout {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
-						'message' => __( 'Invalid or expired token.', 'woo-force-authentification-before-checkout' ),
+						'code'    => 'invalid_token',
+						'message' => __( 'Invalid token.', 'woo-force-authentification-before-checkout' ),
 					),
 					403
 				);
@@ -986,7 +1094,8 @@ class WcForceAuthPlanCheckout {
 				return new \WP_REST_Response(
 					array(
 						'success' => false,
-						'message' => __( 'Invalid or expired token.', 'woo-force-authentification-before-checkout' ),
+						'code'    => 'invalid_token',
+						'message' => __( 'Invalid token.', 'woo-force-authentification-before-checkout' ),
 					),
 					403
 				);
@@ -997,8 +1106,23 @@ class WcForceAuthPlanCheckout {
 			// are written to that surface's own options, never to the other.
 			$saved = self::save_smtp_credentials( $scope, $request );
 
-			// Single use: a successful validation consumes the token.
+			// Only consume the token when the credentials really landed: a
+			// failed save keeps the token claimable for the next delivery.
+			if ( ! $saved ) {
+				return new \WP_REST_Response(
+					array(
+						'success' => false,
+						'code'    => 'smtp_save_failed',
+						'message' => __( 'Could not save the SMTP credentials.', 'woo-force-authentification-before-checkout' ),
+					),
+					500
+				);
+			}
+
+			// Single use: a successful delivery consumes the token and leaves a
+			// short record so an idempotent retry is reported as such.
 			delete_option( $option );
+			self::remember_delivered( $scope, $hash );
 
 			$response = array(
 				'success'    => true,
@@ -1015,7 +1139,8 @@ class WcForceAuthPlanCheckout {
 		return new \WP_REST_Response(
 			array(
 				'success' => false,
-				'message' => __( 'Invalid or expired token.', 'woo-force-authentification-before-checkout' ),
+				'code'    => 'invalid_token',
+				'message' => __( 'Invalid token.', 'woo-force-authentification-before-checkout' ),
 			),
 			403
 		);
