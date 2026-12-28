@@ -691,10 +691,10 @@ class WcForceAuthPlanCheckout {
 	 * @return array<string,mixed>
 	 */
 	public static function validate_email( $scope, $pid, $domain, $email, $first_name = '', $last_name = '', $country = '' ): array {
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
+		if ( WcForceAuthMailDetector::is_active() ) {
 			return array(
 				'success' => false,
-				'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ),
+				'message' => WcForceAuthSmtpCopy::external_text(),
 			);
 		}
 
@@ -993,12 +993,12 @@ class WcForceAuthPlanCheckout {
 
 		// Another SMTP plugin owns delivery: credentials delivered by the
 		// checkout must not be written over it.
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
+		if ( WcForceAuthMailDetector::is_active() ) {
 			return new \WP_REST_Response(
 				array(
 					'success' => false,
 					'code'    => 'smtp_plugin_active',
-					'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ),
+					'message' => WcForceAuthSmtpCopy::external_text(),
 				),
 				403
 			);
@@ -1278,7 +1278,7 @@ class WcForceAuthPlanCheckout {
 	 * @return bool Whether credentials were saved.
 	 */
 	private static function save_smtp_credentials( string $scope, $request ): bool {
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
+		if ( WcForceAuthMailDetector::is_active() ) {
 			return false;
 		}
 

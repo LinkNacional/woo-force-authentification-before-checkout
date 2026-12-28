@@ -148,10 +148,10 @@ class WcForceAuthBlockSmtp {
 			// Another SMTP plugin already delivers the site's mail: the dialog
 			// shows where to finish the configuration instead of the fields.
 			'externalSmtp' => array(
-				'active' => WcForceAuthSmtpPlugins::is_active(),
-				'name'   => WcForceAuthSmtpPlugins::detected_names(),
+				'active' => WcForceAuthMailDetector::is_active(),
+				'name'   => '',
 				'title'  => WcForceAuthSmtpCopy::external_title(),
-				'text'   => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ),
+				'text'   => WcForceAuthSmtpCopy::external_text(),
 			),
 			'canSave'     => current_user_can( 'manage_woocommerce' ),
 			'i18n'        => array_merge(
@@ -198,8 +198,8 @@ class WcForceAuthBlockSmtp {
 
 		check_ajax_referer( self::AJAX_SAVE );
 
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
-			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ) );
+		if ( WcForceAuthMailDetector::is_active() ) {
+			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text() ) );
 		}
 
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON decoded below; each value is sanitized per field.
@@ -237,8 +237,8 @@ class WcForceAuthBlockSmtp {
 
 		check_ajax_referer( self::AJAX_TEST );
 
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
-			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ) );
+		if ( WcForceAuthMailDetector::is_active() ) {
+			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text() ) );
 		}
 
 		$config = WcForceAuthSmtpMailer::config( 'block' );

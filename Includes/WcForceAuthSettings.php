@@ -512,7 +512,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		// block stays as is (both cards selectable), but the fields, the import,
 		// the test and the plans belong to that plugin. Choosing Authenticated
 		// SMTP shows its notice in the same slot/format as the native warning.
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
+		if ( WcForceAuthMailDetector::is_active() ) {
 			foreach ( array( 'smtp_import', 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test' ) as $wcfa_hidden ) {
 				unset( $fields[ $p . $wcfa_hidden ] );
 			}
@@ -527,7 +527,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'smtp' => '<strong>'
 					. esc_html( WcForceAuthSmtpCopy::external_title() )
 					. '</strong><br>'
-					. esc_html( WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ),
+					. esc_html( WcForceAuthSmtpCopy::external_text() ),
 			);
 		}
 
@@ -824,8 +824,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 
 		check_ajax_referer( self::AJAX_TEST_ACTION );
 
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
-			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text( WcForceAuthSmtpPlugins::detected_names() ) ) );
+		if ( WcForceAuthMailDetector::is_active() ) {
+			wp_send_json_error( array( 'message' => WcForceAuthSmtpCopy::external_text() ) );
 		}
 
 		$config = WcForceAuthSmtpMailer::config();

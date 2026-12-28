@@ -104,7 +104,7 @@ class WcForceAuthSmtpMailer {
 	 */
 	public function apply( $phpmailer ) {
 		// Another SMTP plugin already delivers the site's mail: never fight it.
-		if ( WcForceAuthSmtpPlugins::is_active() ) {
+		if ( WcForceAuthMailDetector::is_active() ) {
 			return;
 		}
 

@@ -10,100 +10,45 @@ use Lkn\WcForceAuth\Includes\WcForceAuthSettings;
 use Lkn\WcForceAuth\Includes\WcForceAuthSmtpCopy;
 use Lkn\WcForceAuth\Includes\WcForceAuthSmtpMailer;
 use Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout;
-use Lkn\WcForceAuth\Includes\WcForceAuthSmtpPlugins;
 use WcfaTests\Lib\Wp;
 use WcfaTests\Lib\WpTestCase;
 
 /**
- * Another SMTP plugin already delivering the site's mail: the plugin recognises
- * it, leaves delivery to it and shows only a notice instead of the fields.
+ * Detection is behavioural: the plugin asks WordPress' PHPMailer hook whether
+ * some delivery path (SMTP plugin, mu-plugin, theme) configured SMTP, instead
+ * of matching plugin folders.
  *
- * The plugin's own SMTP, when chosen, applies to every message the store sends
- * (not only the OTP e-mail).
+ * When another delivery path owns SMTP, this plugin steps aside and the screens
+ * show the notice instead of the fields.
  */
 class ForeignSmtpTest extends WpTestCase {
 
-	/** @var array<int|string,mixed> */
-	private $plugins_backup = array();
-
-	/** @var string[] Stub plugin files created to simulate an installed plugin. */
-	private $created_files = array();
-
-	public function setUp(): void {
-		parent::setUp();
-		$this->plugins_backup = (array) get_option( 'active_plugins', array() );
-
-		// The real site may have a third-party SMTP plugin installed for a manual
-		// check; the suite starts from a clean slate so the stubs decide the result.
-		$known = WcForceAuthSmtpPlugins::known();
-		$clean = array();
-
-		foreach ( $this->plugins_backup as $plugin ) {
-			$folder = is_string( $plugin ) ? substr( $plugin, 0, (int) strpos( $plugin, '/' ) ) : '';
-
-			if ( isset( $known[ $folder ] ) ) {
-				continue;
-			}
-
-			$clean[] = $plugin;
-		}
-
-		update_option( 'active_plugins', array_values( $clean ) );
-	}
+	/** @var array<int,callable> Foreign callbacks registered by the test. */
+	private $foreign_callbacks = array();
 
 	public function tearDown(): void {
-		update_option( 'active_plugins', $this->plugins_backup );
-
-		foreach ( $this->created_files as $file ) {
-			if ( file_exists( $file ) ) {
-				unlink( $file );
-			}
-
-			$dir = dirname( $file );
-
-			// Only removes a folder the test itself created and left empty.
-			if ( is_dir( $dir ) && 0 === count( scandir( $dir ) ) - 2 ) {
-				rmdir( $dir );
-			}
+		foreach ( $this->foreign_callbacks as $callback ) {
+			remove_action( 'phpmailer_init', $callback );
 		}
 
-		$this->created_files = array();
+		$this->foreign_callbacks = array();
 		parent::tearDown();
 	}
 
 	/**
-	 * Simulates a plugin that is installed (file on disk) and active.
-	 *
-	 * @param string $plugin Plugin basename, e.g. wp-mail-smtp/wp_mail_smtp.php.
+	 * Simulates any plugin configuring SMTP through the PHPMailer hook.
 	 */
-	private function activate( string $plugin ): void {
-		$active = (array) get_option( 'active_plugins', array() );
-		$active[] = $plugin;
-		update_option( 'active_plugins', array_values( array_unique( $active ) ) );
-
-		$path = WP_PLUGIN_DIR . '/' . $plugin;
-
-		if ( ! file_exists( $path ) ) {
-			if ( ! is_dir( dirname( $path ) ) ) {
-				mkdir( dirname( $path ), 0777, true );
+	private function with_foreign_smtp( string $mailer = 'smtp', string $host = 'smtp.foreign.test' ): void {
+		$callback = static function ( $phpmailer ) use ( $mailer, $host ) {
+			if ( 'smtp' === $mailer ) {
+				$phpmailer->isSMTP();
 			}
-			file_put_contents( $path, "<?php
-// test stub
-" );
-			$this->created_files[] = $path;
-		}
-	}
 
-	/**
-	 * Simulates a plugin that is active in the option but has no files (removed
-	 * from disk without deactivating): it must not count as installed.
-	 *
-	 * @param string $plugin Plugin basename.
-	 */
-	private function activate_ghost( string $plugin ): void {
-		$active = (array) get_option( 'active_plugins', array() );
-		$active[] = $plugin;
-		update_option( 'active_plugins', array_values( array_unique( $active ) ) );
+			$phpmailer->Host = $host;
+		};
+
+		add_action( 'phpmailer_init', $callback );
+		$this->foreign_callbacks[] = $callback;
 	}
 
 	private function phpmailer_class(): string {
@@ -116,84 +61,47 @@ class ForeignSmtpTest extends WpTestCase {
 		return 'PHPMailer\\PHPMailer\\PHPMailer';
 	}
 
-	public function test_detects_a_known_active_smtp_plugin(): void {
-		$this->assertSame( array(), WcForceAuthSmtpPlugins::detected(), 'nothing is detected on a clean site' );
+	public function test_clean_site_has_no_external_smtp(): void {
+		$payload = WcForceAuthBlockSmtp::payload();
 
-		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
-		$this->activate( 'fluent-smtp/fluent-smtp.php' );
-
-		$detected = WcForceAuthSmtpPlugins::detected();
-		$names    = implode( ',', array_column( $detected, 'name' ) );
-
-		$this->assertContains( 'WP Mail SMTP', $names, 'WP Mail SMTP is recognized' );
-		$this->assertContains( 'Fluent SMTP', $names, 'Fluent SMTP is recognized' );
+		$this->assertFalse( ! empty( $payload['externalSmtp']['active'] ), 'no SMTP configured means no notice' );
 	}
 
-	public function test_detects_the_wp_smtp_plugin_too(): void {
-		$this->activate( 'wp-smtp/wp-smtp.php' );
+	public function test_detects_smtp_configured_through_the_phpmailer_hook(): void {
+		$this->with_foreign_smtp();
 
-		$names = implode( ',', array_column( WcForceAuthSmtpPlugins::detected(), 'name' ) );
+		$payload = WcForceAuthBlockSmtp::payload();
 
-		$this->assertContains( 'WP SMTP', $names, 'WP SMTP (Solid Mail) is recognized' );
+		$this->assertTrue( ! empty( $payload['externalSmtp']['active'] ), 'the hook proves SMTP is configured' );
 	}
 
-	public function test_detects_the_most_used_smtp_plugins(): void {
-		$expected = array(
-			'wp-mail-smtp/wp_mail_smtp.php'                    => 'WP Mail SMTP',
-			'fluent-smtp/fluent-smtp.php'                      => 'Fluent SMTP',
-			'easy-wp-smtp/easy-wp-smtp.php'                    => 'Easy WP SMTP',
-			'gosmtp/gosmtp.php'                                => 'GoSMTP',
-			'post-smtp/postman-smtp.php'                       => 'Post SMTP',
-			'wp-smtp/wp-smtp.php'                              => 'WP SMTP',
-			'smtp2go/smtp2go.php'                              => 'SMTP2GO',
-			'smtp-mailer/main.php'                             => 'SMTP Mailer',
-			'yaysmtp/yaysmtp.php'                              => 'YaySMTP',
-			'site-mailer/site-mailer.php'                      => 'Site Mailer',
-			'suremails/suremails.php'                          => 'SureMail',
-			'wp-mail-smtp-mailer/wp-mail-smtp-mailer.php'      => 'WP SMTP Mailer (SMTP7)',
-			'wp-ses/wp-ses.php'                                => 'WP Offload SES',
-			'gmail-smtp/gmail-smtp.php'                        => 'Gmail SMTP',
-			'zoho-mail/zoho-mail.php'                          => 'Zoho Mail',
-			'sendwp/sendwp.php'                                => 'SendWP',
-			'welcome-email-editor/welcome-email-editor.php'    => 'Swift SMTP',
-			'bit-smtp/bit-smtp.php'                            => 'Bit SMTP',
-			'smart-smtp/smart-smtp.php'                        => 'SmartSMTP',
-			'simple-smtp/simple-smtp.php'                      => 'Simple SMTP',
-			'icegram-mailer/icegram-mailer.php'                => 'Icegram Mailer',
-			'mailhawk/mailhawk.php'                            => 'MailHawk',
-			'bws-smtp/bws-smtp.php'                            => 'SMTP by BestWebSoft',
-			'meow-mailer/meow-mailer.php'                      => 'Meow Mailer',
+	public function test_own_smtp_credentials_are_not_mistaken_for_a_foreign_smtp(): void {
+		Wp::setOtpConfig(
+			array(
+				'mail_delivery' => 'smtp',
+				'smtp_host'     => 'smtp.linknacional.com.br',
+				'smtp_user'     => 'usuario@seudominio.com',
+				'smtp_password' => 'segredo',
+			)
 		);
 
-		foreach ( array_keys( $expected ) as $file ) {
-			$this->activate( $file );
-		}
+		$payload = WcForceAuthBlockSmtp::payload();
 
-		$names = implode( ',', array_column( WcForceAuthSmtpPlugins::detected(), 'name' ) );
-
-		foreach ( array_unique( $expected ) as $name ) {
-			$this->assertContains( $name, $names, $name . ' is recognized' );
-		}
+		$this->assertFalse( ! empty( $payload['externalSmtp']['active'] ), 'the plugin does not detect itself' );
 	}
 
-	public function test_a_plugin_without_files_is_not_detected(): void {
-		$this->activate_ghost( 'wp-mail-smtp/wp_mail_smtp.php' );
-
-		$this->assertSame( array(), WcForceAuthSmtpPlugins::detected(), 'an active entry without plugin files does not count' );
-	}
-
-	public function test_validate_email_refuses_to_issue_a_token_when_a_foreign_smtp_plugin_is_active(): void {
-		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
+	public function test_validate_email_refuses_to_issue_a_token_when_smtp_is_already_configured(): void {
+		$this->with_foreign_smtp();
 		delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
 
 		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site9.com.br', 'wcfa-foreign@wpengine.local', 'Ana', 'Silva', 'BR' );
 
-		$this->assertFalse( ! empty( $result['success'] ), 'no token is issued while another SMTP plugin owns delivery' );
+		$this->assertFalse( ! empty( $result['success'] ), 'no token is issued while another delivery path owns SMTP' );
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'no token is stored' );
 	}
 
-	public function test_rest_route_refuses_credentials_when_a_foreign_smtp_plugin_is_active(): void {
-		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
+	public function test_rest_route_refuses_credentials_when_smtp_is_already_configured(): void {
+		$this->with_foreign_smtp();
 
 		$response = Wp::rest(
 			'/plan-token',
@@ -209,16 +117,12 @@ class ForeignSmtpTest extends WpTestCase {
 			)
 		);
 
-		$this->assertFalse( 200 === $response->get_status(), 'the route refuses while another SMTP plugin is active' );
+		$this->assertFalse( 200 === $response->get_status(), 'the route refuses while another delivery path owns SMTP' );
 		$this->assertSame( '', (string) get_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_host', '' ), 'no host is written' );
 	}
 
-	public function test_inactive_smtp_plugins_are_not_detected(): void {
-		$this->assertSame( array(), WcForceAuthSmtpPlugins::detected(), 'only active plugins count' );
-	}
-
-	public function test_the_mailer_yields_to_a_foreign_smtp_plugin(): void {
-		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
+	public function test_the_mailer_yields_to_an_external_smtp(): void {
+		$this->with_foreign_smtp();
 
 		Wp::setOtpConfig(
 			array(
@@ -235,7 +139,7 @@ class ForeignSmtpTest extends WpTestCase {
 
 		$mailer->apply( $phpmailer );
 
-		$this->assertSame( 'mail', $phpmailer->Mailer, 'the plugin does not fight the SMTP plugin already installed' );
+		$this->assertSame( 'mail', $phpmailer->Mailer, 'the plugin does not fight the SMTP already configured' );
 		$this->assertSame( 'localhost', $phpmailer->Host, 'the plugin host is not applied' );
 	}
 
@@ -264,7 +168,7 @@ class ForeignSmtpTest extends WpTestCase {
 	}
 
 	public function test_the_admin_replaces_the_fields_with_the_foreign_notice(): void {
-		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
+		$this->with_foreign_smtp();
 
 		$p = WcForceAuthOtp::OPTION_PREFIX;
 		update_option( $p . 'mail_delivery', 'smtp' );
@@ -281,16 +185,10 @@ class ForeignSmtpTest extends WpTestCase {
 		wp_set_current_user( 0 );
 
 		$this->assertContains( WcForceAuthSmtpCopy::external_title(), $html, 'the notice title is printed' );
-		$this->assertContains( 'WP Mail SMTP', $html, 'the detected plugin is named' );
 		$this->assertNotContains( 'id="wc_force_auth_otp_smtp_host"', $html, 'the host field is gone' );
 		$this->assertNotContains( 'data-wcfa-smtp-import', $html, 'the import action is gone' );
-		// The plan cards belong to the Authenticated SMTP choice and show up
-		// whichever plugin is delivering the mail.
 		$this->assertContains( 'wcfa-plans"', $html, 'the plan cards stay' );
 		$this->assertContains( 'data-wcfa-plan-cta', $html, 'the three plan cards are printed' );
-
-		// The delivery block stays exactly as usual: both cards render and are
-		// selectable; the notice takes the warning slot when SMTP is chosen.
 		$this->assertContains( 'wcfa-choice-cards', $html, 'the delivery choice cards stay' );
 		$this->assertContains( 'for="wc_force_auth_otp_mail_delivery_php"', $html, 'the WordPress default card stays' );
 		$this->assertContains( 'for="wc_force_auth_otp_mail_delivery_smtp"', $html, 'the Authenticated SMTP card stays' );
@@ -300,15 +198,14 @@ class ForeignSmtpTest extends WpTestCase {
 	}
 
 	public function test_the_block_payload_carries_the_foreign_notice(): void {
-		$this->activate( 'wp-mail-smtp/wp_mail_smtp.php' );
+		$this->with_foreign_smtp();
 
 		$payload = WcForceAuthBlockSmtp::payload();
 		$foreign = (array) ( $payload['externalSmtp'] ?? array() );
 
-		$this->assertTrue( ! empty( $foreign['active'] ), 'the block learns that a foreign plugin was detected' );
-		$this->assertSame( 'WP Mail SMTP', (string) ( $foreign['name'] ?? '' ), 'the block learns the plugin name' );
+		$this->assertTrue( ! empty( $foreign['active'] ), 'the block learns that an external SMTP was detected' );
 		$this->assertSame( WcForceAuthSmtpCopy::external_title(), (string) ( $foreign['title'] ?? '' ), 'the block receives the notice title' );
-		$this->assertContains( 'WP Mail SMTP', (string) ( $foreign['text'] ?? '' ), 'the block receives a message naming the plugin' );
+		$this->assertSame( WcForceAuthSmtpCopy::external_text(), (string) ( $foreign['text'] ?? '' ), 'the block receives the generic message' );
 
 		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
