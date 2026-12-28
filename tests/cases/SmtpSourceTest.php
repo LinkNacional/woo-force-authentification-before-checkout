@@ -319,7 +319,7 @@ class SmtpSourceTest extends WpTestCase {
 		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
 		$this->assertMatches(
-			'/isSmtp\s*&&\s*\(\s*!\s*foreignActive\s*\|\|\s*isCloud\s*\)\s*&&\s*hasChosen\s*&&\s*el\(\s*\n?\s*\'div\',\s*\n?\s*\{\s*className:\s*\'wcfa-block-smtp__form\'/',
+			'/isSmtp\s*&&\s*isCloud\s*&&\s*hasChosen\s*&&\s*el\(\s*\n?\s*\'div\',\s*\n?\s*\{\s*className:\s*\'wcfa-block-smtp__form\'/',
 			$js,
 			'the credentials block opens for the cloud source'
 		);

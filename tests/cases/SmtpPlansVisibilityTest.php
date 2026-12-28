@@ -73,6 +73,6 @@ class SmtpPlansVisibilityTest extends WpTestCase {
 	public function test_the_block_modal_only_renders_the_plans_for_authenticated_smtp(): void {
 		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
-		$this->assertMatches( '/isSmtp\s*&&\s*\(\s*!\s*foreignActive\s*\|\|\s*isCloud\s*\)\s*&&\s*el\(\s*DeliveryPlans/', $js, 'the block modal gates the plans on the SMTP delivery and cloud source' );
+		$this->assertMatches( '/isSmtp\s*&&\s*isCloud\s*&&\s*el\(\s*DeliveryPlans/', $js, 'the block modal only renders the plans for the cloud source' );
 	}
 }

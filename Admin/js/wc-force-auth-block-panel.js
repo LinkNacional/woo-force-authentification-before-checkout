@@ -2012,7 +2012,7 @@
 					' ',
 					t.warning
 				),
-			foreignActive && isSmtp &&
+			isSmtp &&
 				el(
 					'div',
 					{ className: 'wcfa-block-smtp__source' },
@@ -2039,7 +2039,7 @@
 							el( 'span', { className: 'wcfa-block-smtp__source-option-desc' }, option[ 2 ] || '' )
 						);
 					} ),
-					! isCloud &&
+					foreignActive && ! isCloud &&
 						el(
 							'div',
 							{ className: 'wcfa-block-smtp__foreign' },
@@ -2063,7 +2063,7 @@
 							t.viewDetails || ''
 						)
 				),
-			isSmtp && ( ! foreignActive || isCloud ) && hasChosen &&
+			isSmtp && isCloud && hasChosen &&
 				el(
 					'div',
 					{ className: 'wcfa-block-smtp__form' },
@@ -2117,14 +2117,13 @@
 						'test' === pending ? t.testing : t.test
 					)
 				),
-			isSmtp && ( ! foreignActive || isCloud ) && el( DeliveryPlans, { plans: data.plans, texts: t } ),
+			isSmtp && isCloud && el( DeliveryPlans, { plans: data.plans, texts: t } ),
 			message && el( 'p', { className: 'wcfa-block-smtp__message' }, message ),
 			! data.canSave && el( 'p', { className: 'wcfa-block-smtp__hint' }, t.noPermission ),
 			el(
 				'div',
 				{ className: 'wcfa-block-smtp__actions' },
-				! foreignActive &&
-					el(
+				el(
 						components.Button,
 						{
 							variant: 'primary',
