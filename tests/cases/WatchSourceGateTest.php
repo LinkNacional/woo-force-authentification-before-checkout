@@ -29,6 +29,7 @@ class WatchSourceGateTest extends WpTestCase {
 		$this->as_admin();
 
 		update_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_source', 'external' );
+		delete_option( WcForceAuthPlanCheckout::chosen_option( 'store' ) );
 
 		$started = WcForceAuthPlanCheckout::start_watch( 'store', 'store' );
 
@@ -56,6 +57,7 @@ class WatchSourceGateTest extends WpTestCase {
 		WcForceAuthPlanCheckout::start_watch( 'block', '55' );
 
 		update_option( $prefix . 'smtp_source', 'external' );
+		delete_option( WcForceAuthPlanCheckout::chosen_option( 'block' ) );
 
 		$state = WcForceAuthPlanCheckout::watch_state( 'block', '55' );
 
@@ -82,5 +84,16 @@ class WatchSourceGateTest extends WpTestCase {
 			$this->assertMatches( "/'cloud'/", $js, $path . ' knows the cloud source' );
 			$this->assertMatches( '/source[\s\S]{0,120}cloud|cloud[\s\S]{0,120}source/', $js, $path . ' gates the watch on the source' );
 		}
+	}
+
+	public function test_a_chosen_plan_authorizes_the_watch_before_the_source_is_saved(): void {
+		$this->as_admin();
+
+		update_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_source', 'external' );
+		update_option( WcForceAuthPlanCheckout::chosen_option( 'store' ), array( 'product_id' => '120093' ), false );
+
+		$started = WcForceAuthPlanCheckout::start_watch( 'store', 'store' );
+
+		$this->assertTrue( ! empty( $started['active'] ), 'a Cloud SMTP purchase attempt is enough to wait for the webhook' );
 	}
 }

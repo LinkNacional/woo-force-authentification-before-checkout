@@ -853,7 +853,7 @@ class PlanCheckoutTest extends WpTestCase {
 
 			$this->assertSame( WcForceAuthPlanCheckout::AJAX_WATCH, $data['watchAction'] ?? '', $scope . ' knows the watch action' );
 			$this->assertNotEmpty( $data['watchNonce'] ?? '', $scope . ' sends a watch nonce' );
-			$this->assertSame( 10000, (int) ( $data['watchInterval'] ?? 0 ), $scope . ' polls every ten seconds' );
+			$this->assertSame( 5000, (int) ( $data['watchInterval'] ?? 0 ), $scope . ' polls every five seconds' );
 		}
 	}
 

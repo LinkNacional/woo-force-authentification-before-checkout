@@ -365,12 +365,17 @@
 		});
 	}
 
+	// Only the Cloud SMTP flow waits for the webhook: with an external SMTP the
+	// credentials are typed by the store itself. A chosen plan is already a
+	// Cloud SMTP purchase, even before the source radios were saved.
+	function watchAllowed(cfg) {
+		return 'cloud' === String(cfg.source || 'external') || !! (cfg.chosen && cfg.chosen.product_id);
+	}
+
 	function watchStart(cfg, context) {
 		watchStop();
 
-		// Only the Cloud SMTP origin waits for the webhook: with an external
-		// SMTP the credentials are typed by the store itself.
-		if ('cloud' !== String(cfg.source || 'external')) {
+		if (!watchAllowed(cfg)) {
 			return;
 		}
 
@@ -410,7 +415,7 @@
 			setReopenVisible(true);
 		}
 
-		if (cfg.watchAction && 'cloud' === String(cfg.source || '')) {
+		if (cfg.watchAction && watchAllowed(cfg)) {
 			watchPoll(cfg, 'store');
 		}
 	});

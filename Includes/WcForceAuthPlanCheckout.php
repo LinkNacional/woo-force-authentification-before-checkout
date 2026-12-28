@@ -49,7 +49,7 @@ class WcForceAuthPlanCheckout {
 	/**
 	 * Poll interval, in milliseconds, while the watch is active.
 	 */
-	public const WATCH_INTERVAL_MS = 10000;
+	public const WATCH_INTERVAL_MS = 5000;
 
 	/**
 	 * Scopes the flow runs under, one per surface.
@@ -1142,7 +1142,13 @@ class WcForceAuthPlanCheckout {
 			? WcForceAuthBlockSmtp::OPTION_PREFIX
 			: WcForceAuthOtp::OPTION_PREFIX;
 
-		return 'cloud' === (string) get_option( $prefix . 'smtp_source', 'external' );
+		if ( 'cloud' === (string) get_option( $prefix . 'smtp_source', 'external' ) ) {
+			return true;
+		}
+
+		// A purchase attempt only happens through the Cloud SMTP plans: the
+		// dialog may not have been saved yet when the credentials start arriving.
+		return '' !== (string) ( self::chosen( $scope )['product_id'] ?? '' );
 	}
 
 	/**
