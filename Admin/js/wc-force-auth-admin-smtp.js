@@ -368,6 +368,12 @@
 	function watchStart(cfg, context) {
 		watchStop();
 
+		// Only the Cloud SMTP origin waits for the webhook: with an external
+		// SMTP the credentials are typed by the store itself.
+		if ('cloud' !== String(cfg.source || 'external')) {
+			return;
+		}
+
 		if (!cfg.watchAction || !cfg.watchNonce) {
 			return;
 		}
@@ -404,7 +410,7 @@
 			setReopenVisible(true);
 		}
 
-		if (cfg.watchAction) {
+		if (cfg.watchAction && 'cloud' === String(cfg.source || '')) {
 			watchPoll(cfg, 'store');
 		}
 	});

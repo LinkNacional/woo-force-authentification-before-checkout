@@ -776,6 +776,8 @@ class PlanCheckoutTest extends WpTestCase {
 	public function test_watch_flag_lives_five_minutes_and_matches_its_context(): void {
 		$this->as_admin();
 
+		update_option( WcForceAuthBlockSmtp::OPTION_PREFIX . 'smtp_source', 'cloud' );
+
 		$started = WcForceAuthPlanCheckout::start_watch( 'block', '123' );
 
 		$this->assertTrue( ! empty( $started['active'] ), 'the watch starts active' );
@@ -800,6 +802,8 @@ class PlanCheckoutTest extends WpTestCase {
 
 	public function test_watch_reports_the_credentials_in_real_time_and_stops_after_done(): void {
 		$this->as_admin();
+
+		update_option( WcForceAuthBlockSmtp::OPTION_PREFIX . 'smtp_source', 'cloud' );
 
 		$issued = $this->issue_plan_token( 'block', 'www.site5.com.br', '110095' );
 

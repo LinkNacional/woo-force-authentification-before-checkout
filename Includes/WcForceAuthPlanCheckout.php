@@ -1127,6 +1127,25 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
+	 * Whether the credentials of a scope come from a Cloud SMTP plan.
+	 *
+	 * Only the Cloud SMTP origin waits for the webhook to deliver the
+	 * credentials: with an external SMTP the store types them itself.
+	 *
+	 * @param string $scope Scope.
+	 * @return bool
+	 */
+	public static function is_cloud_source( string $scope ): bool {
+		$scope = self::normalize_scope( $scope );
+
+		$prefix = ( 'block' === $scope )
+			? WcForceAuthBlockSmtp::OPTION_PREFIX
+			: WcForceAuthOtp::OPTION_PREFIX;
+
+		return 'cloud' === (string) get_option( $prefix . 'smtp_source', 'external' );
+	}
+
+	/**
 	 * Start (or restart) the post-checkout watch for a surface context.
 	 *
 	 * @param string $scope   store|block.
@@ -1136,6 +1155,10 @@ class WcForceAuthPlanCheckout {
 	public static function start_watch( $scope, $context ): array {
 		$scope   = self::normalize_scope( $scope );
 		$context = sanitize_text_field( (string) $context );
+
+		if ( ! self::is_cloud_source( $scope ) ) {
+			return array( 'active' => false, 'done' => false, 'values' => array() );
+		}
 
 		update_option(
 			self::watch_option( $scope ),
@@ -1170,6 +1193,12 @@ class WcForceAuthPlanCheckout {
 		$context = sanitize_text_field( (string) $context );
 		$option  = self::watch_option( $scope );
 		$flag    = get_option( $option );
+
+		if ( ! self::is_cloud_source( $scope ) ) {
+			delete_option( $option );
+
+			return array( 'active' => false, 'done' => false, 'values' => array() );
+		}
 
 		if ( ! is_array( $flag ) ) {
 			return array( 'active' => false, 'done' => false, 'values' => array() );
@@ -1290,7 +1319,7 @@ class WcForceAuthPlanCheckout {
 		// Let an active watch on that surface know the credentials arrived.
 		$watch = get_option( self::watch_option( $scope ) );
 
-		if ( is_array( $watch ) && (int) ( $watch['expires_at'] ?? 0 ) >= time() ) {
+		if ( self::is_cloud_source( $scope ) && is_array( $watch ) && (int) ( $watch['expires_at'] ?? 0 ) >= time() ) {
 			$watch['done'] = true;
 			update_option( self::watch_option( $scope ), $watch, false );
 		}
@@ -1326,6 +1355,9 @@ class WcForceAuthPlanCheckout {
 
 		return array(
 			'scope'        => $scope,
+			// Where the authenticated SMTP comes from: only the Cloud SMTP
+			// origin waits for the webhook to deliver the credentials.
+			'source'       => self::is_cloud_source( $scope ) ? 'cloud' : 'external',
 			'checkAction'  => self::AJAX_CHECK,
 			'checkNonce'   => wp_create_nonce( self::AJAX_CHECK ),
 			'validateAction' => self::AJAX_VALIDATE,

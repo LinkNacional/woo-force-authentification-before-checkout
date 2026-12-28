@@ -932,6 +932,12 @@
 	 * @return {number|null} Timer id while active.
 	 */
 	function watchRequest( flow, context, start, onState ) {
+		// Only the Cloud SMTP origin waits for the webhook: with an external
+		// SMTP the credentials are typed by the store itself.
+		if ( 'cloud' !== String( flow.source || 'external' ) ) {
+			return;
+		}
+
 		if ( ! flow.watchAction || ! flow.watchNonce ) {
 			return;
 		}
