@@ -1302,11 +1302,27 @@
 			'ol',
 			{ className: 'wcfa-plan-modal__steps' },
 			stepOrder.map( function ( key, i ) {
-				var cls = 'wcfa-plan-modal__step-item' + ( i === currentStep ? ' is-current' : ( i < currentStep ? ' is-done' : '' ) );
+				var reached = i < currentStep;
+				var cls = 'wcfa-plan-modal__step-item' + ( i === currentStep ? ' is-current' : ( reached ? ' is-done' : '' ) );
+
+				if ( reached ) {
+					cls += ' is-clickable';
+				}
 
 				return el(
 					'li',
-					{ key: key, className: cls },
+					{
+						key: key,
+						className: cls,
+						'data-step': key,
+						onClick: reached
+							? function () {
+									if ( ! busy ) {
+										setStep( key );
+									}
+							  }
+							: undefined,
+					},
 					el( 'span', { className: 'wcfa-plan-modal__step-num' }, String( i + 1 ) ),
 					el( 'span', { className: 'wcfa-plan-modal__step-name' }, stepLabels[ key ] )
 				);
@@ -1577,7 +1593,7 @@
 				);
 			}
 
-			if ( 'domain' === step || 'country' === step ) {
+			if ( 'domain' === step || 'country' === step || 'link' === step ) {
 				actions.push(
 					el(
 						'button',
@@ -1587,7 +1603,7 @@
 							className: 'button',
 							disabled: busy,
 							onClick: function () {
-								setStep( 'country' === step ? 'domain' : 'confirm' );
+								setStep( 'link' === step ? 'country' : ( 'country' === step ? 'domain' : 'confirm' ) );
 							},
 						},
 						t.back

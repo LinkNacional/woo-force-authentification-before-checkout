@@ -466,8 +466,12 @@
 		return planSteps.map(function (key, i) {
 			var cls = 'wcfa-plan-modal__step-item' + (i === current ? ' is-current' : (i < current ? ' is-done' : ''));
 
+			if (i < current) {
+				cls += ' is-clickable';
+			}
+
 			return (
-				'<li class="' + cls + '">' +
+				'<li class="' + cls + '" data-step="' + escapeHtml(key) + '">' +
 					'<span class="wcfa-plan-modal__step-num">' + (i + 1) + '</span>' +
 					'<span class="wcfa-plan-modal__step-name">' + escapeHtml(stepLabels[key] || '') + '</span>' +
 				'</li>'
@@ -674,7 +678,7 @@
 				$actions.append('<button type="button" class="button" data-action="cancel">' + (i18n.cancel || '') + '</button>');
 			}
 
-			if (state.step === 'domain' || state.step === 'country') {
+			if (state.step === 'domain' || state.step === 'country' || state.step === 'link') {
 				$actions.append('<button type="button" class="button" data-action="back">' + (i18n.back || '') + '</button>');
 			}
 
@@ -878,7 +882,21 @@
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {
-			state.step = state.step === 'country' ? 'domain' : 'confirm';
+			state.step = state.step === 'link' ? 'country' : (state.step === 'country' ? 'domain' : 'confirm');
+			render();
+		});
+
+		// A reached step in the breadcrumb goes back to it; the steps ahead stay
+		// out of reach so a validation is never skipped.
+		$modal.on('click', '.wcfa-plan-modal__step-item.is-clickable', function () {
+			var target = String($(this).attr('data-step') || '');
+			var pos = planSteps.indexOf(target);
+
+			if (state.busy || pos < 0 || pos >= planSteps.indexOf(state.step)) {
+				return;
+			}
+
+			state.step = target;
 			render();
 		});
 
