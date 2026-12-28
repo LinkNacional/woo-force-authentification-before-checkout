@@ -26,12 +26,20 @@ class ForeignSmtpTest extends WpTestCase {
 	/** @var array<int,callable> Foreign callbacks registered by the test. */
 	private $foreign_callbacks = array();
 
+	/** @var array<int,callable> Foreign pre_wp_mail callbacks registered by the test. */
+	private $pre_wp_mail_callbacks = array();
+
 	public function tearDown(): void {
 		foreach ( $this->foreign_callbacks as $callback ) {
 			remove_action( 'phpmailer_init', $callback );
 		}
 
-		$this->foreign_callbacks = array();
+		foreach ( $this->pre_wp_mail_callbacks as $callback ) {
+			remove_filter( 'pre_wp_mail', $callback, 10 );
+		}
+
+		$this->foreign_callbacks     = array();
+		$this->pre_wp_mail_callbacks = array();
 		parent::tearDown();
 	}
 
@@ -49,6 +57,29 @@ class ForeignSmtpTest extends WpTestCase {
 
 		add_action( 'phpmailer_init', $callback );
 		$this->foreign_callbacks[] = $callback;
+	}
+
+
+	/**
+	 * Simulates a plugin (SolidWP Mail style) that takes over delivery in
+	 * `pre_wp_mail`: it swaps the global PHPMailer for a subclass and only
+	 * switches it to SMTP inside send(). The `phpmailer_init` probe sees
+	 * nothing, so the detector has to notice the swap itself.
+	 */
+	private function with_pre_wp_mail_takeover(): void {
+		$base = $this->phpmailer_class();
+
+		$callback = static function ( $pre ) {
+			global $phpmailer;
+
+			$phpmailer = new class() extends \PHPMailer\PHPMailer\PHPMailer {
+			};
+
+			return $pre;
+		};
+
+		add_filter( 'pre_wp_mail', $callback, 10, 2 );
+		$this->pre_wp_mail_callbacks[] = $callback;
 	}
 
 	private function phpmailer_class(): string {
@@ -180,5 +211,43 @@ class ForeignSmtpTest extends WpTestCase {
 
 		$this->assertContains( 'externalSmtp', $js, 'the dialog reads the detection' );
 		$this->assertMatches( '/foreign[\s\S]*wcfa-block-smtp__foreign/', $js, 'the dialog draws the notice instead of the form' );
+	}
+
+	public function test_detects_a_plugin_that_takes_over_delivery_before_phpmailer_is_built(): void {
+		$this->with_pre_wp_mail_takeover();
+
+		$payload = WcForceAuthBlockSmtp::payload();
+
+		$this->assertTrue( ! empty( $payload['externalSmtp']['active'] ), 'a swapped PHPMailer proves the native mailer is not in use' );
+	}
+
+	public function test_a_plugin_short_circuiting_pre_wp_mail_counts_as_an_external_delivery(): void {
+		$callback = static function () {
+			return true;
+		};
+
+		add_filter( 'pre_wp_mail', $callback );
+
+		try {
+			$payload = WcForceAuthBlockSmtp::payload();
+		} finally {
+			remove_filter( 'pre_wp_mail', $callback );
+		}
+
+		$this->assertTrue( ! empty( $payload['externalSmtp']['active'] ), 'a handled pre_wp_mail proves delivery is taken over' );
+
+		$clean = WcForceAuthBlockSmtp::payload();
+
+		$this->assertFalse( ! empty( $clean['externalSmtp']['active'] ), 'the short circuit is gone once the filter is removed' );
+	}
+
+	public function test_the_pre_wp_mail_probe_does_not_leave_a_mailer_behind(): void {
+		$had    = array_key_exists( 'phpmailer', $GLOBALS );
+		$before = $had ? $GLOBALS['phpmailer'] : null;
+
+		WcForceAuthBlockSmtp::payload();
+
+		$this->assertSame( $had, array_key_exists( 'phpmailer', $GLOBALS ), 'the global is not created by the probe' );
+		$this->assertSame( $before, $had ? $GLOBALS['phpmailer'] : null, 'the global is untouched by the probe' );
 	}
 }

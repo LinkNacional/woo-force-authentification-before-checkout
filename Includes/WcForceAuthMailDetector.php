@@ -31,7 +31,63 @@ class WcForceAuthMailDetector {
 	public static function is_active(): bool {
 		$mailer = self::probe();
 
-		return 'smtp' === strtolower( (string) $mailer->Mailer ) && '' !== trim( (string) $mailer->Host );
+		if ( 'smtp' === strtolower( (string) $mailer->Mailer ) && '' !== trim( (string) $mailer->Host ) ) {
+			return true;
+		}
+
+		return self::takes_over_delivery();
+	}
+
+	/**
+	 * Whether a plugin took over mail delivery before PHPMailer is built.
+	 *
+	 * Plugins such as SolidWP Mail intercept `pre_wp_mail`, swap the global
+	 * PHPMailer for their own subclass and only switch it to SMTP inside
+	 * `send()` — the `phpmailer_init` probe sees nothing. A swapped mailer (or a
+	 * short-circuited `pre_wp_mail` return) proves that WordPress is not falling
+	 * back to the native PHP mailer.
+	 *
+	 * @return bool
+	 */
+	private static function takes_over_delivery(): bool {
+		$had_global = array_key_exists( 'phpmailer', $GLOBALS );
+		$previous   = $had_global ? $GLOBALS['phpmailer'] : null;
+
+		$GLOBALS['phpmailer'] = null;
+
+		try {
+			$atts = array(
+				'to'          => array( 'probe@example.com' ),
+				'subject'     => 'probe',
+				'message'     => 'probe',
+				'headers'     => array(),
+				'attachments' => array(),
+				'embeds'      => array(),
+			);
+
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook, probed on purpose.
+			$handled = apply_filters( 'pre_wp_mail', null, $atts );
+
+			if ( null !== $handled ) {
+				return true;
+			}
+
+			$instance = $GLOBALS['phpmailer'];
+
+			if ( ! $instance instanceof \PHPMailer\PHPMailer\PHPMailer ) {
+				return false;
+			}
+
+			$class = get_class( $instance );
+
+			return ! in_array( $class, array( 'PHPMailer\PHPMailer\PHPMailer', 'WP_PHPMailer' ), true );
+		} finally {
+			if ( $had_global ) {
+				$GLOBALS['phpmailer'] = $previous;
+			} else {
+				unset( $GLOBALS['phpmailer'] );
+			}
+		}
 	}
 
 	/**
