@@ -1114,3 +1114,859 @@ body.wcfa-preview-modal-open {
         padding: 10px;
     }
 }
+
+/* ── Authenticated SMTP tab ─────────────────────────────────────────────
+ * Colors come from the Figma "Palheta de cores" frame:
+ *   titles #172B45 · descriptions #64748B · buttons #0368BC
+ *   selected card bg #EAF3FB / border #4B91CC · idle card border #E3E7ED
+ *   field border #B7D2EC · note bg #F7F7F7 / border #B7D2EC / icon #172B45
+ *   badges #F0F0F0 / #D9E9FA / #E5ECF6 · badge text #3E5479
+ */
+
+.wcfa-choice-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.wcfa-choice-card {
+    position: relative;
+    flex: 1 1 240px;
+    display: block;
+    padding: 14px 16px 14px 42px;
+    border: 1px solid #E3E7ED;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.wcfa-choice-card:hover {
+    border-color: #4B91CC;
+}
+
+.wcfa-choice-card.is-selected {
+    background: #EAF3FB;
+    border-color: #4B91CC;
+}
+
+.wcfa-choice-card__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.wcfa-choice-card__mark {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 14px;
+    height: 14px;
+    border: 1px solid #B7D2EC;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.wcfa-choice-card.is-selected .wcfa-choice-card__mark {
+    border-color: #0368BC;
+    background: #0368BC;
+    box-shadow: inset 0 0 0 3px #fff;
+}
+
+.wcfa-choice-card__title {
+    display: inline-block;
+    font-weight: 600;
+    color: #172B45;
+}
+
+.wcfa-choice-card__badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #F0F0F0;
+    color: #3E5479;
+    font-size: 11px;
+    line-height: 18px;
+}
+
+.wcfa-choice-card.is-selected .wcfa-choice-card__badge {
+    background: #D9E9FA;
+}
+
+.wcfa-choice-card__desc {
+    display: block;
+    margin-top: 6px;
+    color: #64748B;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* The PHP-mailer warning: informational, never a yellow error notice. */
+.admin-layout-input-warning {
+    padding: 10px 12px;
+    border: 1px solid #B7D2EC;
+    border-left: 3px solid #172B45;
+    border-radius: 6px;
+    background: #F7F7F7;
+    color: #64748B;
+}
+
+.admin-layout-input-warning strong {
+    color: #172B45;
+}
+
+/* Fields of this tab use the palette's form border. */
+#block-smtp .admin-layout-input {
+    border-color: #B7D2EC;
+}
+
+/* A parent may lay its joined children out in N columns (SMTP credentials
+   sit two per row, so host/user and password/port share a line). */
+.admin-layout-joined-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--wcfa-cols, 2), minmax(0, 1fr));
+    gap: 0 16px;
+    align-items: start;
+}
+
+/* The credential rows form one block: tighter than the screen's default
+   rhythm, so the four inputs read as a single group. */
+.admin-layout-joined-grid .admin-layout-field-input-wrapper {
+    padding: 6px 0;
+    margin-left: 0;
+    gap: 4px;
+}
+
+/* Compact children carry their label right above the input, outside the border. */
+.admin-layout-joined-label-inline {
+    display: block;
+    margin-bottom: 2px;
+    color: #172B45;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* A full-width child ignores the column count (the import/test actions stack
+   one under the other, each on its own row). */
+.admin-layout-joined-child--full {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 782px) {
+    .admin-layout-joined-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+#block-smtp .admin-layout-input:focus {
+    border-color: #0368BC;
+    box-shadow: 0 0 0 1px #0368BC;
+}
+
+.wcfa-smtp-import {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.wcfa-smtp-import__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: 240px;
+    justify-content: center;
+    padding: 9px 16px;
+    border: 1px solid #0368BC;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wcfa-smtp-import__btn:hover,
+.wcfa-smtp-import__btn:focus {
+    background: #EAF3FB;
+    border-color: #0368BC;
+    color: #0368BC;
+}
+
+.wcfa-smtp-import__status {
+    margin: 0;
+    color: #64748B;
+    font-size: 12px;
+}
+
+.wcfa-smtp-import__status.is-error {
+    color: #b32d2e;
+}
+
+/* "Testar envio": primary action of the tab. */
+#block-smtp .admin-layout-button.wcfa-smtp-test {
+    width: 200px;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 1px solid #0368BC;
+    border-radius: 6px;
+    background: #0368BC;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#block-smtp .admin-layout-button.wcfa-smtp-test:hover,
+#block-smtp .admin-layout-button.wcfa-smtp-test:focus {
+    background: #02579e;
+    border-color: #02579e;
+    color: #fff;
+}
+
+#block-smtp .admin-layout-button.wcfa-smtp-test[disabled] {
+    opacity: .6;
+    cursor: progress;
+}
+
+/* Cloud SMTP plan cards: three across whenever the panel is wide enough. */
+.wcfa-plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+}
+
+@media (max-width: 1100px) {
+    .wcfa-plans {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 782px) {
+    .wcfa-plans {
+        grid-template-columns: 1fr;
+    }
+}
+
+.wcfa-plans__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #0368BC;
+    border-radius: 8px;
+    background: #EAF3FB;
+}
+
+.wcfa-plans__detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+
+.wcfa-plans__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid rgba(3, 104, 188, 0.2);
+    font-size: 12px;
+    color: #475569;
+}
+
+.wcfa-plans__field {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    line-height: 1.4;
+}
+
+.wcfa-plans__field-label {
+    flex: 0 0 96px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.wcfa-plans__field-value {
+    min-width: 0;
+    color: #172B45;
+    overflow-wrap: anywhere;
+}
+
+.wcfa-plans__detail[hidden] {
+    display: none;
+}
+
+.wcfa-plans[hidden] {
+    display: none;
+}
+
+.wcfa-plans__details-link {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0368BC;
+    text-decoration: underline;
+}
+
+.wcfa-plans__details-link:hover,
+.wcfa-plans__details-link:focus {
+    color: #0356a0;
+}
+
+.wcfa-plans__chosen-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #172B45;
+}
+
+.wcfa-plans__switch {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0368BC;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.wcfa-plans__switch:hover,
+.wcfa-plans__switch:focus {
+    color: #0356a0;
+}
+
+.wcfa-plans__sep {
+    color: #94A3B8;
+    font-size: 13px;
+}
+
+.wcfa-plan {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #E3E7ED;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.wcfa-plan--featured {
+    border-color: #0368BC;
+    background: #0368BC;
+    color: #fff;
+}
+
+.wcfa-plan__badge {
+    align-self: flex-start;
+    margin-bottom: 12px;
+    padding: 1px 10px;
+    border-radius: 10px;
+    background: #E5ECF6;
+    color: #3E5479;
+    font-size: 11px;
+    line-height: 20px;
+}
+
+.wcfa-plan--featured .wcfa-plan__badge {
+    background: #fff;
+    color: #0368BC;
+}
+
+.wcfa-plan__volume {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #172B45;
+}
+
+.wcfa-plan--featured .wcfa-plan__volume {
+    color: #fff;
+}
+
+.wcfa-plan__unit {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: #64748B;
+}
+
+.wcfa-plan--featured .wcfa-plan__unit {
+    color: rgba(255, 255, 255, .85);
+}
+
+.wcfa-plan__price {
+    margin: 12px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #172B45;
+}
+
+.wcfa-plan--featured .wcfa-plan__price {
+    color: #fff;
+}
+
+.wcfa-plan__period {
+    font-size: 12px;
+    font-weight: 400;
+    color: #64748B;
+    margin-left: 2px;
+}
+
+.wcfa-plan--featured .wcfa-plan__period {
+    color: rgba(255, 255, 255, .85);
+}
+
+.wcfa-plan__features {
+    margin: 14px 0 18px;
+    padding: 14px 0 0;
+    border-top: 1px solid #ECECEC;
+    list-style: none;
+}
+
+.wcfa-plan--featured .wcfa-plan__features {
+    border-top-color: rgba(255, 255, 255, .35);
+}
+
+.wcfa-plan__features li {
+    position: relative;
+    padding-left: 16px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748B;
+}
+
+.wcfa-plan--featured .wcfa-plan__features li {
+    color: #fff;
+}
+
+.wcfa-plan__features li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0368BC;
+}
+
+.wcfa-plan--featured .wcfa-plan__features li::before {
+    background: #fff;
+}
+
+.wcfa-plan__cta {
+    margin-top: auto;
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #0368BC;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wcfa-plan__cta:hover,
+.wcfa-plan__cta:focus {
+    background: #EAF3FB;
+    color: #0368BC;
+}
+
+.wcfa-plan--featured .wcfa-plan__cta {
+    background: #fff;
+    border-color: #fff;
+    color: #0368BC;
+}
+
+.wcfa-plan--featured .wcfa-plan__cta:hover,
+.wcfa-plan--featured .wcfa-plan__cta:focus {
+    background: #EAF3FB;
+    color: #0368BC;
+}
+
+.wcfa-plans__note {
+    margin: 14px 0 0;
+    font-size: 11px;
+    color: #64748B;
+}
+
+/* "Choose plan" purchase dialog: identity -> confirm -> domain -> country -> finish. */
+.wcfa-plan-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(23, 43, 69, .55);
+}
+
+.wcfa-plan-modal__dialog {
+    transform-style: preserve-3d;
+    position: relative;
+    width: min(600px, 100%);
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 28px 24px 20px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 18px 50px rgba(23, 43, 69, .25);
+}
+
+.wcfa-plan-modal__dialog.is-flip {
+    animation: wcfa-plan-modal-flip .55s ease both;
+}
+
+.wcfa-plan-modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.wcfa-plan-modal__heading {
+    min-width: 0;
+}
+
+.wcfa-plan-modal__subtitle {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #64748B;
+}
+
+.wcfa-plan-modal__subtitle:empty {
+    display: none;
+}
+
+.wcfa-plan-modal__rule {
+    margin: 14px 0 16px;
+    border: 0;
+    border-top: 1px solid #E2E8F0;
+}
+
+.wcfa-plan-modal__close {
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #64748B;
+    font-size: 22px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.wcfa-plan-modal__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #172B45;
+}
+
+.wcfa-plan-modal__steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 12px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    font-size: 17px;
+    color: #94A3B8;
+}
+
+.wcfa-plan-modal__step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.wcfa-plan-modal__step-item + .wcfa-plan-modal__step-item::before {
+    content: '›';
+    margin-right: 6px;
+    font-size: 22px;
+    color: #CBD5E1;
+}
+
+.wcfa-plan-modal__step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #E2E8F0;
+    color: #64748B;
+    font-size: 15px;
+    flex: 0 0 auto;
+}
+
+.wcfa-plan-modal__step-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wcfa-plan-modal__step-item.is-done {
+    color: #64748B;
+}
+
+.wcfa-plan-modal__step-item.is-done .wcfa-plan-modal__step-num {
+    background: #DCEEFB;
+    color: #0368BC;
+}
+
+.wcfa-plan-modal__step-item.is-current {
+    color: #172B45;
+    font-weight: 600;
+}
+
+.wcfa-plan-modal__step-item.is-current .wcfa-plan-modal__step-num {
+    background: #0368BC;
+    color: #fff;
+}
+
+.wcfa-plan-modal__hint {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #64748B;
+}
+
+.wcfa-plan-modal__label {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: #172B45;
+}
+
+.wcfa-plan-modal__input {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+    padding: 9px 11px;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 14px;
+    color: #172B45;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+select.wcfa-plan-modal__input {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-right: 32px;
+}
+
+/* Breathing room between one field and the label of the next one. */
+.wcfa-plan-modal__input + .wcfa-plan-modal__label {
+    margin-top: 12px;
+}
+
+.wcfa-plan-modal__input:focus {
+    border-color: #0368BC;
+    box-shadow: 0 0 0 3px rgba(3, 104, 188, .15);
+    outline: none;
+}
+
+.wcfa-plan-modal__error {
+    margin: 10px 0 0;
+    color: #B42318;
+    font-size: 12px;
+}
+
+.wcfa-plan-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.wcfa-plan-modal__question {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #172B45;
+}
+
+.wcfa-plan-modal__value {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0368BC;
+    word-break: break-all;
+}
+
+.wcfa-plan-modal__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+}
+
+.wcfa-plan-modal__summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.wcfa-plan-modal__summary-label {
+    color: #64748B;
+}
+
+.wcfa-plan-modal__summary-value {
+    color: #172B45;
+    font-weight: 600;
+    text-align: right;
+    word-break: break-all;
+}
+
+.wcfa-plan-modal__form {
+    margin: 0;
+}
+
+.wcfa-plan-modal__finish {
+    width: 100%;
+    justify-content: center;
+}
+
+@keyframes wcfa-plan-modal-flip {
+    from { opacity: 0; transform: perspective(900px) rotateY(-180deg); }
+    to { opacity: 1; transform: perspective(900px) rotateY(0deg); }
+}
+
+.wcfa-plan-modal__prefill {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #0368BC;
+    font-family: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Header actions of a settings card (e.g. the inline watch spinner and the
+   shortcut back to the checkout-link dialog). */
+.wcfa-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.wcfa-card-head__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.wcfa-card-head__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.wcfa-plan-watch[hidden],
+.wcfa-plan-reopen[hidden] {
+    display: none;
+}
+
+.wcfa-plan-watch__spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #CBD5E1;
+    border-top-color: #0368BC;
+    border-radius: 50%;
+    animation: wcfa-plan-watch-spin 0.8s linear infinite;
+}
+
+@keyframes wcfa-plan-watch-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.wcfa-plan-reopen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    cursor: pointer;
+}
+
+.wcfa-plan-reopen:hover,
+.wcfa-plan-reopen:focus {
+    border-color: #4B91CC;
+    background: #EAF3FB;
+}
+
+.wcfa-plan-reopen .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+/* Password field when a secret is stored: the value is never printed back, so
+   the input looks filled (light blue + one asterisk per stored character) until
+   the user focuses or types. */
+input[type="password"].admin-layout-input[data-wcfa-password-saved="1"] {
+    background-color: #EAF3FB;
+    border-color: #4B91CC;
+}
+
+/* Notice shown in place of the SMTP fields when another SMTP plugin is active:
+   that plugin owns delivery, so the tab only says where to finish configuring. */
+.wcfa-smtp-external {
+    padding: 10px 12px;
+    border: 1px solid #B7D2EC;
+    border-left: 3px solid #0368BC;
+    border-radius: 6px;
+    background: #F7F9FC;
+    color: #475569;
+}
+
+.wcfa-smtp-external strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #172B45;
+}
+
+.wcfa-smtp-external p {
+    margin: 0;
+}

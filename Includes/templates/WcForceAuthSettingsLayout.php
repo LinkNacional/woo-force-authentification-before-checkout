@@ -80,7 +80,25 @@ foreach ($form_fields as $wcfa_field) {
                                 }
                             }
                         ?>
-                        <div class="admin-layout-field-parent-flex<?php echo !empty($field['hidden']) ? ' lkn-disabled-field' : ''; ?>">
+                        <?php
+                        // A whole field can be tied to another field's value (the plan
+                        // cards only belong to the authenticated SMTP scenario). The
+                        // server prints the wrapper already hidden so the wrong
+                        // scenario never flashes before the script runs.
+                        $wcfa_field_controlled_by = !empty($field['controlled_by']) ? (string) $field['controlled_by'] : '';
+                        $wcfa_field_show_when     = !empty($field['show_when']) ? (string) $field['show_when'] : '';
+                        $wcfa_field_hidden        = '' !== $wcfa_field_controlled_by && '' !== $wcfa_field_show_when
+                            && (string) get_option($wcfa_field_controlled_by, '') !== $wcfa_field_show_when;
+                        ?>
+                        <div class="admin-layout-field-parent-flex<?php echo !empty($field['hidden']) ? ' lkn-disabled-field' : ''; ?>"<?php
+                            if ('' !== $wcfa_field_controlled_by && '' !== $wcfa_field_show_when) {
+                                echo ' data-wcfa-controlled-by="' . esc_attr($wcfa_field_controlled_by) . '"';
+                                echo ' data-wcfa-show-when="' . esc_attr($wcfa_field_show_when) . '"';
+                            }
+                            if ($wcfa_field_hidden) {
+                                echo ' style="display: none"';
+                            }
+                        ?>>
                             <div class="admin-layout-field-label-desc">
                                 <?php if (!empty($field['title']) && $field['type'] !== 'title'): ?>
                                     <span class="admin-layout-label">
@@ -94,6 +112,10 @@ foreach ($form_fields as $wcfa_field) {
                                 <?php endif; ?>
                             </div>
                             <div class="admin-layout-field-component-bg">
+                                <?php if (!empty($field['header_actions'])): ?>
+                                <div class="wcfa-card-head">
+                                    <div class="wcfa-card-head__text">
+                                <?php endif; ?>
                                 <span class="admin-layout-label">
                                     <?php
                                     if (!empty($field['block_title'])) {
@@ -105,11 +127,21 @@ foreach ($form_fields as $wcfa_field) {
                                 </span>
                                 <?php
                                 $sub = !empty($field['block_sub_title']) ? $field['block_sub_title'] : (!empty($field['description']) ? $field['description'] : '');
+                                // One sentence, one place: when the header would repeat the
+                                // description already printed in the label column, skip it.
+                                if ($sub === (string) ($field['description'] ?? '')) {
+                                    $sub = '';
+                                }
                                 if ($sub):
                                 ?>
                                     <span class="admin-layout-description">
                                         <?php echo wp_kses_post($sub); ?>
                                     </span>
+                                <?php endif; ?>
+                                <?php if (!empty($field['header_actions'])): ?>
+                                    </div>
+                                    <div class="wcfa-card-head__actions"><?php echo wp_kses_post($field['header_actions']); ?></div>
+                                </div>
                                 <?php endif; ?>
                                 <hr class="admin-layout-hr">
                                 <div class="admin-layout-field-input-wrapper">
@@ -117,7 +149,13 @@ foreach ($form_fields as $wcfa_field) {
                                     // Fields flagged with `preview_link` get a "Visualizar"
                                     // link beside the input (it drops below on narrow screens).
                                     $wcfa_show_preview = ! empty($field['preview_link']) && in_array($field['type'], array('text', 'number', 'color'), true);
-                                    if ($wcfa_show_preview) {
+                                    // `fill_with`: a button beside the input that fills it with a page URL
+                                    // (e.g. the WooCommerce "My account" page), so nobody has to copy it.
+                                    $wcfa_fill_url = ! empty($field['fill_with']) && in_array($field['type'], array('text', 'number'), true) && function_exists('wc_get_page_permalink')
+                                        ? (string) wc_get_page_permalink($field['fill_with'])
+                                        : '';
+                                    $wcfa_input_row = $wcfa_show_preview || '' !== $wcfa_fill_url;
+                                    if ($wcfa_input_row) {
                                         echo '<div class="admin-layout-input-row">';
                                     }
 
@@ -126,12 +164,15 @@ foreach ($form_fields as $wcfa_field) {
                                         case 'text':
                                         case 'password':
                                         case 'number':
+                                            // Secrets marked `no_value` never print the stored
+                                            // value back into the page.
+                                            $wcfa_field_value = ! empty($field['no_value']) ? '' : get_option($field['id'] ? $field['id'] : $key);
                                             ?>
                                             <input
                                                 type="<?php echo esc_attr($field['type']); ?>"
                                                 name="<?php echo esc_attr($field['id'] ? $field['id'] : $key); ?>"
                                                 id="<?php echo esc_attr($field['id'] ? $field['id'] : $key); ?>"
-                                                value="<?php echo esc_attr(get_option($field['id'] ? $field['id'] : $key)); ?>"
+                                                value="<?php echo esc_attr($wcfa_field_value); ?>"
                                                 class="admin-layout-input"
                                                 <?php
                                                 if (isset($field['custom_attributes']) && is_array($field['custom_attributes'])) {
@@ -242,6 +283,80 @@ foreach ($form_fields as $wcfa_field) {
                                                 }
                                             }
                                             break;
+                                        case 'choice_cards':
+                                            // Two (or more) selectable cards, drawn as radio inputs
+                                            // so the existing save path keeps working unchanged.
+                                            $wcfa_choice_name = $field['id'] ? $field['id'] : $key;
+                                            $wcfa_choice_val  = (string) get_option($wcfa_choice_name, $field['default'] ?? '');
+                                            ?>
+                                            <div class="wcfa-choice-cards">
+                                                <?php foreach ((array) $field['options'] as $option_value => $option): ?>
+                                                    <?php
+                                                    $option = is_array($option) ? $option : array('label' => (string) $option);
+                                                    $is_on  = ((string) $option_value === $wcfa_choice_val);
+                                                    $option_id = $wcfa_choice_name . '_' . sanitize_title((string) $option_value);
+                                                    ?>
+                                                    <label class="wcfa-choice-card<?php echo $is_on ? ' is-selected' : ''; ?>" for="<?php echo esc_attr($option_id); ?>">
+                                                        <input
+                                                            type="radio"
+                                                            name="<?php echo esc_attr($wcfa_choice_name); ?>"
+                                                            id="<?php echo esc_attr($option_id); ?>"
+                                                            value="<?php echo esc_attr($option_value); ?>"
+                                                            class="wcfa-choice-card__input"
+                                                            <?php checked($is_on); ?>
+                                                        />
+                                                        <span class="wcfa-choice-card__mark" aria-hidden="true"></span>
+                                                        <span class="wcfa-choice-card__title"><?php echo esc_html($option['label'] ?? ''); ?></span>
+                                                        <?php if (!empty($option['badge'])): ?>
+                                                            <span class="wcfa-choice-card__badge"><?php echo esc_html($option['badge']); ?></span>
+                                                        <?php endif; ?>
+                                                        <?php if (!empty($option['desc'])): ?>
+                                                            <span class="wcfa-choice-card__desc"><?php echo esc_html($option['desc']); ?></span>
+                                                        <?php endif; ?>
+                                                    </label>
+                                                <?php endforeach; ?>
+                                            </div>
+                                            <?php
+                                            break;
+                                        case 'html':
+                                            // Arbitrary read-only markup declared by the page (e.g. the
+                                            // plan cards). Already escaped by the renderer that built it.
+                                            echo wp_kses(
+                                                $field['html'] ?? '',
+                                                array_merge(
+                                                    wp_kses_allowed_html( 'post' ),
+                                                    array(
+                                                        'input' => array(
+                                                            'type' => true, 'class' => true, 'id' => true, 'name' => true,
+                                                            'value' => true, 'checked' => true, 'disabled' => true,
+                                                            'data-wcfa-plan-switch' => true, 'aria-label' => true,
+                                                        ),
+                                                        'label' => array( 'class' => true, 'for' => true ),
+                                                        'a' => array( 'class' => true, 'href' => true, 'target' => true, 'rel' => true, 'data-wcfa-plan-details' => true ),
+                                                        'span' => array( 'class' => true, 'data-field' => true, 'data-wcfa-plan-cancel' => true ),
+                                                        'div' => array( 'class' => true, 'hidden' => true, 'data-wcfa-plan-chosen' => true ),
+                                                    )
+                                                )
+                                            );
+                                            break;
+                                        case 'smtp_import':
+                                            ?>
+                                            <div class="wcfa-smtp-import">
+                                                <input
+                                                    type="file"
+                                                    id="<?php echo esc_attr(($field['id'] ? $field['id'] : $key) . '_file'); ?>"
+                                                    class="wcfa-smtp-import__file"
+                                                    accept=".txt,.csv,text/plain,text/csv"
+                                                    hidden
+                                                />
+                                                <button type="button" class="wcfa-smtp-import__btn" data-wcfa-smtp-import>
+                                                    <span class="dashicons dashicons-download" aria-hidden="true"></span>
+                                                    <span><?php echo esc_html(!empty($field['label']) ? $field['label'] : __('Importar Cloud SMTP', 'woo-force-authentification-before-checkout')); ?></span>
+                                                </button>
+                                                <p class="wcfa-smtp-import__status" role="status" aria-live="polite"></p>
+                                            </div>
+                                            <?php
+                                            break;
                                         case 'multicheck':
                                             if (!empty($field['options']) && is_array($field['options'])) {
                                                 foreach ($field['options'] as $option_key => $option_label) {
@@ -322,6 +437,21 @@ foreach ($form_fields as $wcfa_field) {
                                             <span class="admin-layout-preview-link__text"><?php esc_html_e('Visualizar', 'woo-force-authentification-before-checkout'); ?></span>
                                         </button>
                                         <?php
+                                    }
+                                    if ('' !== $wcfa_fill_url) {
+                                        ?>
+                                        <button
+                                            type="button"
+                                            class="admin-layout-preview-link admin-layout-fill-link"
+                                            data-wcfa-fill="<?php echo esc_url($wcfa_fill_url); ?>"
+                                            data-wcfa-fill-target="<?php echo esc_attr($field['id'] ? $field['id'] : $key); ?>"
+                                        >
+                                            <span class="dashicons dashicons-admin-page" aria-hidden="true"></span>
+                                            <span class="admin-layout-preview-link__text"><?php echo esc_html(! empty($field['fill_with_label']) ? $field['fill_with_label'] : __("Use the 'My account' page", 'woo-force-authentification-before-checkout')); ?></span>
+                                        </button>
+                                        <?php
+                                    }
+                                    if ($wcfa_input_row) {
                                         echo '</div>';
                                     }
                                     ?>
@@ -336,14 +466,50 @@ foreach ($form_fields as $wcfa_field) {
                                         </div>
                                     <?php endif; ?>
                                     <?php if (!empty($field['input_warning'])): ?>
-                                        <div class="admin-layout-input-warning">
+                                        <?php
+                                        // A warning can be tied to one value of this same field
+                                        // (the native mailer notice only makes sense for `php`).
+                                        // It ships hidden on the server so the wrong scenario never
+                                        // flashes it before the script runs.
+                                        $wcfa_warning_when = !empty($field['input_warning_when']) ? (string) $field['input_warning_when'] : '';
+                                        $wcfa_warning_hidden = '' !== $wcfa_warning_when
+                                            && (string) get_option($field['id'] ? $field['id'] : $key, $field['default'] ?? '') !== $wcfa_warning_when;
+                                        ?>
+                                        <div class="admin-layout-input-warning"<?php
+                                            if ('' !== $wcfa_warning_when) {
+                                                echo ' data-wcfa-warning-when="' . esc_attr($wcfa_warning_when) . '"';
+                                                echo ' data-wcfa-controlled-by="' . esc_attr($field['id'] ? $field['id'] : $key) . '"';
+                                            }
+                                            if ($wcfa_warning_hidden) {
+                                                echo ' hidden';
+                                            }
+                                        ?>>
                                             <?php echo wp_kses($field['input_warning'], array('strong' => array(), 'a' => array('href' => array(), 'target' => array()), 'br' => array())); ?>
                                         </div>
+                                    <?php endif; ?>
+                                    <?php if (!empty($field['input_warnings']) && is_array($field['input_warnings'])): ?>
+                                        <?php foreach ($field['input_warnings'] as $wcfa_warning_value => $wcfa_warning_html): ?>
+                                            <?php
+                                            $wcfa_warning_hidden = (string) get_option($field['id'] ? $field['id'] : $key, $field['default'] ?? '') !== (string) $wcfa_warning_value;
+                                            ?>
+                                            <div class="admin-layout-input-warning" data-wcfa-warning-when="<?php echo esc_attr($wcfa_warning_value); ?>" data-wcfa-controlled-by="<?php echo esc_attr($field['id'] ? $field['id'] : $key); ?>"<?php echo $wcfa_warning_hidden ? ' hidden' : ''; ?>>
+                                                <?php echo wp_kses($wcfa_warning_html, array('strong' => array(), 'a' => array('href' => array(), 'target' => array()), 'br' => array())); ?>
+                                            </div>
+                                        <?php endforeach; ?>
                                     <?php endif; ?>
                                 </div>
                                 <?php
                                 $joined_children = $children;
+                                // A parent may ask for its children in a fixed number of
+                                // columns (the SMTP credentials pair two per row).
+                                $wcfa_child_columns = (int) ($field['children_columns'] ?? 0);
+                                if ($wcfa_child_columns > 1) {
+                                    echo '<div class="admin-layout-joined-grid" style="--wcfa-cols:' . esc_attr($wcfa_child_columns) . '">';
+                                }
                                 include WC_FORCE_AUTH_DIR . 'Includes/templates/WcForceAuthSettingsJoined.php';
+                                if ($wcfa_child_columns > 1) {
+                                    echo '</div>';
+                                }
                                 ?>
                             </div>
                         </div>

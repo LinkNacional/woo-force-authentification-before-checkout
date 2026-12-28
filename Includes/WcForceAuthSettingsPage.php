@@ -163,6 +163,9 @@ abstract class WcForceAuthSettingsPage {
 			return;
 		}
 
+		// The screen carries the checkout token in its markup: never cached.
+		WcForceAuthPlanCheckout::send_no_store_header();
+
 		$this->enqueue_assets();
 
 		$form_fields  = $this->get_fields();
@@ -268,19 +271,34 @@ abstract class WcForceAuthSettingsPage {
 			true
 		);
 
+		// The version constant does not change between commits, so it would serve
+		// a stale dialog to every browser that already loaded the screen once.
+		$smtp_js_file = WC_FORCE_AUTH_DIR . 'Admin/js/wc-force-auth-admin-smtp.js';
+
+		wp_enqueue_script(
+			'wc-force-auth-admin-smtp',
+			WC_FORCE_AUTH_URL . 'Admin/js/wc-force-auth-admin-smtp.js',
+			array( 'jquery', 'wc-force-auth-sweetalert2', 'wc-force-auth-admin-save-fields' ),
+			is_file( $smtp_js_file ) ? (string) filemtime( $smtp_js_file ) : WC_FORCE_AUTH_VERSION,
+			true
+		);
+
 		wp_localize_script(
 			'wc-force-auth-admin-save-fields',
 			'wcForceAuthSettings',
-			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'action'  => $this->get_ajax_action(),
-				'nonce'   => wp_create_nonce( $this->get_ajax_action() ),
-				'prefix'  => $this->get_option_prefix(),
-				'i18n'    => array(
-					'saved'    => __( 'Settings saved successfully!', 'woo-force-authentification-before-checkout' ),
-					'error'    => __( 'An error occurred while saving the settings.', 'woo-force-authentification-before-checkout' ),
-					'security' => __( 'Security check failed. Please reload the page.', 'woo-force-authentification-before-checkout' ),
+			array_merge(
+				array(
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'action'  => $this->get_ajax_action(),
+					'nonce'   => wp_create_nonce( $this->get_ajax_action() ),
+					'prefix'  => $this->get_option_prefix(),
+					'i18n'    => array(
+						'saved'    => __( 'Settings saved successfully!', 'woo-force-authentification-before-checkout' ),
+						'error'    => __( 'An error occurred while saving the settings.', 'woo-force-authentification-before-checkout' ),
+						'security' => __( 'Security check failed. Please reload the page.', 'woo-force-authentification-before-checkout' ),
+					),
 				),
+				$this->get_extra_script_data()
 			)
 		);
 
@@ -295,6 +313,14 @@ abstract class WcForceAuthSettingsPage {
 		wp_enqueue_script(
 			'wc-force-auth-text-editor',
 			WC_FORCE_AUTH_URL . 'Admin/js/wc-force-auth-admin-text-editor.js',
+			array(),
+			WC_FORCE_AUTH_VERSION,
+			true
+		);
+
+		wp_enqueue_script(
+			'wc-force-auth-admin-fill',
+			WC_FORCE_AUTH_URL . 'Admin/js/wc-force-auth-admin-fill.js',
 			array(),
 			WC_FORCE_AUTH_VERSION,
 			true
@@ -318,6 +344,28 @@ abstract class WcForceAuthSettingsPage {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Extra data handed to the settings script. Screens add their own keys.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function get_extra_script_data(): array {
+		return array();
+	}
+
+	/**
+	 * Whether a submitted value must be skipped instead of persisted.
+	 *
+	 * Screens use this for secrets: an empty field means "keep the stored one".
+	 *
+	 * @param string $key   Setting key (without the prefix).
+	 * @param mixed  $value Submitted value.
+	 * @return bool
+	 */
+	protected function should_skip_saving( $key, $value ): bool {
+		return false;
 	}
 
 	/**
@@ -351,6 +399,10 @@ abstract class WcForceAuthSettingsPage {
 			$key = substr( $name, strlen( $prefix ) );
 
 			if ( ! in_array( $key, $allowed, true ) ) {
+				continue;
+			}
+
+			if ( $this->should_skip_saving( $key, $value ) ) {
 				continue;
 			}
 

@@ -45,6 +45,7 @@ class WcForceAuthOtpEmail extends \WC_Email {
 		$this->template_html  = 'emails/wc-force-auth-otp.php';
 		$this->template_plain = 'emails/plain/wc-force-auth-otp.php';
 		$this->template_block = 'emails/block/wc-force-auth-otp.php';
+		$this->template_block_content = 'emails/block/wc-force-auth-otp-content.php';
 		$this->template_base  = WC_FORCE_AUTH_DIR . 'Includes/templates/';
 
 		$this->placeholders = array(
@@ -54,9 +55,9 @@ class WcForceAuthOtpEmail extends \WC_Email {
 
 		parent::__construct();
 
-		if ( '' === (string) $this->email_type ) {
-			$this->email_type = 'html';
-		}
+		// Always html + text/plain: Gmail's parser reads both parts to offer the
+		// native "Copy code" button, so the OTP email cannot go out HTML-only.
+		$this->email_type = 'multipart';
 
 		// Hide WooCommerce's default header (store name) + heading bar for this
 		// email only; the plugin prints the logo + a centered heading instead.
@@ -124,7 +125,7 @@ class WcForceAuthOtpEmail extends \WC_Email {
 	 * @return string
 	 */
 	public function get_default_subject() {
-		return $this->otp_option( 'email_subject', __( 'Your access code: {code}', 'woo-force-authentification-before-checkout' ) );
+		return $this->otp_option( 'email_subject', __( 'Your verification code: {code}', 'woo-force-authentification-before-checkout' ) );
 	}
 
 	/**
@@ -133,7 +134,7 @@ class WcForceAuthOtpEmail extends \WC_Email {
 	 * @return string
 	 */
 	public function get_default_heading() {
-		return $this->otp_option( 'email_heading', __( 'Your access code', 'woo-force-authentification-before-checkout' ) );
+		return $this->otp_option( 'email_heading', __( 'Your verification code', 'woo-force-authentification-before-checkout' ) );
 	}
 
 	/**
@@ -209,8 +210,11 @@ class WcForceAuthOtpEmail extends \WC_Email {
 			'email_message'      => $this->tokens( $this->otp_option( 'email_message', __( 'Use the code below to access your account:', 'woo-force-authentification-before-checkout' ) ) ),
 			'email_footer_note'  => $this->tokens( $this->otp_option( 'email_footer_note', __( 'If you did not request this code, you can safely ignore this email.', 'woo-force-authentification-before-checkout' ) ) ),
 			'expiration_minutes' => $otp ? $otp->get_expiration_minutes() : 10,
-			'logo_url'           => $otp ? $otp->get_logo_url() : '',
-			'site_name'          => $otp ? $otp->get_brand_name() : get_bloginfo( 'name' ),
+			// Both follow the source of the code: an integration that drives the
+			// flow with its own screens (the block) sends a simple e-mail, site
+			// name only. The store's own login screen keeps its logo.
+			'logo_url'           => $otp ? $otp->get_email_logo_url() : '',
+			'site_name'          => $otp ? $otp->get_email_site_name() : get_bloginfo( 'name' ),
 			'email'              => $this,
 		);
 	}
@@ -239,6 +243,6 @@ class WcForceAuthOtpEmail extends \WC_Email {
 	 * @return string
 	 */
 	public function get_block_editor_email_template_content() {
-		return wc_get_template_html( $this->template_block, $this->template_args(), '', $this->template_base );
+		return wc_get_template_html( $this->template_block_content, $this->template_args(), '', $this->template_base );
 	}
 }

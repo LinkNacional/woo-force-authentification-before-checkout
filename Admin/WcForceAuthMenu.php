@@ -114,5 +114,43 @@ class WcForceAuthMenu {
 			WcForceAuthSettings::PAGE_SLUG,
 			array( $this->otp_settings, 'render_page' )
 		);
+
+		// Fourth submenu: shortcut to the Authenticated SMTP tab of the OTP
+		// screen. The tab script reads `wcfa_tab`, so the menu item lands on
+		// the right tab without a second screen (or a second callback).
+		add_submenu_page(
+			$parent_slug,
+			__( 'Authenticated SMTP', 'woo-force-authentification-before-checkout' ),
+			__( 'SMTP', 'woo-force-authentification-before-checkout' ),
+			self::CAPABILITY,
+			WcForceAuthSettings::PAGE_SLUG . '&wcfa_tab=smtp',
+			array( $this->otp_settings, 'render_page' )
+		);
+
+		// The SMTP entry shares the OTP screen, so WordPress would highlight the
+		// OTP item on that screen. Keep the SMTP entry highlighted while the
+		// SMTP tab is the requested one.
+		add_filter( 'submenu_file', array( $this, 'highlight_smtp_tab' ), 10, 2 );
+	}
+
+	/**
+	 * Marks the SMTP menu entry as the current one when the SMTP tab is open.
+	 *
+	 * Hook: submenu_file.
+	 *
+	 * @param string $submenu_file Current submenu file.
+	 * @return string
+	 */
+	public function highlight_smtp_tab( $submenu_file ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only marker.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only marker.
+		$tab = isset( $_GET['wcfa_tab'] ) ? sanitize_key( wp_unslash( $_GET['wcfa_tab'] ) ) : '';
+
+		if ( WcForceAuthSettings::PAGE_SLUG === $page && 'smtp' === $tab ) {
+			return WcForceAuthSettings::PAGE_SLUG . '&wcfa_tab=smtp';
+		}
+
+		return $submenu_file;
 	}
 }
