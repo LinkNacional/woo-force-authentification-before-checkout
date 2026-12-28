@@ -2,6 +2,7 @@
 
 namespace WcfaTests\Lib;
 
+use Lkn\WcForceAuth\Includes\WcForceAuthMailDetector;
 use Lkn\WcForceAuth\Includes\WcForceAuthOtp;
 
 /**
@@ -23,6 +24,7 @@ abstract class WpTestCase extends TestCase {
 		$this->snapshot = Wp::snapshotOptions();
 		Wp::clearOtpState();
 		Wp::clearOtpContext();
+		WcForceAuthMailDetector::flush_cache();
 		wp_set_current_user( 0 );
 	}
 

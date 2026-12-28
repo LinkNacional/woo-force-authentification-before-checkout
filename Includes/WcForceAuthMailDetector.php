@@ -24,11 +24,58 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WcForceAuthMailDetector {
 
 	/**
+	 * Option that caches the last probe result (never autoloaded).
+	 */
+	public const CACHE_OPTION = 'wc_force_auth_smtp_probe';
+
+	/**
+	 * How long a probe result is trusted: three probes a day, no matter how
+	 * many times the screen is opened.
+	 */
+	public const CACHE_TTL = 8 * HOUR_IN_SECONDS;
+
+	/**
+	 * Drop the cached probe result so the next call looks at the site again.
+	 */
+	public static function flush_cache(): void {
+		delete_option( self::CACHE_OPTION );
+	}
+
+	/**
 	 * Whether another delivery path (SMTP) is configured on the site.
+	 *
+	 * The probe is the equivalent of a test send, so its answer is cached:
+	 * opening the screen many times a day does not probe every time.
 	 *
 	 * @return bool
 	 */
 	public static function is_active(): bool {
+		$cached = get_option( self::CACHE_OPTION );
+
+		if ( is_array( $cached ) && ! empty( $cached['expires_at'] ) && (int) $cached['expires_at'] > time() ) {
+			return ! empty( $cached['active'] );
+		}
+
+		$active = self::probe_site();
+
+		update_option(
+			self::CACHE_OPTION,
+			array(
+				'active'     => $active,
+				'expires_at' => time() + self::CACHE_TTL,
+			),
+			false
+		);
+
+		return $active;
+	}
+
+	/**
+	 * Run both probes and decide whether SMTP is configured.
+	 *
+	 * @return bool
+	 */
+	private static function probe_site(): bool {
 		$mailer = self::probe();
 
 		if ( 'smtp' === strtolower( (string) $mailer->Mailer ) && '' !== trim( (string) $mailer->Host ) ) {

@@ -114,6 +114,7 @@ class WpOrgGuidelinesTest extends WpTestCase {
 			WcForceAuthPlanCheckout::watch_option( 'store' ),
 			WcForceAuthPlanCheckout::chosen_option( 'store' ),
 			WcForceAuthPlanCheckout::KEY_OPTION,
+			\Lkn\WcForceAuth\Includes\WcForceAuthMailDetector::CACHE_OPTION,
 		);
 
 		foreach ( $own as $name ) {

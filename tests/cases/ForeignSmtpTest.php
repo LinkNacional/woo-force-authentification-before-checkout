@@ -5,6 +5,7 @@ namespace WcfaTests\Cases;
 // phpcs:disable WordPress.Security.EscapeOutput -- CLI test case; not shipped in the plugin release.
 
 use Lkn\WcForceAuth\Includes\WcForceAuthBlockSmtp;
+use Lkn\WcForceAuth\Includes\WcForceAuthMailDetector;
 use Lkn\WcForceAuth\Includes\WcForceAuthOtp;
 use Lkn\WcForceAuth\Includes\WcForceAuthSettings;
 use Lkn\WcForceAuth\Includes\WcForceAuthSmtpCopy;
@@ -236,6 +237,7 @@ class ForeignSmtpTest extends WpTestCase {
 
 		$this->assertTrue( ! empty( $payload['externalSmtp']['active'] ), 'a handled pre_wp_mail proves delivery is taken over' );
 
+		WcForceAuthMailDetector::flush_cache();
 		$clean = WcForceAuthBlockSmtp::payload();
 
 		$this->assertFalse( ! empty( $clean['externalSmtp']['active'] ), 'the short circuit is gone once the filter is removed' );
