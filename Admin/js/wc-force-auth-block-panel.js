@@ -2037,7 +2037,7 @@
 							t.viewDetails || ''
 						)
 				),
-			! foreignActive && isSmtp &&
+			isSmtp && ( ! foreignActive || isCloud ) &&
 				el(
 					'div',
 					{ className: 'wcfa-block-smtp__form' },

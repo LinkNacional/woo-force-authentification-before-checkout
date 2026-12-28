@@ -403,8 +403,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'type'              => 'text',
 				'id'                => $p . 'smtp_host',
 				'default'           => '',
-				'join'              => $p . 'mail_delivery',
-				'show_when'         => 'smtp',
+				'join'              => $p . 'smtp_cloud',
+				'show_when'         => 'cloud',
 				'block_title'       => __( 'host', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				// Compact: no label column, the input carries the example instead.
@@ -416,8 +416,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'type'              => 'text',
 				'id'                => $p . 'smtp_user',
 				'default'           => '',
-				'join'              => $p . 'mail_delivery',
-				'show_when'         => 'smtp',
+				'join'              => $p . 'smtp_cloud',
+				'show_when'         => 'cloud',
 				'block_title'       => __( 'user', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				'compact'           => true,
@@ -430,8 +430,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'default'           => '',
 				// The stored secret is never written back into the page.
 				'no_value'          => true,
-				'join'              => $p . 'mail_delivery',
-				'show_when'         => 'smtp',
+				'join'              => $p . 'smtp_cloud',
+				'show_when'         => 'cloud',
 				'block_title'       => __( 'password', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				'compact'           => true,
@@ -450,8 +450,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'type'              => 'number',
 				'id'                => $p . 'smtp_port',
 				'default'           => '587',
-				'join'              => $p . 'mail_delivery',
-				'show_when'         => 'smtp',
+				'join'              => $p . 'smtp_cloud',
+				'show_when'         => 'cloud',
 				'block_title'       => __( 'port', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				'compact'           => true,
@@ -468,8 +468,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'id'          => $p . 'smtp_test',
 				'label'       => WcForceAuthSmtpCopy::test_label(),
 				'class'       => 'wcfa-smtp-test',
-				'join'        => $p . 'mail_delivery',
-				'show_when'   => 'smtp',
+				'join'        => $p . 'smtp_cloud',
+				'show_when'   => 'cloud',
 				'compact'     => true,
 				'full_width'  => true,
 				'block_title' => '',
@@ -547,14 +547,31 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			'custom_attributes' => array( 'data-wcfa-cloud-details' => '1' ),
 		);
 
+		// Third block: the Cloud SMTP credentials. It opens right below the source
+		// choice, only when Cloud SMTP is marked, and holds host/user/password/port
+		// as children (the same fields, now owned by the cloud block).
+		$fields[ $p . 'smtp_cloud' ] = array(
+			'title'             => WcForceAuthSmtpCopy::cloud_source_label(),
+			'type'              => 'html',
+			'id'                => $p . 'smtp_cloud',
+			'html'              => '',
+			'description'       => WcForceAuthSmtpCopy::cloud_source_desc(),
+			'block_title'       => WcForceAuthSmtpCopy::cloud_source_label(),
+			'block_sub_title'   => WcForceAuthSmtpCopy::cloud_source_desc(),
+			'controlled_by'     => $p . 'smtp_source',
+			'show_when'         => 'cloud',
+			'children_columns'  => 2,
+		);
+
 		// The plans belong to the Cloud SMTP choice now, and the purchase flow is
 		// released even with an external SMTP active.
 		$fields[ $p . 'plans' ]['controlled_by'] = $p . 'smtp_source';
 		$fields[ $p . 'plans' ]['show_when']     = 'cloud';
 
 		// An authenticated SMTP is already configured (external plugin, mu-plugin
-		// or theme): the manual credential fields stay hidden.
-		if ( WcForceAuthMailDetector::is_active() ) {
+		// or theme): the manual credential fields stay hidden, unless the store
+		// chose Cloud SMTP (then the credentials come from the plan).
+		if ( WcForceAuthMailDetector::is_active() && 'cloud' !== (string) get_option( $p . 'smtp_source', 'external' ) ) {
 			foreach ( array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test' ) as $wcfa_hidden ) {
 				unset( $fields[ $p . $wcfa_hidden ] );
 			}
@@ -564,7 +581,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 		$wcfa_ordered = array();
 
 		foreach ( $fields as $wcfa_key => $wcfa_field ) {
-			if ( $wcfa_key === $p . 'smtp_source' || $wcfa_key === $p . 'smtp_details' ) {
+			if ( $wcfa_key === $p . 'smtp_source' || $wcfa_key === $p . 'smtp_details' || $wcfa_key === $p . 'smtp_cloud' ) {
 				continue;
 			}
 
@@ -573,6 +590,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			if ( $wcfa_key === $p . 'mail_delivery' ) {
 				$wcfa_ordered[ $p . 'smtp_source' ]  = $fields[ $p . 'smtp_source' ];
 				$wcfa_ordered[ $p . 'smtp_details' ] = $fields[ $p . 'smtp_details' ];
+				$wcfa_ordered[ $p . 'smtp_cloud' ]   = $fields[ $p . 'smtp_cloud' ];
 			}
 		}
 

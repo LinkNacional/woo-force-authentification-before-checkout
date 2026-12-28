@@ -162,8 +162,8 @@ class SmtpDeliveryTest extends WpTestCase {
 		$this->assertTrue( isset( $fields[ $p . 'smtp_user' ] ), 'user field exists' );
 		$this->assertTrue( isset( $fields[ $p . 'smtp_password' ] ), 'password field exists' );
 		$this->assertTrue( isset( $fields[ $p . 'smtp_port' ] ), 'port field exists' );
-		$this->assertSame( $p . 'mail_delivery', $fields[ $p . 'smtp_host' ]['join'], 'host joins the delivery choice' );
-		$this->assertSame( 'smtp', $fields[ $p . 'smtp_host' ]['show_when'], 'host shows only for SMTP' );
+		$this->assertSame( $p . 'smtp_cloud', $fields[ $p . 'smtp_host' ]['join'], 'host joins the cloud block' );
+		$this->assertSame( 'cloud', $fields[ $p . 'smtp_host' ]['show_when'], 'host shows only with Cloud SMTP marked' );
 
 		$blocks = array();
 		foreach ( $fields as $field ) {

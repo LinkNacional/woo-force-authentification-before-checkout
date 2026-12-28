@@ -251,4 +251,72 @@ class SmtpSourceTest extends WpTestCase {
 		$this->assertContains( 't.sourceExternalDesc', $block_js, 'the block dialog prints the external description' );
 		$this->assertContains( 't.sourceCloudDesc', $block_js, 'the block dialog prints the cloud description' );
 	}
+
+	public function test_cloud_source_opens_the_cloud_smtp_credentials_block(): void {
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+
+		$this->assertArrayHasKey( $p . 'smtp_cloud', $fields, 'the cloud block exists' );
+
+		$cloud = $fields[ $p . 'smtp_cloud' ];
+
+		$this->assertSame( $p . 'smtp_source', (string) ( $cloud['controlled_by'] ?? '' ), 'the cloud block follows the source choice' );
+		$this->assertSame( 'cloud', (string) ( $cloud['show_when'] ?? '' ), 'the cloud block only shows for Cloud SMTP' );
+		$this->assertSame( WcForceAuthSmtpCopy::cloud_source_label(), (string) ( $cloud['block_title'] ?? '' ), 'the block is titled Cloud SMTP' );
+		$this->assertSame( 2, (int) ( $cloud['children_columns'] ?? 0 ), 'the credentials sit two per row' );
+
+		foreach ( array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test' ) as $child ) {
+			$this->assertSame( $p . 'smtp_cloud', (string) ( $fields[ $p . $child ]['join'] ?? '' ), $child . ' belongs to the cloud block' );
+		}
+
+		$keys = array_keys( $fields );
+		$pos  = static function ( string $key ) use ( $keys ) {
+			$i = array_search( $key, $keys, true );
+
+			return false === $i ? -1 : (int) $i;
+		};
+
+		$this->assertTrue( $pos( $p . 'smtp_cloud' ) > $pos( $p . 'smtp_source' ), 'the cloud block opens below the source block' );
+		$this->assertTrue( $pos( $p . 'smtp_cloud' ) < $pos( $p . 'plans' ), 'the cloud block opens above the plans' );
+	}
+
+	public function test_the_cloud_block_follows_the_source_choice_in_the_markup(): void {
+		$p = WcForceAuthOtp::OPTION_PREFIX;
+
+		update_option( $p . 'mail_delivery', 'smtp' );
+		update_option( $p . 'smtp_source', 'external' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertContains( 'data-wcfa-show-when="cloud" style="display: none"', $html, 'the cloud block ships hidden on External SMTP' );
+
+		update_option( $p . 'smtp_source', 'cloud' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertNotContains( 'data-wcfa-show-when="cloud" style="display: none"', $html, 'the cloud block is visible on Cloud SMTP' );
+		$this->assertContains( 'id="wc_force_auth_otp_smtp_host"', $html, 'the host field is printed in the cloud block' );
+	}
+
+	public function test_cloud_source_keeps_the_fields_with_a_foreign_smtp_active(): void {
+		$this->with_foreign_smtp();
+
+		$p = WcForceAuthOtp::OPTION_PREFIX;
+		update_option( $p . 'mail_delivery', 'smtp' );
+		update_option( $p . 'smtp_source', 'cloud' );
+
+		$fields = $this->fields();
+
+		$this->assertArrayHasKey( $p . 'smtp_host', $fields, 'the cloud credentials are available with a foreign SMTP active' );
+	}
+
+	public function test_the_block_dialog_prints_the_cloud_credentials_when_cloud_is_marked(): void {
+		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertMatches(
+			'/isSmtp\s*&&\s*\(\s*!\s*foreignActive\s*\|\|\s*isCloud\s*\)\s*&&\s*el\(\s*\n?\s*\'div\',\s*\n?\s*\{\s*className:\s*\'wcfa-block-smtp__form\'/',
+			$js,
+			'the credentials block opens for the cloud source'
+		);
+	}
 }
