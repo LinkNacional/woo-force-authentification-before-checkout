@@ -512,6 +512,10 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 					'cloud'    => WcForceAuthSmtpCopy::cloud_source_label(),
 				),
 				'default'           => 'external',
+				// The origin only makes sense with Authenticated SMTP marked: under
+				// the native PHP mailer the block stays hidden.
+				'controlled_by'     => $p . 'mail_delivery',
+				'show_when'         => 'smtp',
 				'block_title'       => WcForceAuthSmtpCopy::source_title(),
 				'block_sub_title'   => '',
 				'input_warnings'    => array(

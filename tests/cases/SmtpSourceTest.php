@@ -195,4 +195,24 @@ class SmtpSourceTest extends WpTestCase {
 		$this->assertSame( 200, $response->get_status(), 'the webhook delivery is accepted' );
 		$this->assertTrue( ! empty( $response->get_data()['smtpSaved'] ), 'the credentials are saved' );
 	}
+
+	public function test_the_source_block_only_shows_with_authenticated_smtp_selected(): void {
+		$this->with_foreign_smtp();
+
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+
+		$this->assertSame( $p . 'mail_delivery', (string) ( $fields[ $p . 'smtp_source' ]['controlled_by'] ?? '' ), 'the source block belongs to the delivery choice' );
+		$this->assertSame( 'smtp', (string) ( $fields[ $p . 'smtp_source' ]['show_when'] ?? '' ), 'the source block only shows with Authenticated SMTP marked' );
+
+		update_option( $p . 'mail_delivery', 'php' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertMatches(
+			'/<div class="admin-layout-field-parent-flex" data-wcfa-controlled-by="wc_force_auth_otp_mail_delivery" data-wcfa-show-when="smtp" style="display: none">/',
+			$html,
+			'the server prints the source block hidden while WordPress default is marked'
+		);
+	}
 }
