@@ -129,7 +129,7 @@ foreach ($form_fields as $wcfa_field) {
                                 $sub = !empty($field['block_sub_title']) ? $field['block_sub_title'] : (!empty($field['description']) ? $field['description'] : '');
                                 // One sentence, one place: when the header would repeat the
                                 // description already printed in the label column, skip it.
-                                if ($sub === (string) ($field['description'] ?? '')) {
+                                if ($sub === (string) ($field['description'] ?? '') && empty($field['block_sub_repeat'])) {
                                     $sub = '';
                                 }
                                 if ($sub):

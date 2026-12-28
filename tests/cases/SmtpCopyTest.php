@@ -189,10 +189,13 @@ class SmtpCopyTest extends WpTestCase {
 		// The layout has two text slots (the label column and the block header).
 		// Both reading the same shared sentence printed it twice on one screen.
 		$this->assertSame(
-			1,
+			2,
 			substr_count( $html, WcForceAuthSmtpCopy::delivery_desc() ),
-			'the shared delivery explanation appears once on the screen'
+			'the delivery explanation shows in the label column and in the card header'
 		);
+		foreach ( array( 'source_desc', 'cloud_source_desc' ) as $copy ) {
+			$this->assertGreaterThan( 1, substr_count( $html, WcForceAuthSmtpCopy::$copy() ), $copy . ' repeats in the card header' );
+		}
 		$this->assertSame(
 			1,
 			substr_count( $html, WcForceAuthSmtpCopy::plans_desc() ),

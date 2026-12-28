@@ -389,6 +389,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'description'       => WcForceAuthSmtpCopy::delivery_desc(),
 				'block_title'       => WcForceAuthSmtpCopy::delivery_title(),
 				'block_sub_title'   => WcForceAuthSmtpCopy::delivery_desc(),
+				// The header repeats the explanation already in the label column.
+				'block_sub_repeat'  => true,
 				// The credential fields sit two per row on this screen.
 				'children_columns'  => 2,
 				// Grey notice that only makes sense while the native mailer is in use.
@@ -528,6 +530,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			'description'       => WcForceAuthSmtpCopy::source_desc(),
 			'block_title'       => WcForceAuthSmtpCopy::source_title(),
 			'block_sub_title'   => WcForceAuthSmtpCopy::source_desc(),
+			'block_sub_repeat'  => true,
 			'options_input_description' => array(
 				'external' => WcForceAuthSmtpCopy::external_source_desc(),
 				'cloud'    => WcForceAuthSmtpCopy::cloud_source_desc(),
@@ -573,6 +576,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			'description'       => WcForceAuthSmtpCopy::cloud_source_desc(),
 			'block_title'       => WcForceAuthSmtpCopy::cloud_source_label(),
 			'block_sub_title'   => WcForceAuthSmtpCopy::cloud_source_desc(),
+			'block_sub_repeat'  => true,
 			'controlled_by'     => $p . 'smtp_source',
 			'show_when'         => 'cloud',
 			'children_columns'  => 2,
