@@ -2039,13 +2039,6 @@
 							el( 'span', { className: 'wcfa-block-smtp__source-option-desc' }, option[ 2 ] || '' )
 						);
 					} ),
-					foreignActive && ! isCloud &&
-						el(
-							'div',
-							{ className: 'wcfa-block-smtp__foreign' },
-							el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
-							el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
-						),
 					isCloud && ! hasChosen &&
 						el(
 							components.Button,
@@ -2062,6 +2055,16 @@
 							},
 							t.viewDetails || ''
 						)
+				),
+			// The external SMTP notice is its own card, like the PHP warning: it
+			// takes the place of the credentials on the External origin.
+			isSmtp && foreignActive && ! isCloud &&
+				el(
+					'div',
+					{ className: 'wcfa-block-smtp__foreign' },
+					el( 'strong', null, foreign.title || t.externalTitle || '' ),
+					' ',
+					foreign.text || t.externalText || ''
 				),
 			isSmtp && isCloud && hasChosen &&
 				el(

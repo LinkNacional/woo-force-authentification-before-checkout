@@ -814,25 +814,20 @@ select.wcfa-plan-modal__input {
 }
 
 /* Notice shown in the delivery dialog when another SMTP plugin is active. */
+/* Same card as the native PHP warning: the two notices alternate. */
 .wcfa-block-smtp__foreign {
-	margin-top: 4px;
+	margin: 0 0 14px;
 	padding: 10px 12px;
-	border: 1px solid #B7D2EC;
-	border-left: 3px solid #0368bc;
+	border: 1px solid #b7d2ec;
+	border-left: 3px solid #172b45;
 	border-radius: 6px;
-	background: #f7f9fc;
-	color: #475569;
+	background: #f7f7f7;
+	color: #64748b;
 	font-size: 12px;
 }
 
-.wcfa-block-smtp__foreign-title {
-	margin: 0 0 4px;
+.wcfa-block-smtp__foreign strong {
 	color: #172b45;
-	font-weight: 600;
-}
-
-.wcfa-block-smtp__foreign-text {
-	margin: 0;
 }
 
 /* SMTP origin block: external or cloud, inside the dialog card. */
