@@ -1991,7 +1991,11 @@
 					'div',
 					{ className: 'wcfa-block-smtp__source' },
 					el( 'p', { className: 'wcfa-block-smtp__source-title' }, t.sourceTitle || '' ),
-					[ [ 'external', t.sourceExternal ], [ 'cloud', t.sourceCloud ] ].map( function ( option ) {
+					el( 'p', { className: 'wcfa-block-smtp__source-desc' }, t.sourceDesc || '' ),
+					[
+						[ 'external', t.sourceExternal, t.sourceExternalDesc ],
+						[ 'cloud', t.sourceCloud, t.sourceCloudDesc ],
+					].map( function ( option ) {
 						var on = values.source === option[ 0 ];
 
 						return el(
@@ -2005,7 +2009,8 @@
 									change( 'source', option[ 0 ] );
 								},
 							} ),
-							el( 'span', null, option[ 1 ] )
+							el( 'span', null, option[ 1 ] ),
+							el( 'span', { className: 'wcfa-block-smtp__source-option-desc' }, option[ 2 ] || '' )
 						);
 					} ),
 					! isCloud &&

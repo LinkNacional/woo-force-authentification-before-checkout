@@ -258,6 +258,7 @@ foreach ($form_fields as $wcfa_field) {
                                         case 'radio':
                                             if (!empty($field['options']) && is_array($field['options'])) {
                                                 foreach ($field['options'] as $option_value => $option_label) {
+                                                    $option_desc = $field['options_input_description'][ $option_value ] ?? '';
                                                     ?>
                                                     <label class="admin-layout-radio-label">
                                                         <input
@@ -278,6 +279,11 @@ foreach ($form_fields as $wcfa_field) {
                                                         <span class="admin-layout-radio-label-text">
                                                             <?php echo esc_html($option_label); ?>
                                                         </span>
+                                                        <?php if ('' !== $option_desc) : ?>
+                                                            <span class="admin-layout-radio-label-desc">
+                                                                <?php echo esc_html($option_desc); ?>
+                                                            </span>
+                                                        <?php endif; ?>
                                                     </label>
                                                     <?php
                                                 }

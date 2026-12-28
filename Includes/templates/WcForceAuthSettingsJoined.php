@@ -144,10 +144,14 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 						$radio_uid = 0;
 						foreach ( $child_field['options'] as $option_value => $option_label ) {
 							$radio_uid++;
+							$option_desc = $child_field['options_input_description'][ $option_value ] ?? '';
 							?>
 							<label class="admin-layout-radio-label">
 								<input type="radio" name="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" value="<?php echo esc_attr( $option_value ); ?>" <?php checked( (string) get_option( $child_field['id'] ?: $child_key, $child_field['default'] ?? '' ), (string) $option_value ); ?> id="<?php echo esc_attr( ( $child_field['id'] ? $child_field['id'] : $child_key ) . '_' . $radio_uid ); ?>" class="<?php echo !empty( $child_field['class'] ) ? esc_attr( $child_field['class'] ) : 'admin-layout-radio'; ?>" />
 								<span class="admin-layout-radio-label-text"><?php echo esc_html( $option_label ); ?></span>
+								<?php if ( '' !== $option_desc ) : ?>
+									<span class="admin-layout-radio-label-desc"><?php echo esc_html( $option_desc ); ?></span>
+								<?php endif; ?>
 							</label>
 							<?php
 						}

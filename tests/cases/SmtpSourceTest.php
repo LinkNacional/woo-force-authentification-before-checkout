@@ -225,4 +225,30 @@ class SmtpSourceTest extends WpTestCase {
 		$this->assertSame( 'smtp', (string) ( $fields[ $p . 'smtp_source' ]['show_when'] ?? '' ), 'it only shows with Authenticated SMTP marked' );
 		$this->assertArrayHasKey( $p . 'smtp_details', $fields, 'the details button exists too' );
 	}
+
+	public function test_the_source_block_carries_its_descriptions(): void {
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+		$field  = $fields[ $p . 'smtp_source' ];
+
+		$this->assertSame( WcForceAuthSmtpCopy::source_desc(), (string) ( $field['description'] ?? '' ), 'the block explains what the choice is' );
+		$this->assertSame( WcForceAuthSmtpCopy::source_desc(), (string) ( $field['block_sub_title'] ?? '' ), 'the block header carries the same explanation' );
+
+		$descs = (array) ( $field['options_input_description'] ?? array() );
+
+		$this->assertSame( WcForceAuthSmtpCopy::external_source_desc(), (string) ( $descs['external'] ?? '' ), 'the external option is described' );
+		$this->assertSame( WcForceAuthSmtpCopy::cloud_source_desc(), (string) ( $descs['cloud'] ?? '' ), 'the cloud option is described' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertContains( WcForceAuthSmtpCopy::source_desc(), $html, 'the block explanation is printed' );
+		$this->assertContains( WcForceAuthSmtpCopy::external_source_desc(), $html, 'the external option description is printed' );
+		$this->assertContains( WcForceAuthSmtpCopy::cloud_source_desc(), $html, 'the cloud option description is printed' );
+
+		$block_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertContains( 't.sourceDesc', $block_js, 'the block dialog prints the source explanation' );
+		$this->assertContains( 't.sourceExternalDesc', $block_js, 'the block dialog prints the external description' );
+		$this->assertContains( 't.sourceCloudDesc', $block_js, 'the block dialog prints the cloud description' );
+	}
 }

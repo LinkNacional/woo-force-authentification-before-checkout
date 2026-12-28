@@ -255,6 +255,15 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Explanation of the source choice block.
+	 *
+	 * @return string
+	 */
+	public static function source_desc(): string {
+		return __( 'Choose where the authenticated SMTP comes from.', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
 	 * Label of the external SMTP option.
 	 *
 	 * @return string
@@ -264,12 +273,30 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Description of the external SMTP option.
+	 *
+	 * @return string
+	 */
+	public static function external_source_desc(): string {
+		return __( 'Keep the SMTP plugin already configured on this site.', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
 	 * Label of the Cloud SMTP option.
 	 *
 	 * @return string
 	 */
 	public static function cloud_source_label(): string {
 		return __( 'Cloud SMTP', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
+	 * Description of the Cloud SMTP option.
+	 *
+	 * @return string
+	 */
+	public static function cloud_source_desc(): string {
+		return __( 'Buy a plan with an authenticated domain and validated delivery.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -334,8 +361,11 @@ class WcForceAuthSmtpCopy {
 			'test'          => self::test_label(),
 			'testHint'      => self::test_hint(),
 			'sourceTitle'   => self::source_title(),
+			'sourceDesc'    => self::source_desc(),
 			'sourceExternal' => self::external_source_label(),
+			'sourceExternalDesc' => self::external_source_desc(),
 			'sourceCloud'   => self::cloud_source_label(),
+			'sourceCloudDesc' => self::cloud_source_desc(),
 			'externalTitle' => self::external_title(),
 			'externalText'  => self::external_text(),
 		);

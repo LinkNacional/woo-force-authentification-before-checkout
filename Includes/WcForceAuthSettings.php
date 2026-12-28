@@ -511,8 +511,13 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			// the native PHP mailer the block stays hidden.
 			'controlled_by'     => $p . 'mail_delivery',
 			'show_when'         => 'smtp',
+			'description'       => WcForceAuthSmtpCopy::source_desc(),
 			'block_title'       => WcForceAuthSmtpCopy::source_title(),
-			'block_sub_title'   => '',
+			'block_sub_title'   => WcForceAuthSmtpCopy::source_desc(),
+			'options_input_description' => array(
+				'external' => WcForceAuthSmtpCopy::external_source_desc(),
+				'cloud'    => WcForceAuthSmtpCopy::cloud_source_desc(),
+			),
 		);
 
 		// The notice only belongs to a site that actually has another delivery

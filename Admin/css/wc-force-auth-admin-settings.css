@@ -548,6 +548,12 @@ p.submit {
     color: #121519;
 }
 
+.admin-layout-radio-label-desc {
+    color: #64748B;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
 /* NOVAS CLASSES PARA CHECKBOX */
 .admin-layout-checkbox-label {
     display: flex;
