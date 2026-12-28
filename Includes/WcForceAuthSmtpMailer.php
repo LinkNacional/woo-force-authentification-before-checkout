@@ -103,8 +103,9 @@ class WcForceAuthSmtpMailer {
 	 * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer Mailer instance.
 	 */
 	public function apply( $phpmailer ) {
-		// Another SMTP plugin already delivers the site's mail: never fight it.
-		if ( WcForceAuthMailDetector::is_active() ) {
+		// An external SMTP already delivers the site's mail: never fight it, unless
+		// the store chose Cloud SMTP and its credentials were delivered.
+		if ( WcForceAuthMailDetector::is_active() && 'cloud' !== (string) get_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_source', 'external' ) ) {
 			return;
 		}
 

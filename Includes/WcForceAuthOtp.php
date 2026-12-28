@@ -139,6 +139,7 @@ class WcForceAuthOtp {
 			'notification_style' => 'floating',
 			// Delivery.
 			'mail_delivery'     => 'php',
+			'smtp_source'       => 'external',
 			'smtp_host'         => '',
 			'smtp_user'         => '',
 			'smtp_password'     => '',

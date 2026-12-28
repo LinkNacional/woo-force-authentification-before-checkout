@@ -257,17 +257,6 @@ class BlockSmtpTest extends WpTestCase {
 		$this->assertMatches( '/\.wcfa-block-smtp__modal\s+\.components-modal__content\s*\{[^}]*overflow-y:\s*auto/', $css, 'the body scrolls on the y axis' );
 	}
 
-	public function test_import_button_carries_the_cloud_icon(): void {
-		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
-
-		$this->assertContains( 'wcfa-block-smtp__import-icon', $js, 'the import button draws its icon' );
-		$this->assertContains( "'svg',", $js, 'the icon is inline, not a font dependency' );
-
-		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
-
-		$this->assertMatches( '/\.wcfa-block-smtp__import-icon\s*\{[^}]*flex-shrink:\s*0/', $css, 'the icon keeps its size next to the text' );
-	}
-
 	public function test_plan_badge_is_a_pill_like_the_admin_screen(): void {
 		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
 

@@ -380,42 +380,27 @@ class SmtpDeliveryTest extends WpTestCase {
 		return $html;
 	}
 
-	public function test_import_and_test_actions_have_no_captions(): void {
+	public function test_test_action_has_no_captions(): void {
 		$page   = new WcForceAuthSettings( 'x', '2' );
 		$fields = $page->get_fields();
 		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$field  = $fields[ $p . 'smtp_test' ];
 
-		foreach ( array( 'smtp_import', 'smtp_test' ) as $key ) {
-			$field = $fields[ $p . $key ];
-
-			$this->assertSame( '', (string) ( $field['block_title'] ?? '' ), $key . ' has no label column' );
-			$this->assertSame( '', (string) ( $field['block_sub_title'] ?? '' ), $key . ' has no description' );
-			$this->assertSame( '', (string) ( $field['input_description'] ?? '' ), $key . ' has no helper text' );
-			$this->assertTrue( ! empty( $field['full_width'] ), $key . ' takes the whole row' );
-			$this->assertTrue( ! empty( $field['compact'] ), $key . ' renders without the label column' );
-		}
+		$this->assertSame( '', (string) ( $field['block_title'] ?? '' ), 'smtp_test has no label column' );
+		$this->assertSame( '', (string) ( $field['block_sub_title'] ?? '' ), 'smtp_test has no description' );
+		$this->assertSame( '', (string) ( $field['input_description'] ?? '' ), 'smtp_test has no helper text' );
+		$this->assertTrue( ! empty( $field['full_width'] ), 'smtp_test takes the whole row' );
+		$this->assertTrue( ! empty( $field['compact'] ), 'smtp_test renders without the label column' );
 
 		$html = $this->render_smtp_tab();
 
+		$this->assertFalse( array_key_exists( $p . 'smtp_import', $fields ), 'the import field is gone' );
+		$this->assertNotContains( 'data-wcfa-smtp-import', $html, 'the import button is gone' );
 		$this->assertNotContains( 'Reads a .txt or .csv file', $html, 'the import explanation is gone' );
 		$this->assertNotContains( 'Sends a message to the store admin e-mail', $html, 'the test explanation is gone' );
-		$this->assertContains( 'Import Cloud SMTP', $html, 'the import button keeps its own label' );
 		$this->assertContains( 'Send test', $html, 'the test button keeps its own label' );
 
-		// Each action spans the full row, and the test sits below the import.
-		$this->assertMatches( '/<div class="admin-layout-joined-child[^"]*--full"[^>]*data-wcfa-field="wc_force_auth_otp_smtp_import"/', $html, 'the import spans the row' );
 		$this->assertMatches( '/<div class="admin-layout-joined-child[^"]*--full"[^>]*data-wcfa-field="wc_force_auth_otp_smtp_test"/', $html, 'the test spans the row' );
-		$this->assertTrue(
-			strpos( $html, 'wc_force_auth_otp_smtp_import"' ) < strpos( $html, 'wc_force_auth_otp_smtp_test"' ),
-			'the test button comes after the import'
-		);
-
-		// The import sits above the credential fields, as in the approved design:
-		// import first, then host/user/password/port, then the test button.
-		$this->assertTrue(
-			strpos( $html, 'wc_force_auth_otp_smtp_import"' ) < strpos( $html, 'wc_force_auth_otp_smtp_host"' ),
-			'the import button comes before the credential fields'
-		);
 
 		$css = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
 		$this->assertMatches( '/\.admin-layout-joined-child--full\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/', $css, 'the full-row child spans every column' );

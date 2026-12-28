@@ -889,105 +889,13 @@
 	/** Form key => setting key, for the save request. */
 	var DELIVERY_KEYS = {
 		delivery: 'mail_delivery',
+		source: 'smtp_source',
 		host: 'smtp_host',
 		user: 'smtp_user',
 		password: 'smtp_password',
 		port: 'smtp_port',
 	};
 
-	/**
-	 * Reads an exported .txt/.csv into the four credential values.
-	 *
-	 * Same shapes the admin screen accepts: `key=value` lines, a CSV with a
-	 * header row, or four values in field order.
-	 *
-	 * @param {string} text File contents.
-	 * @return {Object} Values found, keyed by form key.
-	 */
-	function parseImport( text ) {
-		var out = {};
-		var map = {
-			host: 'host',
-			usuario: 'user',
-			user: 'user',
-			senha: 'password',
-			password: 'password',
-			porta: 'port',
-			port: 'port',
-		};
-
-		function normalizeKey( raw ) {
-			return String( raw || '' )
-				.trim()
-				.toLowerCase()
-				.replace( /[áàâã]/g, 'a' )
-				.replace( /[éê]/g, 'e' )
-				.replace( /[íî]/g, 'i' )
-				.replace( /[óô]/g, 'o' )
-				.replace( /[úû]/g, 'u' )
-				.replace( /[^a-z]/g, '' );
-		}
-
-		var lines = String( text || '' )
-			.replace( /^\uFEFF/, '' )
-			.split( /\r\n|\n|\r/ )
-			.map( function ( line ) {
-				return line.trim();
-			} )
-			.filter( Boolean );
-
-		if ( ! lines.length ) {
-			return out;
-		}
-
-		var hits = 0;
-
-		lines.forEach( function ( line ) {
-			var m = line.match( /^([^=:;]+)\s*[=:]\s*(.*)$/ );
-
-			if ( ! m ) {
-				return;
-			}
-
-			var key = normalizeKey( m[ 1 ] );
-
-			if ( map[ key ] ) {
-				out[ map[ key ] ] = m[ 2 ].trim().replace( /^["']|["']$/g, '' );
-				hits++;
-			}
-		} );
-
-		if ( hits ) {
-			return out;
-		}
-
-		var order = [ 'host', 'user', 'password', 'port' ];
-
-		if ( lines.length > 1 ) {
-			var header = lines[ 0 ].split( /[;,]/ ).map( normalizeKey );
-			var isHeader = header.every( function ( k ) {
-				return !! map[ k ];
-			} );
-
-			if ( isHeader ) {
-				var cells = lines[ 1 ].split( /[;,]/ );
-
-				header.forEach( function ( k, i ) {
-					if ( map[ k ] && typeof cells[ i ] !== 'undefined' ) {
-						out[ map[ k ] ] = cells[ i ].trim().replace( /^["']|["']$/g, '' );
-					}
-				} );
-
-				return out;
-			}
-		}
-
-		lines.slice( 0, order.length ).forEach( function ( line, i ) {
-			out[ order[ i ] ] = line.replace( /^["']|["']$/g, '' );
-		} );
-
-		return out;
-	}
 
 	/**
 	 * POSTs to an admin-ajax action and hands the JSON response over.
@@ -1052,6 +960,12 @@
 			} );
 	}
 
+	/**
+	 * One labelled input of the delivery form.
+	 *
+	 * @param {Object} props Component props.
+	 * @return {Element} The field.
+	 */
 	/**
 	 * One labelled input of the delivery form.
 	 *
@@ -1924,6 +1838,7 @@
 
 		var form = useState( {
 			delivery: base.delivery || 'php',
+			source: base.source || 'external',
 			host: base.host || '',
 			user: base.user || '',
 			password: '',
@@ -1940,7 +1855,6 @@
 		var pending = busy[ 0 ];
 		var setPending = busy[ 1 ];
 
-		var file = useRef( null );
 
 		function change( key, value ) {
 			var patch = {};
@@ -2017,40 +1931,9 @@
 			} );
 		}
 
-		function readFile( event ) {
-			var picked = event.target.files && event.target.files[ 0 ];
-
-			if ( ! picked ) {
-				return;
-			}
-
-			var reader = new FileReader();
-
-			reader.onload = function () {
-				var parsed = parseImport( reader.result );
-				var patch = {};
-
-				Object.keys( parsed ).forEach( function ( key ) {
-					if ( '' !== parsed[ key ] ) {
-						patch[ key ] = parsed[ key ];
-					}
-				} );
-
-				if ( ! Object.keys( patch ).length ) {
-					setMessage( t.error );
-
-					return;
-				}
-
-				setForm( Object.assign( {}, values, patch ) );
-				setMessage( t.imported || '' );
-			};
-
-			reader.readAsText( picked );
-			event.target.value = '';
-		}
 
 		var isSmtp = 'smtp' === values.delivery;
+		var isCloud = 'cloud' === values.source;
 
 		// Another SMTP plugin already delivers the site's mail: both delivery
 		// cards stay selectable, and the notice takes the place of the native
@@ -2106,55 +1989,53 @@
 			foreignActive && isSmtp &&
 				el(
 					'div',
-					{ className: 'wcfa-block-smtp__foreign' },
-					el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
-					el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
+					{ className: 'wcfa-block-smtp__source' },
+					el( 'p', { className: 'wcfa-block-smtp__source-title' }, t.sourceTitle || '' ),
+					[ [ 'external', t.sourceExternal ], [ 'cloud', t.sourceCloud ] ].map( function ( option ) {
+						var on = values.source === option[ 0 ];
+
+						return el(
+							'label',
+							{ key: option[ 0 ], className: 'wcfa-block-smtp__source-option' + ( on ? ' is-selected' : '' ) },
+							el( 'input', {
+								type: 'radio',
+								name: 'wcfa-block-source',
+								checked: on,
+								onChange: function () {
+									change( 'source', option[ 0 ] );
+								},
+							} ),
+							el( 'span', null, option[ 1 ] )
+						);
+					} ),
+					! isCloud &&
+						el(
+							'div',
+							{ className: 'wcfa-block-smtp__foreign' },
+							el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
+							el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
+						),
+					isCloud &&
+						el(
+							components.Button,
+							{
+								variant: 'secondary',
+								className: 'wcfa-block-smtp__details',
+								onClick: function () {
+									var target = document.querySelector( '.wcfa-block-smtp__plans' );
+
+									if ( target ) {
+										target.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+									}
+								},
+							},
+							t.viewDetails || ''
+						)
 				),
 			! foreignActive && isSmtp &&
 				el(
 					'div',
 					{ className: 'wcfa-block-smtp__form' },
-					el(
-						'div',
-						{ className: 'wcfa-block-smtp__import' },
-						el( 'input', {
-							type: 'file',
-							accept: '.txt,.csv,text/plain,text/csv',
-							ref: file,
-							style: { display: 'none' },
-							onChange: readFile,
-						} ),
-						el(
-							components.Button,
-							{
-								variant: 'secondary',
-								onClick: function () {
-									if ( file.current ) {
-										file.current.click();
-									}
-								},
-							},
-							// Inline SVG: an icon font would depend on dashicons being
-							// enqueued in the editor, and it is not always.
-							el(
-								'svg',
-								{
-									className: 'wcfa-block-smtp__import-icon',
-									width: 16,
-									height: 16,
-									viewBox: '0 0 24 24',
-									'aria-hidden': 'true',
-									focusable: 'false',
-								},
-								el( 'path', {
-									d: 'M12 3v10.6l3.7-3.7 1.4 1.4L12 16.4l-5.1-5.1 1.4-1.4L12 13.6V3h0zM5 19h14v2H5z',
-									fill: 'currentColor',
-								} )
-							),
-							t.import
-						),
-						el( 'p', { className: 'wcfa-block-smtp__hint' }, t.importHelp )
-					),
 					el(
 						'div',
 						{ className: 'wcfa-block-smtp__grid' },
@@ -2205,7 +2086,7 @@
 						'test' === pending ? t.testing : t.test
 					)
 				),
-			isSmtp && el( DeliveryPlans, { plans: data.plans, texts: t } ),
+			isSmtp && ( ! foreignActive || isCloud ) && el( DeliveryPlans, { plans: data.plans, texts: t } ),
 			message && el( 'p', { className: 'wcfa-block-smtp__message' }, message ),
 			! data.canSave && el( 'p', { className: 'wcfa-block-smtp__hint' }, t.noPermission ),
 			el(
@@ -2296,6 +2177,7 @@
 		);
 
 		var isSmtp = 'smtp' === values.delivery;
+		var isCloud = 'cloud' === values.source;
 
 		return el(
 			components.PanelBody,

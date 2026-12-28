@@ -113,7 +113,13 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 						$button_class .= ' ' . esc_attr( $child_field['class'] );
 					}
 					?>
-					<button type="button" id="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" class="<?php echo esc_attr( $button_class ); ?>"><?php echo !empty( $child_field['label'] ) ? esc_html( $child_field['label'] ) : esc_html( $child_field['title'] ); ?></button>
+					<button type="button" id="<?php echo esc_attr( $child_field['id'] ? $child_field['id'] : $child_key ); ?>" class="<?php echo esc_attr( $button_class ); ?>"<?php
+					if ( isset( $child_field['custom_attributes'] ) && is_array( $child_field['custom_attributes'] ) ) {
+						foreach ( $child_field['custom_attributes'] as $attr => $val ) {
+							echo ' ' . esc_attr( $attr ) . '="' . esc_attr( $val ) . '"';
+						}
+					}
+					?>><?php echo !empty( $child_field['label'] ) ? esc_html( $child_field['label'] ) : esc_html( $child_field['title'] ); ?></button>
 					<?php
 					break;
 				case 'textarea':
@@ -210,24 +216,6 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
                                                     )
                                                 )
                                             );
-					break;
-				case 'smtp_import':
-					?>
-					<div class="wcfa-smtp-import">
-						<input
-							type="file"
-							id="<?php echo esc_attr( ( $child_field['id'] ? $child_field['id'] : $child_key ) . '_file' ); ?>"
-							class="wcfa-smtp-import__file"
-							accept=".txt,.csv,text/plain,text/csv"
-							hidden
-						/>
-						<button type="button" class="wcfa-smtp-import__btn" data-wcfa-smtp-import>
-							<span class="dashicons dashicons-download" aria-hidden="true"></span>
-							<span><?php echo esc_html( !empty( $child_field['label'] ) ? $child_field['label'] : __( 'Importar Cloud SMTP', 'woo-force-authentification-before-checkout' ) ); ?></span>
-						</button>
-						<p class="wcfa-smtp-import__status" role="status" aria-live="polite"></p>
-					</div>
-					<?php
 					break;
 			}
 

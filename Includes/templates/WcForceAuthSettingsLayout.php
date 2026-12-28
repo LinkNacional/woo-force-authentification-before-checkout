@@ -339,24 +339,6 @@ foreach ($form_fields as $wcfa_field) {
                                                 )
                                             );
                                             break;
-                                        case 'smtp_import':
-                                            ?>
-                                            <div class="wcfa-smtp-import">
-                                                <input
-                                                    type="file"
-                                                    id="<?php echo esc_attr(($field['id'] ? $field['id'] : $key) . '_file'); ?>"
-                                                    class="wcfa-smtp-import__file"
-                                                    accept=".txt,.csv,text/plain,text/csv"
-                                                    hidden
-                                                />
-                                                <button type="button" class="wcfa-smtp-import__btn" data-wcfa-smtp-import>
-                                                    <span class="dashicons dashicons-download" aria-hidden="true"></span>
-                                                    <span><?php echo esc_html(!empty($field['label']) ? $field['label'] : __('Importar Cloud SMTP', 'woo-force-authentification-before-checkout')); ?></span>
-                                                </button>
-                                                <p class="wcfa-smtp-import__status" role="status" aria-live="polite"></p>
-                                            </div>
-                                            <?php
-                                            break;
                                         case 'multicheck':
                                             if (!empty($field['options']) && is_array($field['options'])) {
                                                 foreach ($field['options'] as $option_key => $option_label) {

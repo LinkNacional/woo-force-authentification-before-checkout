@@ -691,13 +691,6 @@ class WcForceAuthPlanCheckout {
 	 * @return array<string,mixed>
 	 */
 	public static function validate_email( $scope, $pid, $domain, $email, $first_name = '', $last_name = '', $country = '' ): array {
-		if ( WcForceAuthMailDetector::is_active() ) {
-			return array(
-				'success' => false,
-				'message' => WcForceAuthSmtpCopy::external_text(),
-			);
-		}
-
 		$scope      = self::normalize_scope( $scope );
 		$pid        = sanitize_text_field( (string) $pid );
 		$domain     = self::sanitize_domain( $domain );
@@ -991,19 +984,6 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
-		// Another SMTP plugin owns delivery: credentials delivered by the
-		// checkout must not be written over it.
-		if ( WcForceAuthMailDetector::is_active() ) {
-			return new \WP_REST_Response(
-				array(
-					'success' => false,
-					'code'    => 'smtp_plugin_active',
-					'message' => WcForceAuthSmtpCopy::external_text(),
-				),
-				403
-			);
-		}
-
 		$token = (string) $request->get_param( 'token' );
 
 		if ( ! preg_match( '/^[A-Za-z0-9_-]{32,}$/', $token ) ) {
@@ -1278,10 +1258,6 @@ class WcForceAuthPlanCheckout {
 	 * @return bool Whether credentials were saved.
 	 */
 	private static function save_smtp_credentials( string $scope, $request ): bool {
-		if ( WcForceAuthMailDetector::is_active() ) {
-			return false;
-		}
-
 		$fields = array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port' );
 		$values = array();
 

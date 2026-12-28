@@ -1,0 +1,198 @@
+<?php
+
+namespace WcfaTests\Cases;
+
+// phpcs:disable WordPress.Security.EscapeOutput -- CLI test case; not shipped in the plugin release.
+
+use Lkn\WcForceAuth\Includes\WcForceAuthOtp;
+use Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout;
+use Lkn\WcForceAuth\Includes\WcForceAuthSettings;
+use Lkn\WcForceAuth\Includes\WcForceAuthSmtpCopy;
+use WcfaTests\Lib\Wp;
+use WcfaTests\Lib\WpTestCase;
+
+/**
+ * With an external SMTP already configured, the settings screen shows a source
+ * block: external SMTP (keeps the existing warning) or Cloud SMTP (reveals the
+ * details button that scrolls to the plans, and releases the WHMCS checkout).
+ *
+ * The "Import Cloud SMTP" button and its parser are gone.
+ */
+class SmtpSourceTest extends WpTestCase {
+
+	/** @var array<int,callable> */
+	private $foreign_callbacks = array();
+
+	/** Test AES-256-GCM key (64 hex chars). */
+	private const TEST_KEY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+
+	public function tearDown(): void {
+		foreach ( $this->foreign_callbacks as $callback ) {
+			remove_action( 'phpmailer_init', $callback );
+		}
+
+		$this->foreign_callbacks = array();
+		remove_all_filters( 'wc_force_auth_plan_key' );
+		parent::tearDown();
+	}
+
+	private function with_foreign_smtp(): void {
+		$callback = static function ( $phpmailer ) {
+			$phpmailer->isSMTP();
+			$phpmailer->Host = 'smtp.foreign.test';
+		};
+
+		add_action( 'phpmailer_init', $callback );
+		$this->foreign_callbacks[] = $callback;
+	}
+
+	private function plan_key(): void {
+		add_filter(
+			'wc_force_auth_plan_key',
+			static function () {
+				return self::TEST_KEY;
+			}
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	private function fields(): array {
+		return ( new WcForceAuthSettings( 'x', '2' ) )->get_fields();
+	}
+
+	private function render_smtp_tab(): string {
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+
+		$page = new WcForceAuthSettings( 'x', '2' );
+
+		ob_start();
+		$page->render_page();
+		$html = (string) ob_get_clean();
+
+		wp_set_current_user( 0 );
+
+		return $html;
+	}
+
+	public function test_external_smtp_shows_the_source_block_after_the_delivery_block(): void {
+		$this->with_foreign_smtp();
+
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+
+		$this->assertArrayHasKey( $p . 'smtp_source', $fields, 'the source block exists when an external SMTP is detected' );
+		$this->assertSame( 'radio', $fields[ $p . 'smtp_source' ]['type'], 'the source is a radio' );
+		$this->assertSame( array( 'external', 'cloud' ), array_keys( (array) $fields[ $p . 'smtp_source' ]['options'] ), 'two options: external and cloud' );
+		$this->assertFalse( array_key_exists( $p . 'smtp_host', $fields ), 'the manual credential fields stay hidden' );
+
+		$keys = array_keys( $fields );
+		$pos  = static function ( string $key ) use ( $keys ) {
+			$i = array_search( $key, $keys, true );
+
+			return false === $i ? -1 : (int) $i;
+		};
+
+		$this->assertTrue( $pos( $p . 'smtp_source' ) > $pos( $p . 'mail_delivery' ), 'the source block opens below the delivery block' );
+	}
+
+	public function test_cloud_source_reveals_the_details_button_and_the_plans(): void {
+		$this->with_foreign_smtp();
+
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+
+		$this->assertArrayHasKey( $p . 'smtp_details', $fields, 'the details button exists' );
+		$this->assertSame( $p . 'smtp_source', (string) $fields[ $p . 'smtp_details' ]['join'], 'the details button belongs to the source block' );
+		$this->assertSame( 'cloud', (string) $fields[ $p . 'smtp_details' ]['show_when'], 'the details button only shows for Cloud SMTP' );
+		$this->assertSame( WcForceAuthSmtpCopy::view_details(), (string) $fields[ $p . 'smtp_details' ]['label'], 'the button carries the view details label' );
+		$this->assertSame( $p . 'smtp_source', (string) $fields[ $p . 'plans' ]['controlled_by'], 'the plans follow the source choice' );
+		$this->assertSame( 'cloud', (string) $fields[ $p . 'plans' ]['show_when'], 'the plans only show for Cloud SMTP' );
+	}
+
+	public function test_external_source_keeps_the_existing_warning_message(): void {
+		$this->with_foreign_smtp();
+
+		$p     = WcForceAuthOtp::OPTION_PREFIX;
+		$field = $this->fields()[ $p . 'smtp_source' ];
+		$warn  = (string) ( $field['input_warnings']['external'] ?? '' );
+
+		$this->assertContains( WcForceAuthSmtpCopy::external_title(), $warn, 'the external warning title is printed' );
+		$this->assertContains( WcForceAuthSmtpCopy::external_text(), $warn, 'the external warning body is printed' );
+	}
+
+	public function test_the_details_button_scrolls_smoothly_to_the_plans(): void {
+		$this->with_foreign_smtp();
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertContains( 'data-wcfa-cloud-details', $html, 'the button carries its hook' );
+
+		$admin_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$this->assertContains( 'data-wcfa-cloud-details', $admin_js, 'the screen script listens to the details button' );
+		$this->assertMatches( '/scrollIntoView\(\s*\{[^}]*behavior:\s*.smooth./', $admin_js, 'the scroll is smooth' );
+		$this->assertContains( 'wcfa-plans', $admin_js, 'the scroll targets the plans block' );
+
+		$block_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+		$this->assertContains( 'wcfa-block-smtp__source', $block_js, 'the block dialog carries the source radios' );
+		$this->assertContains( 'wcfa-block-smtp__details', $block_js, 'the block dialog carries the details action' );
+		$this->assertMatches( '/scrollIntoView\(\s*\{[^}]*behavior:\s*.smooth./', $block_js, 'the block scroll is smooth too' );
+	}
+
+	public function test_the_import_cloud_smtp_feature_is_gone(): void {
+		$this->with_foreign_smtp();
+
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+		$html   = $this->render_smtp_tab();
+
+		$this->assertFalse( array_key_exists( $p . 'smtp_import', $fields ), 'the import field is gone' );
+		$this->assertNotContains( 'data-wcfa-smtp-import', $html, 'the import button is gone from the markup' );
+		$this->assertNotContains( 'Import Cloud SMTP', $html, 'the import label is gone' );
+
+		$admin_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$this->assertNotContains( 'smtp-import', $admin_js, 'the admin import handler is gone' );
+
+		$block_js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+		$this->assertNotContains( 'parseImport', $block_js, 'the block import parser is gone' );
+		$this->assertNotContains( 'wcfa-block-smtp__import', $block_js, 'the block import button is gone' );
+	}
+
+	public function test_plan_checkout_is_released_while_an_external_smtp_is_active(): void {
+		$this->with_foreign_smtp();
+		$this->plan_key();
+
+		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site.com.br', 'wcfa-release@wpengine.local', 'Ana', 'Silva', 'BR' );
+
+		$this->assertTrue( ! empty( $result['success'] ), 'the plan checkout is released for sites with an external SMTP' );
+		$this->assertNotEmpty( (string) ( $result['token'] ?? '' ), 'the checkout token is issued' );
+	}
+
+	public function test_rest_route_saves_credentials_while_an_external_smtp_is_active(): void {
+		$this->with_foreign_smtp();
+		$this->plan_key();
+
+		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site2.com.br', 'wcfa-release2@wpengine.local', 'Ana', 'Silva', 'BR' );
+
+		$this->assertTrue( ! empty( $result['success'] ), 'the token was issued' );
+
+		$response = Wp::rest(
+			'/plan-token',
+			array(
+				'token'         => (string) ( $result['token'] ?? '' ),
+				'domain'        => 'www.site2.com.br',
+				'email'         => 'wcfa-release2@wpengine.local',
+				'product_id'    => '51920',
+				'smtp_host'     => 'smtp.linknacional.com.br',
+				'smtp_user'     => 'no-reply@www.site2.com.br',
+				'smtp_password' => 'segredo',
+				'smtp_port'     => '465',
+			)
+		);
+
+		$this->assertSame( 200, $response->get_status(), 'the webhook delivery is accepted' );
+		$this->assertTrue( ! empty( $response->get_data()['smtpSaved'] ), 'the credentials are saved' );
+	}
+}

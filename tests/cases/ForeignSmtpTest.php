@@ -90,37 +90,6 @@ class ForeignSmtpTest extends WpTestCase {
 		$this->assertFalse( ! empty( $payload['externalSmtp']['active'] ), 'the plugin does not detect itself' );
 	}
 
-	public function test_validate_email_refuses_to_issue_a_token_when_smtp_is_already_configured(): void {
-		$this->with_foreign_smtp();
-		delete_option( WcForceAuthPlanCheckout::token_option( 'store' ) );
-
-		$result = WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site9.com.br', 'wcfa-foreign@wpengine.local', 'Ana', 'Silva', 'BR' );
-
-		$this->assertFalse( ! empty( $result['success'] ), 'no token is issued while another delivery path owns SMTP' );
-		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'store' ) ) ), 'no token is stored' );
-	}
-
-	public function test_rest_route_refuses_credentials_when_smtp_is_already_configured(): void {
-		$this->with_foreign_smtp();
-
-		$response = Wp::rest(
-			'/plan-token',
-			array(
-				'token'         => str_repeat( 'a', 40 ),
-				'domain'        => 'www.site10.com.br',
-				'email'         => 'wcfa-foreign2@wpengine.local',
-				'product_id'    => '51920',
-				'smtp_host'     => 'smtp.evil.test',
-				'smtp_user'     => 'u@evil.test',
-				'smtp_password' => 'secret',
-				'smtp_port'     => '465',
-			)
-		);
-
-		$this->assertFalse( 200 === $response->get_status(), 'the route refuses while another delivery path owns SMTP' );
-		$this->assertSame( '', (string) get_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_host', '' ), 'no host is written' );
-	}
-
 	public function test_the_mailer_yields_to_an_external_smtp(): void {
 		$this->with_foreign_smtp();
 
@@ -194,7 +163,7 @@ class ForeignSmtpTest extends WpTestCase {
 		$this->assertContains( 'for="wc_force_auth_otp_mail_delivery_smtp"', $html, 'the Authenticated SMTP card stays' );
 		$this->assertTrue( false === strpos( $html, 'is-locked' ), 'the cards are not locked' );
 		$this->assertMatches( '/data-wcfa-warning-when="php"[^>]*>[\s\S]*Using the native PHP mail/', $html, 'the native mailer warning stays for the php card' );
-		$this->assertMatches( '/data-wcfa-warning-when="smtp"[^>]*>[\s\S]*Another SMTP plugin is active/', $html, 'the foreign notice takes the same slot for the smtp card' );
+		$this->assertMatches( '/data-wcfa-warning-when="external"[^>]*>[\s\S]*Another SMTP plugin is active/', $html, 'the external warning lives in the source block' );
 	}
 
 	public function test_the_block_payload_carries_the_foreign_notice(): void {

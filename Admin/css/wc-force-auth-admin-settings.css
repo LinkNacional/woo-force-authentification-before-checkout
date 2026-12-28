@@ -1267,45 +1267,6 @@ body.wcfa-preview-modal-open {
     box-shadow: 0 0 0 1px #0368BC;
 }
 
-.wcfa-smtp-import {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.wcfa-smtp-import__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    width: 240px;
-    justify-content: center;
-    padding: 9px 16px;
-    border: 1px solid #0368BC;
-    border-radius: 6px;
-    background: #fff;
-    color: #0368BC;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.wcfa-smtp-import__btn:hover,
-.wcfa-smtp-import__btn:focus {
-    background: #EAF3FB;
-    border-color: #0368BC;
-    color: #0368BC;
-}
-
-.wcfa-smtp-import__status {
-    margin: 0;
-    color: #64748B;
-    font-size: 12px;
-}
-
-.wcfa-smtp-import__status.is-error {
-    color: #b32d2e;
-}
-
 /* "Testar envio": primary action of the tab. */
 #block-smtp .admin-layout-button.wcfa-smtp-test {
     width: 200px;

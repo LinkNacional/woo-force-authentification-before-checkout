@@ -246,12 +246,30 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
-	 * Label of the import action.
+	 * Title of the source choice block shown when an external SMTP is detected.
 	 *
 	 * @return string
 	 */
-	public static function import_label(): string {
-		return __( 'Import Cloud SMTP', 'woo-force-authentification-before-checkout' );
+	public static function source_title(): string {
+		return __( 'SMTP source', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
+	 * Label of the external SMTP option.
+	 *
+	 * @return string
+	 */
+	public static function external_source_label(): string {
+		return __( 'External SMTP', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
+	 * Label of the Cloud SMTP option.
+	 *
+	 * @return string
+	 */
+	public static function cloud_source_label(): string {
+		return __( 'Cloud SMTP', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
@@ -315,7 +333,9 @@ class WcForceAuthSmtpCopy {
 			'passwordSavedPlaceholder' => self::password_saved_placeholder(),
 			'test'          => self::test_label(),
 			'testHint'      => self::test_hint(),
-			'import'        => self::import_label(),
+			'sourceTitle'   => self::source_title(),
+			'sourceExternal' => self::external_source_label(),
+			'sourceCloud'   => self::cloud_source_label(),
 			'externalTitle' => self::external_title(),
 			'externalText'  => self::external_text(),
 		);

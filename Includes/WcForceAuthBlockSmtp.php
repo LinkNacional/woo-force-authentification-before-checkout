@@ -45,6 +45,7 @@ class WcForceAuthBlockSmtp {
 	public static function defaults(): array {
 		return array(
 			'mail_delivery' => 'php',
+			'smtp_source'   => 'external',
 			'smtp_host'     => '',
 			'smtp_user'     => '',
 			'smtp_password' => '',
@@ -82,6 +83,9 @@ class WcForceAuthBlockSmtp {
 		switch ( $key ) {
 			case 'mail_delivery':
 				return in_array( $value, array( 'php', 'smtp' ), true ) ? $value : 'php';
+
+			case 'smtp_source':
+				return in_array( $value, array( 'external', 'cloud' ), true ) ? $value : 'external';
 
 			case 'smtp_host':
 				$host = strtolower( sanitize_text_field( $value ) );
@@ -131,6 +135,7 @@ class WcForceAuthBlockSmtp {
 		return array(
 			'values'      => array(
 				'delivery' => $config['delivery'],
+				'source'   => (string) get_option( self::OPTION_PREFIX . 'smtp_source', 'external' ),
 				'host'     => $config['host'],
 				'user'     => $config['user'],
 				'port'     => (string) $config['port'],
