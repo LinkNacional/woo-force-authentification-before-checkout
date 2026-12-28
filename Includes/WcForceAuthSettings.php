@@ -87,22 +87,6 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	}
 
 	/**
-	 * Notice shown above the save button, warning about email deliverability.
-	 *
-	 * @return array{title?: string, texts?: string[]}
-	 */
-	protected function get_save_notice(): array {
-		return array(
-			'title' => __( 'Email delivery', 'woo-force-authentification-before-checkout' ),
-			'texts' => array(
-				__( 'The one-time passwords are sent by email through your store\'s email system (WooCommerce). Make sure the store email address is correctly configured in WooCommerce → Settings → Emails.', 'woo-force-authentification-before-checkout' ),
-				__( 'If your customers are not receiving the codes — or if your store is not sending emails at all — it usually is a mail delivery problem, not a plugin issue.', 'woo-force-authentification-before-checkout' ),
-				__( 'In that case, install and configure an SMTP plugin (such as "WP Mail SMTP", "Fluent SMTP" or "Post SMTP") so WordPress can deliver emails reliably.', 'woo-force-authentification-before-checkout' ),
-			),
-		);
-	}
-
-	/**
 	 * Settings fields consumed by the layout template.
 	 *
 	 * @return array
