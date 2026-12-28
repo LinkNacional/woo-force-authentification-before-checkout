@@ -383,4 +383,18 @@ class SmtpSourceTest extends WpTestCase {
 		$this->assertContains( 'hasChosen', $js, 'the block dialog knows whether a plan was chosen' );
 		$this->assertContains( "flow.chosen", $js, 'the chosen plan comes from the purchase flow' );
 	}
+
+	public function test_the_cloud_block_prints_no_empty_input_wrapper(): void {
+		$p = WcForceAuthOtp::OPTION_PREFIX;
+
+		update_option( $p . 'mail_delivery', 'smtp' );
+		update_option( $p . 'smtp_source', 'cloud' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertFalse(
+			(bool) preg_match( '/<div class="admin-layout-field-input-wrapper">\s*<\/div>/', $html ),
+			'an empty wrapper leaves a dead gap under the card title'
+		);
+	}
 }

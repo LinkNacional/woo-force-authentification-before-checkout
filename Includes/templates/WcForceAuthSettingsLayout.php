@@ -144,6 +144,13 @@ foreach ($form_fields as $wcfa_field) {
                                 </div>
                                 <?php endif; ?>
                                 <hr class="admin-layout-hr">
+                                <?php
+                                // A markup-only block with nothing inside (the Cloud SMTP
+                                // header) would still print the padded wrapper, leaving a
+                                // dead gap under the card title.
+                                $wcfa_skip_wrapper = 'html' === ($field['type'] ?? '') && '' === trim((string) ($field['html'] ?? ''));
+                                if ( ! $wcfa_skip_wrapper ) :
+                                ?>
                                 <div class="admin-layout-field-input-wrapper">
                                     <?php
                                     // Fields flagged with `preview_link` get a "Visualizar"
@@ -486,6 +493,7 @@ foreach ($form_fields as $wcfa_field) {
                                         <?php endforeach; ?>
                                     <?php endif; ?>
                                 </div>
+                                <?php endif; ?>
                                 <?php
                                 $joined_children = $children;
                                 // A parent may ask for its children in a fixed number of
