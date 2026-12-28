@@ -79,6 +79,7 @@ class SmtpSourceTest extends WpTestCase {
 
 	public function test_external_smtp_shows_the_source_block_after_the_delivery_block(): void {
 		$this->with_foreign_smtp();
+		update_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_source', 'external' );
 
 		$p      = WcForceAuthOtp::OPTION_PREFIX;
 		$fields = $this->fields();
@@ -105,7 +106,7 @@ class SmtpSourceTest extends WpTestCase {
 		$fields = $this->fields();
 
 		$this->assertArrayHasKey( $p . 'smtp_details', $fields, 'the details button exists' );
-		$this->assertSame( $p . 'smtp_source', (string) $fields[ $p . 'smtp_details' ]['join'], 'the details button belongs to the source block' );
+		$this->assertSame( $p . 'smtp_cloud', (string) $fields[ $p . 'smtp_details' ]['join'], 'the details button belongs to the cloud block' );
 		$this->assertSame( 'cloud', (string) $fields[ $p . 'smtp_details' ]['show_when'], 'the details button only shows for Cloud SMTP' );
 		$this->assertSame( WcForceAuthSmtpCopy::view_details(), (string) $fields[ $p . 'smtp_details' ]['label'], 'the button carries the view details label' );
 		$this->assertSame( $p . 'smtp_source', (string) $fields[ $p . 'plans' ]['controlled_by'], 'the plans follow the source choice' );
@@ -294,7 +295,11 @@ class SmtpSourceTest extends WpTestCase {
 
 		$html = $this->render_smtp_tab();
 
-		$this->assertNotContains( 'data-wcfa-show-when="cloud" style="display: none"', $html, 'the cloud block is visible on Cloud SMTP' );
+		$this->assertMatches(
+			'/<div class="admin-layout-field-parent-flex" data-wcfa-controlled-by="wc_force_auth_otp_smtp_source" data-wcfa-show-when="cloud">/',
+			$html,
+			'the cloud block is visible on Cloud SMTP'
+		);
 		$this->assertContains( 'id="wc_force_auth_otp_smtp_host"', $html, 'the host field is printed in the cloud block' );
 	}
 
@@ -314,9 +319,68 @@ class SmtpSourceTest extends WpTestCase {
 		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
 		$this->assertMatches(
-			'/isSmtp\s*&&\s*\(\s*!\s*foreignActive\s*\|\|\s*isCloud\s*\)\s*&&\s*el\(\s*\n?\s*\'div\',\s*\n?\s*\{\s*className:\s*\'wcfa-block-smtp__form\'/',
+			'/isSmtp\s*&&\s*\(\s*!\s*foreignActive\s*\|\|\s*isCloud\s*\)\s*&&\s*hasChosen\s*&&\s*el\(\s*\n?\s*\'div\',\s*\n?\s*\{\s*className:\s*\'wcfa-block-smtp__form\'/',
 			$js,
 			'the credentials block opens for the cloud source'
 		);
+	}
+
+	public function test_cloud_block_offers_the_details_link_instead_of_the_fields_before_a_purchase(): void {
+		WcForceAuthPlanCheckout::cancel( 'store' );
+
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+
+		$this->assertArrayHasKey( $p . 'smtp_details', $fields, 'the details link exists' );
+		$this->assertFalse( ! empty( $fields[ $p . 'smtp_details' ]['hidden'] ), 'the link is visible without a chosen plan' );
+
+		foreach ( array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test' ) as $child ) {
+			$this->assertTrue( ! empty( $fields[ $p . $child ]['hidden'] ), $child . ' starts hidden without a chosen plan' );
+		}
+
+		update_option( $p . 'mail_delivery', 'smtp' );
+		update_option( $p . 'smtp_source', 'cloud' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertMatches(
+			'/<div class="admin-layout-joined-child"[^>]*data-wcfa-field="wc_force_auth_otp_smtp_host"[^>]*style="display: none"/',
+			$html,
+			'the host ships hidden while no purchase was started'
+		);
+		$this->assertContains( 'data-wcfa-cloud-details', $html, 'the details link is on the page' );
+	}
+
+	public function test_cloud_block_shows_the_fields_after_a_purchase_attempt(): void {
+		WcForceAuthPlanCheckout::cancel( 'store' );
+		$this->plan_key();
+		WcForceAuthPlanCheckout::validate_email( 'store', '51920', 'www.site3.com.br', 'wcfa-cloud-' . uniqid() . '@wpengine.local', 'Ana', 'Silva', 'BR' );
+
+		$p      = WcForceAuthOtp::OPTION_PREFIX;
+		$fields = $this->fields();
+
+		$this->assertTrue( ! empty( $fields[ $p . 'smtp_details' ]['hidden'] ), 'the details link hides once a plan is chosen' );
+
+		foreach ( array( 'smtp_host', 'smtp_user', 'smtp_password', 'smtp_port', 'smtp_test' ) as $child ) {
+			$this->assertFalse( ! empty( $fields[ $p . $child ]['hidden'] ), $child . ' is visible once a plan is chosen' );
+		}
+
+		update_option( $p . 'mail_delivery', 'smtp' );
+		update_option( $p . 'smtp_source', 'cloud' );
+
+		$html = $this->render_smtp_tab();
+
+		$this->assertNotContains(
+			'data-wcfa-field="wc_force_auth_otp_smtp_host" data-wcfa-show-when="cloud" style="display: none"',
+			$html,
+			'the host is visible after the purchase attempt'
+		);
+	}
+
+	public function test_the_block_dialog_offers_the_details_link_before_the_cloud_fields(): void {
+		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertContains( 'hasChosen', $js, 'the block dialog knows whether a plan was chosen' );
+		$this->assertContains( "flow.chosen", $js, 'the chosen plan comes from the purchase flow' );
 	}
 }

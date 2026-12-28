@@ -768,6 +768,11 @@
 			var $cards = $('.wcfa-plans');
 			var info = data || {};
 
+			// The Cloud SMTP block trades its link for the credential fields the
+			// moment a purchase attempt exists on this screen.
+			$('[data-wcfa-cloud-field]').toggle(!!productId);
+			$('[data-wcfa-field="wc_force_auth_otp_smtp_details"]').toggle(!productId);
+
 			if (!$bar.length) {
 				return;
 			}

@@ -110,6 +110,10 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 	public function get_fields(): array {
 		$p = WcForceAuthOtp::OPTION_PREFIX;
 
+		// A plan attempt already exists on this surface: the credentials come
+		// from the plan, so the fields open and the link to the plans steps out.
+		$wcfa_plan_chosen = '' !== (string) ( WcForceAuthPlanCheckout::chosen( 'store' )['product_id'] ?? '' );
+
 		$fields = array(
 			'general_title' => array(
 				'title'    => __( 'General', 'woo-force-authentification-before-checkout' ),
@@ -409,6 +413,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_sub_title'   => '',
 				// Compact: no label column, the input carries the example instead.
 				'compact'           => true,
+				'cloud_field'       => true,
+				'hidden'            => ! $wcfa_plan_chosen,
 				'custom_attributes' => array( 'placeholder' => 'smtp.linknacional.com.br' ),
 			),
 			$p . 'smtp_user' => array(
@@ -421,6 +427,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_title'       => __( 'user', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				'compact'           => true,
+				'cloud_field'       => true,
+				'hidden'            => ! $wcfa_plan_chosen,
 				'custom_attributes' => array( 'placeholder' => 'usuario@seudominio.com' ),
 			),
 			$p . 'smtp_password' => array(
@@ -435,6 +443,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_title'       => __( 'password', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				'compact'           => true,
+				'cloud_field'       => true,
+				'hidden'            => ! $wcfa_plan_chosen,
 				'input_description' => WcForceAuthSmtpCopy::password_hint(),
 				// A stored password is never printed back: the field only learns how
 				// long it is, so it can look filled (blue background + one asterisk
@@ -455,6 +465,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'block_title'       => __( 'port', 'woo-force-authentification-before-checkout' ),
 				'block_sub_title'   => '',
 				'compact'           => true,
+				'cloud_field'       => true,
+				'hidden'            => ! $wcfa_plan_chosen,
 				'custom_attributes' => array(
 					'min'         => '1',
 					'max'         => '65535',
@@ -472,6 +484,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'show_when'   => 'cloud',
 				'compact'     => true,
 				'full_width'  => true,
+				'cloud_field' => true,
+				'hidden'      => ! $wcfa_plan_chosen,
 				'block_title' => '',
 				'block_sub_title' => '',
 				'input_description' => '',
@@ -537,7 +551,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			'id'                => $p . 'smtp_details',
 			'label'             => WcForceAuthSmtpCopy::view_details(),
 			'class'             => 'wcfa-cloud-details',
-			'join'              => $p . 'smtp_source',
+			'join'              => $p . 'smtp_cloud',
 			'show_when'         => 'cloud',
 			'compact'           => true,
 			'full_width'        => true,
@@ -545,6 +559,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 			'block_sub_title'   => '',
 			'input_description' => '',
 			'custom_attributes' => array( 'data-wcfa-cloud-details' => '1' ),
+			'hidden'            => $wcfa_plan_chosen,
 		);
 
 		// Third block: the Cloud SMTP credentials. It opens right below the source

@@ -173,6 +173,7 @@ class ForeignSmtpTest extends WpTestCase {
 
 		$p = WcForceAuthOtp::OPTION_PREFIX;
 		update_option( $p . 'mail_delivery', 'smtp' );
+		update_option( $p . 'smtp_source', 'external' );
 
 		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );

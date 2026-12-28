@@ -36,6 +36,12 @@ foreach ( $provider_groups as $wcfa_provider_key => $wcfa_group_children ) :
 	if ( !empty( $child_field['dim_when'] ) ) {
 		echo ' data-wcfa-dim-when="' . esc_attr( $child_field['dim_when'] ) . '"';
 	}
+	if ( ! empty( $child_field['cloud_field'] ) ) {
+		echo ' data-wcfa-cloud-field="1"';
+	}
+	if ( ! empty( $child_field['hidden'] ) ) {
+		echo ' style="display: none"';
+	}
 	?>>
 	<?php
 	// A compact child renders the input alone: the label/description column is

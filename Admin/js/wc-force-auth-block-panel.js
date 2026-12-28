@@ -1835,6 +1835,10 @@
 		var t = data.i18n || {};
 		var base = data.values || {};
 		var foreign = data.externalSmtp || {};
+		var flow = data.planCheckout || {};
+		// A purchase attempt already happened: the credentials come from the
+		// plan, so the fields open and the link to the plans steps out.
+		var hasChosen = !! ( flow.chosen && flow.chosen.product_id );
 
 		var form = useState( {
 			delivery: base.delivery || 'php',
@@ -2020,7 +2024,7 @@
 							el( 'p', { className: 'wcfa-block-smtp__foreign-title' }, foreign.title || t.externalTitle || '' ),
 							el( 'p', { className: 'wcfa-block-smtp__foreign-text' }, foreign.text || t.externalText || '' )
 						),
-					isCloud &&
+					isCloud && ! hasChosen &&
 						el(
 							components.Button,
 							{
@@ -2037,7 +2041,7 @@
 							t.viewDetails || ''
 						)
 				),
-			isSmtp && ( ! foreignActive || isCloud ) &&
+			isSmtp && ( ! foreignActive || isCloud ) && hasChosen &&
 				el(
 					'div',
 					{ className: 'wcfa-block-smtp__form' },
