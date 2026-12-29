@@ -1673,7 +1673,7 @@ msgstr ""
 #: Includes/WcForceAuthSettings.php:675
 #: Includes/WcForceAuthSettings.php:691
 #: Includes/WcForceAuthSettings.php:707
-msgid "Premium shared IP"
+msgid "High inbox delivery"
 msgstr ""
 
 #: Includes/WcForceAuthSettings.php:676

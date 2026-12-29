@@ -1609,8 +1609,8 @@ msgstr "Setup instantâneo"
 
 #: Includes/WcForceAuthSettings.php:675 Includes/WcForceAuthSettings.php:691
 #: Includes/WcForceAuthSettings.php:707
-msgid "Premium shared IP"
-msgstr "IP compartilhado premium"
+msgid "High inbox delivery"
+msgstr "Alta entregabilidade na caixa de entrada"
 
 #: Includes/WcForceAuthSettings.php:676 Includes/WcForceAuthSettings.php:692
 #: Includes/WcForceAuthSettings.php:708
