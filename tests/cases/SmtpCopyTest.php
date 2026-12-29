@@ -240,4 +240,12 @@ class SmtpCopyTest extends WpTestCase {
 		$this->assertContains( 'redirect', $note, 'the footnote says the customer is redirected' );
 		$this->assertContains( 'form', $note, 'the footnote says the form comes first' );
 	}
+
+	public function test_the_plans_sub_warns_that_spam_is_not_allowed(): void {
+		$sub = strtolower( WcForceAuthSmtpCopy::plans_sub() );
+
+		$this->assertContains( 'dns manager', $sub, 'the header note still explains the dns step' );
+		$this->assertContains( 'spam', $sub, 'the header note warns about spam' );
+		$this->assertContains( 'not allowed', $sub, 'the warning says spam is not allowed' );
+	}
 }

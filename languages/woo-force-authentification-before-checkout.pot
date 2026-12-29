@@ -1739,7 +1739,7 @@ msgid "Every plan includes an authenticated domain with SPF, DKIM and DMARC, plu
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:127
-msgid "To finish the setup you need access to the DNS manager to confirm the domain."
+msgid "To finish the setup you need access to the DNS manager to confirm the domain — spam is not allowed."
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:128

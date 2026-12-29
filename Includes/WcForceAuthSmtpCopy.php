@@ -125,7 +125,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function plans_sub(): string {
-		return __( 'To finish the setup you need access to the DNS manager to confirm the domain.', 'woo-force-authentification-before-checkout' );
+		return __( 'To finish the setup you need access to the DNS manager to confirm the domain — spam is not allowed.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**

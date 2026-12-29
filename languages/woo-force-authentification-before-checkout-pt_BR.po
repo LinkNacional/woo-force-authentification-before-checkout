@@ -1672,8 +1672,8 @@ msgid "Every plan includes an authenticated domain with SPF, DKIM and DMARC, plu
 msgstr "Todos os planos incluem um domínio autenticado com SPF, DKIM e DMARC, além de relatórios de entrega."
 
 #: Includes/WcForceAuthSmtpCopy.php:127
-msgid "To finish the setup you need access to the DNS manager to confirm the domain."
-msgstr "Para concluir a configuração você precisa de acesso ao gerenciador de DNS para confirmar o domínio."
+msgid "To finish the setup you need access to the DNS manager to confirm the domain — spam is not allowed."
+msgstr "Para concluir a configuração você precisa de acesso ao gerenciador de DNS para confirmar o domínio — spam não é permitido."
 
 #: Includes/WcForceAuthSmtpCopy.php:137
 msgid "After filling in the form and clicking the button, you will be redirected to the Link Nacional checkout to finish the purchase."
