@@ -967,6 +967,46 @@
 	}
 
 	/**
+	 * Checks that the checkout destination answers before leaving the site.
+	 *
+	 * A broken certificate, a wrong host or an offline network makes the
+	 * browser block the redirect: probing first keeps the dialog open and shows
+	 * the reason instead of closing as if the purchase had been concluded.
+	 *
+	 * @param {string} url Destination of the form POST.
+	 * @return {Promise<boolean>} True when the destination can be reached.
+	 */
+	function probeRedirect( url ) {
+		if ( ! url || ! window.fetch ) {
+			return Promise.resolve( true );
+		}
+
+		return new Promise( function ( resolve ) {
+			var settled = false;
+
+			var finish = function ( ok ) {
+				if ( ! settled ) {
+					settled = true;
+					resolve( ok );
+				}
+			};
+
+			window.setTimeout( function () {
+				finish( true );
+			}, 15000 );
+
+			window
+				.fetch( url, { method: 'GET', mode: 'no-cors', cache: 'no-store', credentials: 'omit' } )
+				.then( function () {
+					finish( true );
+				} )
+				.catch( function () {
+					finish( false );
+				} );
+		} );
+	}
+
+	/**
 	 * One labelled input of the delivery form.
 	 *
 	 * @param {Object} props Component props.
@@ -1089,6 +1129,7 @@
 			return editor && editor.getCurrentPostId ? editor.getCurrentPostId() || 0 : 0;
 		}, [] );
 		var watchTimer = useRef( null );
+		var checkoutTab = useRef( null );
 		var watchContext = String( postId || '' );
 
 		var stepState = useState( 'identity' );
@@ -1266,21 +1307,36 @@
 
 				setAction( result.action || '' );
 
-				if ( props.onStarted ) {
-					props.onStarted( props.planId, {
-						firstname: String( firstName || '' ).trim(),
-						lastname: String( lastName || '' ).trim(),
-						email: email.trim(),
-						domain: result.domain || domain,
-						country: String( country || '' ).trim().toUpperCase(),
-					} );
-				}
+				// The destination is probed before the POST: a blocked cert or
+				// an offline host would otherwise close the dialog silently.
+				return probeRedirect( result.action || '' ).then( function ( reachable ) {
+					if ( ! reachable ) {
+						if ( checkoutTab.current && ! checkoutTab.current.closed ) {
+							checkoutTab.current.close();
+						}
 
-				submitToAction( {
-					action: result.action || '',
-					domain: result.domain || domain,
-					email: email.trim(),
-					token: result.token || '',
+						checkoutTab.current = null;
+						setError( t.errorRedirect || t.error || '' );
+
+						return;
+					}
+
+					if ( props.onStarted ) {
+						props.onStarted( props.planId, {
+							firstname: String( firstName || '' ).trim(),
+							lastname: String( lastName || '' ).trim(),
+							email: email.trim(),
+							domain: result.domain || domain,
+							country: String( country || '' ).trim().toUpperCase(),
+						} );
+					}
+
+					submitToAction( {
+						action: result.action || '',
+						domain: result.domain || domain,
+						email: email.trim(),
+						token: result.token || '',
+					} );
 				} );
 			} );
 		}
@@ -1548,7 +1604,7 @@
 								// The new tab is opened inside the click so the browser
 								// allows it; it receives the POST once the token is
 								// ready.
-								window.open( '', 'wcfaPlanCheckout' );
+								checkoutTab.current = window.open( '', 'wcfaPlanCheckout' );
 								finish();
 
 								watchRequest( flow, watchContext, true, function ( state ) {

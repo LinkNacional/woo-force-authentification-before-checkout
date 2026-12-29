@@ -436,6 +436,46 @@
 			});
 	}
 
+	/**
+	 * Checks that the checkout destination answers before leaving the site.
+	 *
+	 * A broken certificate, a wrong host or an offline network makes the
+	 * browser block the redirect: probing first keeps the dialog open and shows
+	 * the reason instead of closing as if the purchase had been concluded.
+	 *
+	 * @param {string} url Destination of the form POST.
+	 * @return {Promise<boolean>} True when the destination can be reached.
+	 */
+	function probeRedirect(url) {
+		if (!url || !window.fetch) {
+			return Promise.resolve(true);
+		}
+
+		return new Promise(function (resolve) {
+			var settled = false;
+
+			var finish = function (ok) {
+				if (!settled) {
+					settled = true;
+					resolve(ok);
+				}
+			};
+
+			window.setTimeout(function () {
+				finish(true);
+			}, 15000);
+
+			window
+				.fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
+				.then(function () {
+					finish(true);
+				})
+				.catch(function () {
+					finish(false);
+				});
+		});
+	}
+
 	function closeModal($modal) {
 		$modal.remove();
 		$('body').removeClass('wcfa-plan-modal-open');
@@ -618,6 +658,7 @@
 			lastName: String(cfg.lastName || ''),
 			country: String(cfg.country || '').toUpperCase(),
 			action: '',
+			tab: null,
 			busy: false,
 		};
 
@@ -791,6 +832,14 @@
 			});
 		}
 
+		function abandonTab() {
+			if (state.tab && !state.tab.closed) {
+				state.tab.close();
+			}
+
+			state.tab = null;
+		}
+
 		function submitToAction(payload) {
 			var form = document.createElement('form');
 			var fields = {
@@ -886,6 +935,7 @@
 				busy(false);
 
 				if (!response || !response.success) {
+					abandonTab();
 					fail(response && response.data && response.data.message ? response.data.message : i18n.error);
 					return;
 				}
@@ -894,11 +944,23 @@
 					state.domain = response.data.domain;
 				}
 
-				submitToAction({
-					action: (response.data && response.data.action) || '',
-					domain: (response.data && response.data.domain) || state.domain,
-					email: state.email,
-					token: (response.data && response.data.token) || '',
+				var action = (response.data && response.data.action) || '';
+
+				// The destination is probed before the POST: a blocked cert or
+				// an offline host would otherwise close the dialog silently.
+				probeRedirect(action).then(function (reachable) {
+					if (!reachable) {
+						abandonTab();
+						fail(i18n.errorRedirect || i18n.error);
+						return;
+					}
+
+					submitToAction({
+						action: action,
+						domain: (response.data && response.data.domain) || state.domain,
+						email: state.email,
+						token: (response.data && response.data.token) || '',
+					});
 				});
 			});
 		}
@@ -950,7 +1012,7 @@
 			// The new tab is opened inside the click so the browser does not
 			// treat it as a popup; it receives the form POST once the token
 			// is ready.
-			window.open('', 'wcfaPlanCheckout');
+			state.tab = window.open('', 'wcfaPlanCheckout');
 
 			validateEmail();
 		});

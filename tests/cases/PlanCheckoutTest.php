@@ -950,6 +950,21 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
 	}
 
+	public function test_the_checkout_redirect_is_guarded_before_leaving_the_site(): void {
+		$base     = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/';
+		$checkout = (string) file_get_contents( $base . 'Includes/WcForceAuthPlanCheckout.php' );
+		$admin    = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-admin-smtp.js' );
+		$block    = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertContains( "'errorRedirect'", $checkout, 'the unreachable environment message is translated' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( "mode: 'no-cors'", $js, $name . ' probes the destination before leaving the site' );
+			$this->assertContains( 'errorRedirect', $js, $name . ' warns when the environment cannot be reached' );
+			$this->assertContains( '.close()', $js, $name . ' closes the empty tab when the redirect fails' );
+		}
+	}
+
 	public function test_the_confirmation_values_sit_inside_a_card(): void {
 		$base  = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/';
 		$admin = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-admin-smtp.js' );

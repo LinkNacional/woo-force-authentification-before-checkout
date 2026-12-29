@@ -1176,6 +1176,9 @@ msgstr "Cancelar plano"
 msgid "Could not complete the request. Please try again."
 msgstr "Não foi possível concluir a solicitação. Tente novamente."
 
+msgid "We could not reach the secure Link Nacional environment. Check that this site has a valid HTTPS certificate and try again."
+msgstr "Não foi possível acessar o ambiente seguro da Link Nacional. Verifique se este site tem um certificado HTTPS válido e tente novamente."
+
 #: Includes/WcForceAuthRedirectSettings.php:115
 msgid "Pages"
 msgstr "Páginas"

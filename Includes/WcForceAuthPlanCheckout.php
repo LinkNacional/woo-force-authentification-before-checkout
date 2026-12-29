@@ -1443,6 +1443,7 @@ class WcForceAuthPlanCheckout {
 				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),
 				'errorCountry' => __( 'Select a valid country.', 'woo-force-authentification-before-checkout' ),
 				'error'        => __( 'Could not complete the request. Please try again.', 'woo-force-authentification-before-checkout' ),
+				'errorRedirect' => __( 'We could not reach the secure Link Nacional environment. Check that this site has a valid HTTPS certificate and try again.', 'woo-force-authentification-before-checkout' ),
 			),
 		);
 	}
