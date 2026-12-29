@@ -148,6 +148,8 @@
 	//    (used by the "Display" Show/Hide toggles). The input is NOT actually
 	//    disabled — a real `disabled` would drop its value from the POST.
 	$(function () {
+		var appliers = [];
+
 		$('[data-wcfa-controlled-by]').each(function () {
 			var $child = $(this);
 			var name = $child.attr('data-wcfa-controlled-by');
@@ -172,8 +174,16 @@
 			function apply() {
 				var value = currentValue();
 
+				// The controller may itself be hidden by another choice (the Cloud
+				// blocks hang off the SMTP source, which only exists under
+				// Authenticated SMTP). A hidden controller hides its dependents too,
+				// or they would show up under WordPress default just because the
+				// stored source is still "cloud".
+				var $controller = $parent.first().closest('.admin-layout-field-parent-flex');
+				var controllerHidden = $controller.length && !$controller.is(':visible');
+
 				if (typeof showWhen !== 'undefined') {
-					$child.toggle(value === showWhen);
+					$child.toggle(value === showWhen && !controllerHidden);
 				}
 				if (typeof dimWhen !== 'undefined') {
 					$child.toggleClass('wcfa-child--disabled', value === dimWhen);
@@ -185,7 +195,21 @@
 			}
 
 			$parent.on('change', apply);
+			appliers.push(apply);
 			apply();
+		});
+
+		// A controller toggled by another field (mail_delivery toggles the SMTP
+		// source) must re-run the dependents too, even when its own value did not
+		// change. Order matters: a parent applies before its dependents, so the
+		// second pass sees the controller already hidden.
+		$('#wcfa-settings-form').on('change', function () {
+			appliers.forEach(function (apply) {
+				apply();
+			});
+			appliers.forEach(function (apply) {
+				apply();
+			});
 		});
 	});
 })(jQuery);

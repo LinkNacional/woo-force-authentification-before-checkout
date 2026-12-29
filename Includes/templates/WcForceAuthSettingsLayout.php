@@ -89,6 +89,18 @@ foreach ($form_fields as $wcfa_field) {
                         $wcfa_field_show_when     = !empty($field['show_when']) ? (string) $field['show_when'] : '';
                         $wcfa_field_hidden        = '' !== $wcfa_field_controlled_by && '' !== $wcfa_field_show_when
                             && (string) get_option($wcfa_field_controlled_by, '') !== $wcfa_field_show_when;
+
+                        // The controller may itself be hidden by another choice (the
+                        // Cloud blocks hang off the SMTP source, which only exists
+                        // under Authenticated SMTP): the dependent block follows it
+                        // and stays hidden too, or it would show up under WordPress
+                        // default just because the stored source is still "cloud".
+                        if (!$wcfa_field_hidden && '' !== $wcfa_field_controlled_by && !empty($field_index[$wcfa_field_controlled_by])) {
+                            $wcfa_controller = $field_index[$wcfa_field_controlled_by];
+                            if (!empty($wcfa_controller['controlled_by']) && !empty($wcfa_controller['show_when'])) {
+                                $wcfa_field_hidden = (string) get_option($wcfa_controller['controlled_by'], '') !== (string) $wcfa_controller['show_when'];
+                            }
+                        }
                         ?>
                         <div class="admin-layout-field-parent-flex<?php echo !empty($field['hidden']) ? ' lkn-disabled-field' : ''; ?>"<?php
                             if ('' !== $wcfa_field_controlled_by && '' !== $wcfa_field_show_when) {
