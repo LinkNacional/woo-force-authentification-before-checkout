@@ -1671,6 +1671,10 @@ msgstr "Planos de Cloud SMTP"
 msgid "Every plan includes an authenticated domain with SPF, DKIM and DMARC, plus delivery reports."
 msgstr "Todos os planos incluem um domínio autenticado com SPF, DKIM e DMARC, além de relatórios de entrega."
 
+#: Includes/WcForceAuthSmtpCopy.php:127
+msgid "To finish the setup you need access to the DNS manager to confirm the domain."
+msgstr "Para concluir a configuração você precisa de acesso ao gerenciador de DNS para confirmar o domínio."
+
 #: Includes/WcForceAuthSmtpCopy.php:128
 msgid "Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan."
 msgstr "Os preços são definidos pelo checkout da Link Nacional. O plugin apenas envia o cliente ao plano escolhido."

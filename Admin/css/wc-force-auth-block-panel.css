@@ -318,6 +318,13 @@
 	color: #172b45;
 }
 
+.wcfa-block-smtp__plans-sub {
+	margin: 0 0 6px;
+	font-size: 12px;
+	font-weight: 500;
+	color: #172b45;
+}
+
 .wcfa-block-smtp__plans-desc {
 	margin: 0 0 12px;
 	font-size: 12px;

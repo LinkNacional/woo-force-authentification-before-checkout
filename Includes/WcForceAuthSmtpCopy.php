@@ -120,6 +120,15 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Header note of the plans card: the DNS step the customer has to confirm.
+	 *
+	 * @return string
+	 */
+	public static function plans_sub(): string {
+		return __( 'To finish the setup you need access to the DNS manager to confirm the domain.', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
 	 * Footnote under the plan cards.
 	 *
 	 * @return string
@@ -367,6 +376,7 @@ class WcForceAuthSmtpCopy {
 			'warning'       => self::warning_text(),
 			'plansTitle'    => self::plans_title(),
 			'plansDesc'     => self::plans_desc(),
+			'plansSub'      => self::plans_sub(),
 			'plansNote'     => self::plans_note(),
 			'choosePlan'    => self::choose_plan(),
 			'chosenPlan'    => self::chosen_plan(),

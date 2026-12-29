@@ -483,7 +483,8 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'type'        => 'html',
 				'id'          => $p . 'plans',
 				'block_title' => WcForceAuthSmtpCopy::plans_title(),
-				'block_sub_title' => WcForceAuthSmtpCopy::plans_desc(),
+				'block_sub_title' => WcForceAuthSmtpCopy::plans_sub(),
+				'block_sub_repeat' => true,
 				// The label column carries the same description the block header shows.
 				'description' => WcForceAuthSmtpCopy::plans_desc(),
 				// Buying a plan only makes sense once the store chose authenticated

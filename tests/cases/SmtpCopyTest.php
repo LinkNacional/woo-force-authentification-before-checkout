@@ -99,7 +99,9 @@ class SmtpCopyTest extends WpTestCase {
 		$block = $this->block_copy();
 
 		$this->assertSame( $admin['block_title'], $block['plansTitle'], 'the plans heading is the same' );
-		$this->assertSame( $admin['block_sub_title'], $block['plansDesc'], 'the plans explanation is the same' );
+		$this->assertSame( $admin['block_sub_title'], $block['plansSub'], 'the plans dns note is the same' );
+		$this->assertSame( WcForceAuthSmtpCopy::plans_sub(), (string) $admin['block_sub_title'], 'the plans header carries the dns note' );
+		$this->assertSame( WcForceAuthSmtpCopy::plans_desc(), $block['plansDesc'], 'the plans explanation stays the same' );
 	}
 
 	public function test_password_and_test_copy_read_the_same_source(): void {
@@ -213,6 +215,11 @@ class SmtpCopyTest extends WpTestCase {
 			1,
 			substr_count( $html, WcForceAuthSmtpCopy::plans_desc() ),
 			'the shared plans explanation appears once on the screen'
+		);
+		$this->assertSame(
+			1,
+			substr_count( $html, WcForceAuthSmtpCopy::plans_sub() ),
+			'the plans card header carries the dns note'
 		);
 	}
 

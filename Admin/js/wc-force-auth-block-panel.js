@@ -1701,6 +1701,7 @@
 			'div',
 			{ className: 'wcfa-block-smtp__plans', ref: rootRef },
 			el( 'p', { className: 'wcfa-block-smtp__plans-title' }, t.plansTitle ),
+			el( 'p', { className: 'wcfa-block-smtp__plans-sub' }, t.plansSub || '' ),
 			el( 'p', { className: 'wcfa-block-smtp__plans-desc' }, t.plansDesc ),
 			chosen &&
 				el(
