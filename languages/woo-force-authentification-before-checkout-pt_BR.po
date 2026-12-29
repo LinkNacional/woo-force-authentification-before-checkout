@@ -1728,8 +1728,8 @@ msgid "External SMTP"
 msgstr "SMTP externo"
 
 #: Includes/WcForceAuthSmtpCopy.php:281
-msgid "Keep the SMTP plugin already configured on this site."
-msgstr "Mantém o plugin de SMTP já configurado neste site."
+msgid "Keep the plugin already configured on this site."
+msgstr "Mantém o plugin já configurado neste site."
 
 #: Includes/WcForceAuthSmtpCopy.php:290
 msgid "Cloud SMTP"

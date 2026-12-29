@@ -1795,7 +1795,7 @@ msgid "External SMTP"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:281
-msgid "Keep the SMTP plugin already configured on this site."
+msgid "Keep the plugin already configured on this site."
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:290

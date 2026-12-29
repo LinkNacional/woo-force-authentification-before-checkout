@@ -278,7 +278,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function external_source_desc(): string {
-		return __( 'Keep the SMTP plugin already configured on this site.', 'woo-force-authentification-before-checkout' );
+		return __( 'Keep the plugin already configured on this site.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
