@@ -1079,7 +1079,7 @@ msgid "E-mail"
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:1397
-msgid "Use my WordPress data"
+msgid "Clear fields"
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:1398
@@ -1108,10 +1108,6 @@ msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:1404
 msgid "Only the root host, for example www.site.com.br."
-msgstr ""
-
-#: Includes/WcForceAuthPlanCheckout.php:1406
-msgid "Use this site"
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:1407

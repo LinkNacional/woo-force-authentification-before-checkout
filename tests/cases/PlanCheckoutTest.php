@@ -233,23 +233,29 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertFalse( is_array( get_option( WcForceAuthPlanCheckout::token_option( 'block' ) ) ), 'the block token is not written by the store flow' );
 	}
 
-	public function test_the_name_fields_start_empty_and_a_breadcrumb_shows_the_steps(): void {
+	public function test_the_fields_start_with_the_wordpress_data_and_the_buttons_clear_the_step(): void {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 		$checkout = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Includes/WcForceAuthPlanCheckout.php' );
 		$css_admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
 		$css_block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
 
-		// The fields open empty even when the logged-in user has a name.
-		$this->assertMatches( "/firstName:\s*''/", $admin, 'the admin first name starts empty' );
-		$this->assertMatches( "/lastName:\s*''/", $admin, 'the admin last name starts empty' );
-		$this->assertMatches( "/useState\(\s*''\s*\)/", $block, 'the block identity fields start empty' );
-		$this->assertFalse( (bool) preg_match( "/useState\(\s*String\(\s*flow\.firstName/", $block ), 'the block first name is not prefilled' );
-		$this->assertFalse( (bool) preg_match( "/useState\(\s*String\(\s*flow\.lastName/", $block ), 'the block last name is not prefilled' );
+		// The fields open filled with the logged-in user data and the site host.
+		$this->assertMatches( "/firstName:\s*String\(cfg\.firstName/", $admin, 'the admin first name starts with the WordPress name' );
+		$this->assertMatches( "/lastName:\s*String\(cfg\.lastName/", $admin, 'the admin last name starts with the WordPress name' );
+		$this->assertMatches( "/email:\s*\(stored && stored\.email\) \\|\\| String\(cfg\.userEmail/", $admin, 'the admin e-mail starts with the WordPress e-mail' );
+		$this->assertMatches( "/domain:\s*\(stored && stored\.domain\) \\|\\| normalizeDomain\(cfg\.siteDomain/", $admin, 'the admin domain starts with the site host' );
+		$this->assertMatches( "/useState\(\s*String\(\s*flow\.firstName/", $block, 'the block first name starts with the WordPress name' );
+		$this->assertMatches( "/useState\(\s*String\(\s*flow\.lastName/", $block, 'the block last name starts with the WordPress name' );
+		$this->assertMatches( "/useState\(\s*String\(\s*flow\.userEmail/", $block, 'the block e-mail starts with the WordPress e-mail' );
+		$this->assertMatches( "/useState\(\s*normalizeDomain\(\s*flow\.siteDomain/", $block, 'the block domain starts with the site host' );
 
-		// The prefill button still carries the WordPress data.
-		$this->assertContains( 'cfg.firstName', $admin, 'the admin prefill button still reads the WordPress name' );
-		$this->assertContains( 'flow.firstName', $block, 'the block prefill button still reads the WordPress name' );
+		// The button of each step clears that step instead of asking for the data.
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'clear-identity', $js, $name . ' draws the button that clears the identity fields' );
+			$this->assertContains( 'clear-domain', $js, $name . ' draws the button that clears the domain field' );
+			$this->assertContains( 'clearFields', $js, $name . ' reads the clear label from the provider' );
+		}
 
 		// Breadcrumb on both surfaces.
 		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
@@ -910,15 +916,15 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertNotEmpty( $plan['userEmail'] ?? '', 'the block flow receives the user e-mail' );
 	}
 
-	public function test_both_dialogs_offer_the_prefill_buttons(): void {
+	public function test_both_dialogs_offer_the_clear_buttons(): void {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 
 		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
 			$this->assertContains( 'siteDomain', $js, $name . ' reads the current site host' );
 			$this->assertContains( 'userEmail', $js, $name . ' reads the logged-in user e-mail' );
-			$this->assertContains( 'useSite', $js, $name . ' draws the use-this-site button' );
-			$this->assertContains( 'useLogin', $js, $name . ' draws the use-wordpress-data button' );
+			$this->assertContains( 'clear-domain', $js, $name . ' draws the button that clears the domain' );
+			$this->assertContains( 'clear-identity', $js, $name . ' draws the button that clears the identity' );
 		}
 	}
 
@@ -942,31 +948,30 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
 	}
 
-	public function test_the_prefill_button_sits_below_the_fields_and_steps_slide(): void {
+	public function test_the_clear_button_sits_below_the_fields_and_steps_slide(): void {
 		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
 		$css_admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-admin-settings.css' );
 		$css_block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
 
-		// Admin: the use-login button is rendered after the e-mail input, not above the fields.
-		$admin_identity_start = (string) strpos( $admin, "step === 'identity'" );
-		$admin_block          = (string) substr( $admin, (int) strpos( $admin, "if (step === 'identity')" ), 1400 );
+		// Admin: the clear-identity button is rendered after the e-mail input, not above the fields.
+		$admin_block = (string) substr( $admin, (int) strpos( $admin, "if (step === 'identity')" ), 1400 );
 
 		$this->assertTrue(
-			false !== strpos( $admin_block, 'use-login' ) && strpos( $admin_block, 'data-field="email"' ) < strpos( $admin_block, 'use-login' ),
-			'the admin prefill button comes after the identity inputs'
+			false !== strpos( $admin_block, 'clear-identity' ) && strpos( $admin_block, 'data-field="email"' ) < strpos( $admin_block, 'clear-identity' ),
+			'the admin clear button comes after the identity inputs'
 		);
 		$this->assertTrue(
-			strpos( $admin_block, 'data-field="lastname"' ) < strpos( $admin_block, 'use-login' ),
-			'the admin prefill button is below the last name input'
+			strpos( $admin_block, 'data-field="lastname"' ) < strpos( $admin_block, 'clear-identity' ),
+			'the admin clear button is below the last name input'
 		);
 
-		// Block: the use-login push happens after the e-mail input push.
+		// Block: the clear-identity push happens after the e-mail input push.
 		$block_identity = (string) substr( $block, (int) strpos( $block, 'var fields = [];' ), 2600 );
 
 		$this->assertTrue(
-			false !== strpos( $block_identity, 'use-login' ) && strpos( $block_identity, "'data-field': 'email'" ) < strpos( $block_identity, 'use-login' ),
-			'the block prefill button comes after the identity inputs'
+			false !== strpos( $block_identity, 'clear-identity' ) && strpos( $block_identity, "'data-field': 'email'" ) < strpos( $block_identity, 'clear-identity' ),
+			'the block clear button comes after the identity inputs'
 		);
 
 		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {

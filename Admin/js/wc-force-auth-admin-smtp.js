@@ -518,9 +518,6 @@
 	}
 
 	function stepMarkup(step, i18n, cfg, state) {
-		var userEmail = cfg.userEmail || '';
-		var hasLogin = userEmail || cfg.firstName || cfg.lastName;
-
 		if (step === 'identity') {
 			return (
 				'<label class="wcfa-plan-modal__label">' + i18n.labelFirstName + '</label>' +
@@ -529,7 +526,7 @@
 				'<input type="text" class="wcfa-plan-modal__input" data-field="lastname" placeholder="' + i18n.lastNamePlaceholder + '" />' +
 				'<label class="wcfa-plan-modal__label">' + i18n.labelEmail + '</label>' +
 				'<input type="email" class="wcfa-plan-modal__input" data-field="email" placeholder="' + i18n.emailPlaceholder + '" />' +
-				(hasLogin ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-login">' + i18n.useLogin + '</button>' : '')
+				'<button type="button" class="wcfa-plan-modal__prefill" data-action="clear-identity">' + i18n.clearFields + '</button>'
 			);
 		}
 
@@ -541,10 +538,9 @@
 		}
 
 		if (step === 'domain') {
-			var site = cfg.siteDomain || '';
 			return (
 				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />' +
-				(site ? '<button type="button" class="wcfa-plan-modal__prefill" data-action="use-site">' + i18n.useSite + '</button>' : '')
+				'<button type="button" class="wcfa-plan-modal__prefill" data-action="clear-domain">' + i18n.clearFields + '</button>'
 			);
 		}
 
@@ -580,10 +576,10 @@
 			step: reopen ? 'link' : 'identity',
 			productId: String($(this).data('plan-id') || (stored && stored.productId) || ''),
 			planName: String($(this).data('plan-name') || (stored && stored.planName) || ''),
-			domain: (stored && stored.domain) || '',
-			email: (stored && stored.email) || '',
-			firstName: '',
-			lastName: '',
+			domain: (stored && stored.domain) || normalizeDomain(cfg.siteDomain || ''),
+			email: (stored && stored.email) || String(cfg.userEmail || ''),
+			firstName: String(cfg.firstName || ''),
+			lastName: String(cfg.lastName || ''),
 			country: String(cfg.country || '').toUpperCase(),
 			action: '',
 			busy: false,
@@ -850,16 +846,16 @@
 			closeModal($modal);
 		});
 
-		$modal.on('click', '[data-action="use-login"]', function () {
-			state.firstName = String(cfg.firstName || '');
-			state.lastName = String(cfg.lastName || '');
-			state.email = String(cfg.userEmail || '');
+		$modal.on('click', '[data-action="clear-identity"]', function () {
+			state.firstName = '';
+			state.lastName = '';
+			state.email = '';
 			render();
 		});
 
-		$modal.on('click', '[data-action="use-site"]', function () {
-			state.domain = normalizeDomain(cfg.siteDomain || '');
-			$modal.find('[data-field="domain"]').val(state.domain).trigger('focus');
+		$modal.on('click', '[data-action="clear-domain"]', function () {
+			state.domain = '';
+			$modal.find('[data-field="domain"]').val('').trigger('focus');
 		});
 
 		$modal.on('click', '[data-action="accept"]', function () {

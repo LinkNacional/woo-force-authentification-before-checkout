@@ -1035,8 +1035,8 @@ msgid "E-mail"
 msgstr "E-mail"
 
 #: Includes/WcForceAuthPlanCheckout.php:1397
-msgid "Use my WordPress data"
-msgstr "Usar meus dados do WordPress"
+msgid "Clear fields"
+msgstr "Limpar campos"
 
 #: Includes/WcForceAuthPlanCheckout.php:1398
 msgid "Inform your e-mail"
@@ -1065,10 +1065,6 @@ msgstr "Informe o domínio que será autenticado"
 #: Includes/WcForceAuthPlanCheckout.php:1404
 msgid "Only the root host, for example www.site.com.br."
 msgstr "Apenas o host raiz, por exemplo www.site.com.br."
-
-#: Includes/WcForceAuthPlanCheckout.php:1406
-msgid "Use this site"
-msgstr "Usar este site"
 
 #: Includes/WcForceAuthPlanCheckout.php:1407
 msgid "Inform your country"

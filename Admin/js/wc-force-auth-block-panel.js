@@ -1060,7 +1060,7 @@
 		var step = stepState[ 0 ];
 		var setStep = stepState[ 1 ];
 
-		var domainState = useState( '' );
+		var domainState = useState( normalizeDomain( flow.siteDomain || '' ) );
 		var domain = domainState[ 0 ];
 		var setDomain = domainState[ 1 ];
 
@@ -1068,11 +1068,11 @@
 		var email = emailState[ 0 ];
 		var setEmail = emailState[ 1 ];
 
-		var firstNameState = useState( '' );
+		var firstNameState = useState( String( flow.firstName || '' ) );
 		var firstName = firstNameState[ 0 ];
 		var setFirstName = firstNameState[ 1 ];
 
-		var lastNameState = useState( '' );
+		var lastNameState = useState( String( flow.lastName || '' ) );
 		var lastName = lastNameState[ 0 ];
 		var setLastName = lastNameState[ 1 ];
 
@@ -1338,8 +1338,6 @@
 		var fields = [];
 
 		if ( 'identity' === step ) {
-			var hasLogin = flow.userEmail || flow.firstName || flow.lastName;
-
 			fields.push(
 				el( 'label', { key: 'first-label', className: 'wcfa-plan-modal__label' }, t.labelFirstName ),
 				el( 'input', {
@@ -1379,24 +1377,22 @@
 				} )
 			);
 
-			if ( hasLogin ) {
-				fields.push(
-					el(
-						'button',
-						{
-							key: 'use-login',
-							type: 'button',
-							className: 'wcfa-plan-modal__prefill',
-							onClick: function () {
-								setFirstName( String( flow.firstName || '' ) );
-								setLastName( String( flow.lastName || '' ) );
-								setEmail( String( flow.userEmail || '' ) );
-							},
+			fields.push(
+				el(
+					'button',
+					{
+						key: 'clear-identity',
+						type: 'button',
+						className: 'wcfa-plan-modal__prefill',
+						onClick: function () {
+							setFirstName( '' );
+							setLastName( '' );
+							setEmail( '' );
 						},
-						t.useLogin
-					)
-				);
-			}
+					},
+					t.clearFields
+				)
+			);
 		} else if ( 'confirm' === step ) {
 			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmQuestion ) );
 			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-email' }, email ) );
@@ -1415,22 +1411,20 @@
 				} )
 			);
 
-			if ( flow.siteDomain ) {
-				fields.push(
-					el(
-						'button',
-						{
-							key: 'use-site',
-							type: 'button',
-							className: 'wcfa-plan-modal__prefill',
-							onClick: function () {
-								setDomain( normalizeDomain( flow.siteDomain ) );
-							},
+			fields.push(
+				el(
+					'button',
+					{
+						key: 'clear-domain',
+						type: 'button',
+						className: 'wcfa-plan-modal__prefill',
+						onClick: function () {
+							setDomain( '' );
 						},
-						t.useSite
-					)
-				);
-			}
+					},
+					t.clearFields
+				)
+			);
 		} else if ( 'country' === step ) {
 			fields.push( el( 'label', { key: 'country-label', className: 'wcfa-plan-modal__label' }, t.labelCountry ) );
 			fields.push(
