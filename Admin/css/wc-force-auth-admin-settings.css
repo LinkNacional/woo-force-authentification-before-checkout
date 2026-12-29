@@ -1791,6 +1791,73 @@ select.wcfa-plan-modal__input {
     color: #172B45;
 }
 
+.wcfa-plan-modal__card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    background: #F8FAFC;
+}
+
+.wcfa-plan-modal__card-body {
+    min-width: 0;
+}
+
+.wcfa-plan-modal__card-label {
+    display: block;
+    margin: 0 0 3px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #64748B;
+}
+
+.wcfa-plan-modal__card-value {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: #172B45;
+    word-break: break-all;
+}
+
+.wcfa-plan-modal__card-action {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    background: #fff;
+    color: #0368BC;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.wcfa-plan-modal__card-action:hover,
+.wcfa-plan-modal__card-action:focus {
+    border-color: #0368BC;
+    background: #EAF3FB;
+    color: #0368BC;
+}
+
+.wcfa-plan-modal__actions .wcfa-plan-modal__cancel {
+    margin-right: auto;
+    border-color: transparent;
+    background: transparent;
+    color: #64748B;
+}
+
+.wcfa-plan-modal__actions .wcfa-plan-modal__cancel:hover,
+.wcfa-plan-modal__actions .wcfa-plan-modal__cancel:focus {
+    color: #172B45;
+}
+
 .wcfa-plan-modal__value {
     margin: 0 0 10px;
     font-size: 15px;

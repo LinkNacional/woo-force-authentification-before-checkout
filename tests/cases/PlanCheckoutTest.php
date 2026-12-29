@@ -950,6 +950,27 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
 	}
 
+	public function test_the_confirmation_values_sit_inside_a_card(): void {
+		$base  = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/';
+		$admin = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-block-panel.js' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'wcfa-plan-modal__card', $js, $name . ' wraps the value in a card' );
+			$this->assertContains( 'wcfa-plan-modal__card-label', $js, $name . ' labels the value inside the card' );
+			$this->assertContains( 'wcfa-plan-modal__card-action', $js, $name . ' styles the edit action inside the card' );
+		}
+
+		foreach ( array( 'admin' => 'Admin/css/wc-force-auth-admin-settings.css', 'block' => 'Admin/css/wc-force-auth-block-panel.css' ) as $name => $css ) {
+			$source = (string) file_get_contents( $base . $css );
+
+			$this->assertMatches( '/\.wcfa-plan-modal__card\s*\{[^}]*border:\s*1px solid/', $source, $name . ' draws a border around the card' );
+			$this->assertMatches( '/\.wcfa-plan-modal__card\s*\{[^}]*border-radius:/', $source, $name . ' rounds the card corners' );
+			$this->assertMatches( '/\.wcfa-plan-modal__card-label\s*\{[^}]*text-transform:\s*uppercase/', $source, $name . ' sets the small caps label of the card' );
+			$this->assertMatches( '/\.wcfa-plan-modal__actions[^}]*margin-right:\s*auto|wcfa-plan-modal__cancel[^}]*margin-right:\s*auto/', $source, $name . ' pushes the cancel button away from the primary actions' );
+		}
+	}
+
 	public function test_the_domain_is_locked_until_the_edit_is_confirmed(): void {
 		$base     = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/';
 		$checkout = (string) file_get_contents( $base . 'Includes/WcForceAuthPlanCheckout.php' );

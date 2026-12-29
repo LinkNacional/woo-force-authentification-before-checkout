@@ -518,6 +518,18 @@
 		);
 	}
 
+	function cardMarkup(label, value, action) {
+		return (
+			'<div class="wcfa-plan-modal__card">' +
+				'<div class="wcfa-plan-modal__card-body">' +
+					(!label ? '' : '<span class="wcfa-plan-modal__card-label">' + escapeHtml(label) + '</span>') +
+					value +
+				'</div>' +
+				(action || '') +
+			'</div>'
+		);
+	}
+
 	function stepMarkup(step, i18n, cfg, state) {
 		if (step === 'identity') {
 			return (
@@ -534,34 +546,36 @@
 		if (step === 'confirm') {
 			return (
 				'<p class="wcfa-plan-modal__question">' + i18n.confirmQuestion + '</p>' +
-				'<p class="wcfa-plan-modal__value" data-field="confirm-email"></p>'
+				cardMarkup(i18n.labelEmail, '<span class="wcfa-plan-modal__card-value" data-field="confirm-email"></span>')
 			);
 		}
 
 		if (step === 'domain') {
 			if (state.domainMode === 'edit') {
 				return (
+					'<label class="wcfa-plan-modal__label">' + i18n.labelDomain + '</label>' +
 					'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />'
 				);
 			}
 
 			if (state.domainMode === 'confirm') {
 				return (
-					'<p class="wcfa-plan-modal__value" data-field="domain-value"></p>' +
+					cardMarkup(i18n.labelDomain, '<span class="wcfa-plan-modal__card-value" data-field="domain-value"></span>') +
 					'<p class="wcfa-plan-modal__question" data-field="confirm-edit-domain">' + i18n.confirmEditDomainQuestion + '</p>'
 				);
 			}
 
-			return (
-				'<p class="wcfa-plan-modal__value" data-field="domain-value"></p>' +
-				'<button type="button" class="wcfa-plan-modal__prefill" data-action="edit-domain">' + i18n.editDomain + '</button>'
+			return cardMarkup(
+				i18n.labelDomain,
+				'<span class="wcfa-plan-modal__card-value" data-field="domain-value"></span>',
+				'<button type="button" class="wcfa-plan-modal__card-action" data-action="edit-domain">' + i18n.editDomain + '</button>'
 			);
 		}
 
 		if (step === 'domainConfirm') {
 			return (
 				'<p class="wcfa-plan-modal__question">' + i18n.confirmDomainQuestion + '</p>' +
-				'<p class="wcfa-plan-modal__value" data-field="confirm-domain"></p>'
+				cardMarkup(i18n.labelDomain, '<span class="wcfa-plan-modal__card-value" data-field="confirm-domain"></span>')
 			);
 		}
 
@@ -729,7 +743,7 @@
 			}
 
 			if (state.step !== 'link') {
-				$actions.append('<button type="button" class="button" data-action="cancel">' + (i18n.cancel || '') + '</button>');
+				$actions.append('<button type="button" class="button wcfa-plan-modal__cancel" data-action="cancel">' + (i18n.cancel || '') + '</button>');
 			}
 
 			if (state.step === 'domain' || state.step === 'domainConfirm' || state.step === 'country' || state.step === 'link') {

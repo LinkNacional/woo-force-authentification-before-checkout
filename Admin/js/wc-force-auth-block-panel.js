@@ -1043,6 +1043,41 @@
 	 * @param {string}   props.planName Plan name shown in the final summary.
 	 * @return {Element} The dialog.
 	 */
+	/**
+	 * A labelled, read only value inside the modal card.
+	 *
+	 * @param {string}   key         React key.
+	 * @param {string}   label       Small caps label of the card.
+	 * @param {string}   value       Value shown to the customer.
+	 * @param {string}   field       data-field hook.
+	 * @param {Function} action      Optional handler for the edit button.
+	 * @param {string}   actionLabel Optional label of the edit button.
+	 * @return {Element} The card.
+	 */
+	function cardField( key, label, value, field, action, actionLabel ) {
+		return el(
+			'div',
+			{ key: 'card-' + key, className: 'wcfa-plan-modal__card' },
+			el(
+				'div',
+				{ className: 'wcfa-plan-modal__card-body' },
+				el( 'span', { className: 'wcfa-plan-modal__card-label' }, label ),
+				el( 'span', { className: 'wcfa-plan-modal__card-value', 'data-field': field }, value )
+			),
+			action && el(
+				'button',
+				{
+					key: 'edit-domain',
+					type: 'button',
+					className: 'wcfa-plan-modal__card-action',
+					'data-action': 'edit-domain',
+					onClick: action,
+				},
+				actionLabel || ''
+			)
+		);
+	}
+
 	function PlanCheckoutModal( props ) {
 		var data = delivery();
 		var flow = data.planCheckout || {};
@@ -1401,9 +1436,10 @@
 			);
 		} else if ( 'confirm' === step ) {
 			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmQuestion ) );
-			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-email' }, email ) );
+			fields.push( cardField( 'confirm-email', t.labelEmail, email, 'confirm-email' ) );
 		} else if ( 'domain' === step ) {
 			if ( 'edit' === domainMode ) {
+				fields.push( el( 'label', { key: 'domain-label', className: 'wcfa-plan-modal__label' }, t.labelDomain ) );
 				fields.push(
 					el( 'input', {
 						key: 'domain',
@@ -1417,104 +1453,21 @@
 						},
 					} )
 				);
+			} else if ( 'confirm' === domainMode ) {
+				fields.push( cardField( 'domain-value', t.labelDomain, domain, 'domain-value' ) );
+				fields.push(
+					el( 'p', { key: 'confirm-edit-domain', className: 'wcfa-plan-modal__question', 'data-field': 'confirm-edit-domain' }, t.confirmEditDomainQuestion )
+				);
 			} else {
 				fields.push(
-					el( 'p', { key: 'domain-value', className: 'wcfa-plan-modal__value', 'data-field': 'domain-value' }, domain )
+					cardField( 'domain-value', t.labelDomain, domain, 'domain-value', function () {
+						setDomainMode( 'confirm' );
+					}, t.editDomain )
 				);
-
-				if ( 'confirm' === domainMode ) {
-					fields.push(
-						el( 'p', { key: 'confirm-edit-domain', className: 'wcfa-plan-modal__question', 'data-field': 'confirm-edit-domain' }, t.confirmEditDomainQuestion )
-					);
-				} else {
-					fields.push(
-						el(
-							'button',
-							{
-								key: 'edit-domain',
-								type: 'button',
-								className: 'wcfa-plan-modal__prefill',
-								'data-action': 'edit-domain',
-								onClick: function () {
-									setDomainMode( 'confirm' );
-								},
-							},
-							t.editDomain
-						)
-					);
-				}
 			}
-		} else if ( 'domain' === step && 'confirm' === domainMode ) {
-			actions.push(
-				el(
-					'button',
-					{
-						key: 'cancel-edit-domain',
-						type: 'button',
-						className: 'button',
-						disabled: busy,
-						onClick: function () {
-							setDomainMode( 'locked' );
-						},
-					},
-					t.confirmEditDomainNo
-				),
-				el(
-					'button',
-					{
-						key: 'accept-edit-domain',
-						type: 'button',
-						className: 'button button-primary',
-						disabled: busy,
-						onClick: function () {
-							setDomainMode( 'edit' );
-						},
-					},
-					t.confirmEditDomainYes
-				)
-			);
-		} else if ( 'domain' === step && 'edit' === domainMode ) {
-			actions.push(
-				el(
-					'button',
-					{
-						key: 'cancel-edit-domain',
-						type: 'button',
-						className: 'button',
-						disabled: busy,
-						onClick: function () {
-							setDomainMode( 'locked' );
-						},
-					},
-					t.cancel
-				),
-				el(
-					'button',
-					{
-						key: 'confirm-domain-edit',
-						type: 'button',
-						className: 'button button-primary',
-						disabled: busy,
-						onClick: function () {
-							var edited = normalizeDomain( domain );
-
-							if ( ! edited ) {
-								setError( t.errorDomain || '' );
-
-								return;
-							}
-
-							setDomain( edited );
-							setDomainMode( 'locked' );
-							setStep( 'domainConfirm' );
-						},
-					},
-					t.confirmEditDomainSave
-				)
-			);
 		} else if ( 'domainConfirm' === step ) {
 			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmDomainQuestion ) );
-			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-domain' }, domain ) );
+			fields.push( cardField( 'confirm-domain', t.labelDomain, domain, 'confirm-domain' ) );
 		} else if ( 'country' === step ) {
 			fields.push( el( 'label', { key: 'country-label', className: 'wcfa-plan-modal__label' }, t.labelCountry ) );
 			fields.push(
@@ -1669,6 +1622,74 @@
 					t.confirmYes
 				)
 			);
+		} else if ( 'domain' === step && 'confirm' === domainMode ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'cancel-edit-domain',
+						type: 'button',
+						className: 'button',
+						disabled: busy,
+						onClick: function () {
+							setDomainMode( 'locked' );
+						},
+					},
+					t.confirmEditDomainNo
+				),
+				el(
+					'button',
+					{
+						key: 'accept-edit-domain',
+						type: 'button',
+						className: 'button button-primary',
+						disabled: busy,
+						onClick: function () {
+							setDomainMode( 'edit' );
+						},
+					},
+					t.confirmEditDomainYes
+				)
+			);
+		} else if ( 'domain' === step && 'edit' === domainMode ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'cancel-edit-domain',
+						type: 'button',
+						className: 'button',
+						disabled: busy,
+						onClick: function () {
+							setDomainMode( 'locked' );
+						},
+					},
+					t.cancel
+				),
+				el(
+					'button',
+					{
+						key: 'confirm-domain-edit',
+						type: 'button',
+						className: 'button button-primary',
+						disabled: busy,
+						onClick: function () {
+							var edited = normalizeDomain( domain );
+
+							if ( ! edited ) {
+								setError( t.errorDomain || '' );
+
+								return;
+							}
+
+							setDomain( edited );
+							setDomainMode( 'locked' );
+							setStep( 'domainConfirm' );
+						},
+					},
+					t.confirmEditDomainSave
+				)
+			);
 		} else if ( 'domainConfirm' === step ) {
 			actions.push(
 				el(
@@ -1706,7 +1727,7 @@
 						{
 							key: 'cancel',
 							type: 'button',
-							className: 'button',
+							className: 'button wcfa-plan-modal__cancel',
 							onClick: props.onClose,
 						},
 						t.cancel
