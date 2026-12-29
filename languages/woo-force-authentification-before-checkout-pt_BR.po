@@ -1736,8 +1736,8 @@ msgid "Cloud SMTP"
 msgstr "Cloud SMTP"
 
 #: Includes/WcForceAuthSmtpCopy.php:299
-msgid "Buy a plan with an authenticated domain and validated delivery."
-msgstr "Contrate um plano com domínio autenticado e entrega validada."
+msgid "Use a professional SMTP plan with authentication."
+msgstr "Use um plano de SMTP profissional com autenticação."
 
 #: Includes/WcForceAuthSmtpCopy.php:308
 msgid "Another SMTP plugin is active"

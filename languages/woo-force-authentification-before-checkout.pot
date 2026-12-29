@@ -1803,7 +1803,7 @@ msgid "Cloud SMTP"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:299
-msgid "Buy a plan with an authenticated domain and validated delivery."
+msgid "Use a professional SMTP plan with authentication."
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:308

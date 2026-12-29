@@ -296,7 +296,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function cloud_source_desc(): string {
-		return __( 'Buy a plan with an authenticated domain and validated delivery.', 'woo-force-authentification-before-checkout' );
+		return __( 'Use a professional SMTP plan with authentication.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
