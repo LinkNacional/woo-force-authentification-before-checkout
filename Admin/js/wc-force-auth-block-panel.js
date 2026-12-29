@@ -1060,7 +1060,12 @@
 		var step = stepState[ 0 ];
 		var setStep = stepState[ 1 ];
 
-		var domainState = useState( normalizeDomain( flow.siteDomain || '' ) );
+		var initialDomain = normalizeDomain( flow.siteDomain || '' );
+		var domainModeState = useState( initialDomain ? 'locked' : 'edit' );
+		var domainMode = domainModeState[ 0 ];
+		var setDomainMode = domainModeState[ 1 ];
+
+		var domainState = useState( initialDomain );
 		var domain = domainState[ 0 ];
 		var setDomain = domainState[ 1 ];
 
@@ -1268,7 +1273,7 @@
 			}
 
 			if ( 'domain' === step ) {
-				var clean = normalizeDomain( domain );
+				var clean = 'edit' === domainMode ? normalizeDomain( domain ) : domain;
 
 				if ( ! clean ) {
 					setError( t.errorDomain || '' );
@@ -1398,18 +1403,114 @@
 			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmQuestion ) );
 			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-email' }, email ) );
 		} else if ( 'domain' === step ) {
-			fields.push(
-				el( 'input', {
-					key: 'domain',
-					type: 'text',
-					className: 'wcfa-plan-modal__input',
-					'data-field': 'domain',
-					placeholder: t.domainPlaceholder,
-					value: domain,
-					onChange: function ( event ) {
-						setDomain( event.target.value );
+			if ( 'edit' === domainMode ) {
+				fields.push(
+					el( 'input', {
+						key: 'domain',
+						type: 'text',
+						className: 'wcfa-plan-modal__input',
+						'data-field': 'domain',
+						placeholder: t.domainPlaceholder,
+						value: domain,
+						onChange: function ( event ) {
+							setDomain( event.target.value );
+						},
+					} )
+				);
+			} else {
+				fields.push(
+					el( 'p', { key: 'domain-value', className: 'wcfa-plan-modal__value', 'data-field': 'domain-value' }, domain )
+				);
+
+				if ( 'confirm' === domainMode ) {
+					fields.push(
+						el( 'p', { key: 'confirm-edit-domain', className: 'wcfa-plan-modal__question', 'data-field': 'confirm-edit-domain' }, t.confirmEditDomainQuestion )
+					);
+				} else {
+					fields.push(
+						el(
+							'button',
+							{
+								key: 'edit-domain',
+								type: 'button',
+								className: 'wcfa-plan-modal__prefill',
+								'data-action': 'edit-domain',
+								onClick: function () {
+									setDomainMode( 'confirm' );
+								},
+							},
+							t.editDomain
+						)
+					);
+				}
+			}
+		} else if ( 'domain' === step && 'confirm' === domainMode ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'cancel-edit-domain',
+						type: 'button',
+						className: 'button',
+						disabled: busy,
+						onClick: function () {
+							setDomainMode( 'locked' );
+						},
 					},
-				} )
+					t.confirmEditDomainNo
+				),
+				el(
+					'button',
+					{
+						key: 'accept-edit-domain',
+						type: 'button',
+						className: 'button button-primary',
+						disabled: busy,
+						onClick: function () {
+							setDomainMode( 'edit' );
+						},
+					},
+					t.confirmEditDomainYes
+				)
+			);
+		} else if ( 'domain' === step && 'edit' === domainMode ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'cancel-edit-domain',
+						type: 'button',
+						className: 'button',
+						disabled: busy,
+						onClick: function () {
+							setDomainMode( 'locked' );
+						},
+					},
+					t.cancel
+				),
+				el(
+					'button',
+					{
+						key: 'confirm-domain-edit',
+						type: 'button',
+						className: 'button button-primary',
+						disabled: busy,
+						onClick: function () {
+							var edited = normalizeDomain( domain );
+
+							if ( ! edited ) {
+								setError( t.errorDomain || '' );
+
+								return;
+							}
+
+							setDomain( edited );
+							setDomainMode( 'locked' );
+							setStep( 'domainConfirm' );
+						},
+					},
+					t.confirmEditDomainSave
+				)
 			);
 		} else if ( 'domainConfirm' === step ) {
 			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmDomainQuestion ) );

@@ -248,7 +248,8 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertMatches( "/useState\(\s*String\(\s*flow\.firstName/", $block, 'the block first name starts with the WordPress name' );
 		$this->assertMatches( "/useState\(\s*String\(\s*flow\.lastName/", $block, 'the block last name starts with the WordPress name' );
 		$this->assertMatches( "/useState\(\s*String\(\s*flow\.userEmail/", $block, 'the block e-mail starts with the WordPress e-mail' );
-		$this->assertMatches( "/useState\(\s*normalizeDomain\(\s*flow\.siteDomain/", $block, 'the block domain starts with the site host' );
+		$this->assertMatches( "/var initialDomain = normalizeDomain\(\s*flow\.siteDomain/", $block, 'the block domain starts with the site host' );
+		$this->assertMatches( "/useState\(\s*initialDomain/", $block, 'the block keeps the site host in the domain state' );
 
 		// Only the identity step clears its fields: the domain step is a single
 		// field and stays with the input alone.
@@ -947,6 +948,25 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertTrue( false !== strpos( $block, "window.open( '', 'wcfaPlanCheckout' )" ), 'block opens a new tab on the button click' );
 		$this->assertMatches( '/state\.step === \'country\'[\s\S]{0,400}state\.step = \'link\'/', $admin, 'admin advances to the final step without requesting the token' );
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
+	}
+
+	public function test_the_domain_is_locked_until_the_edit_is_confirmed(): void {
+		$base     = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/';
+		$checkout = (string) file_get_contents( $base . 'Includes/WcForceAuthPlanCheckout.php' );
+		$admin    = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-admin-smtp.js' );
+		$block    = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-block-panel.js' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'domain-value', $js, $name . ' shows the stored domain as read only text' );
+			$this->assertContains( 'edit-domain', $js, $name . ' offers the button that starts the edit' );
+			$this->assertContains( 'accept-edit-domain', $js, $name . ' unlocks the field only after the confirmation' );
+			$this->assertContains( 'cancel-edit-domain', $js, $name . ' cancels the edit' );
+			$this->assertContains( 'confirmEditDomainQuestion', $js, $name . ' warns before unlocking the field' );
+			$this->assertContains( 'editDomain', $js, $name . ' reads the edit label from the provider' );
+		}
+
+		$this->assertContains( "'editDomain'", $checkout, 'the edit label is translated' );
+		$this->assertContains( 'Do you really want to change it?', $checkout, 'the warning explains why the domain is important' );
 	}
 
 	public function test_the_domain_is_confirmed_in_its_own_step_and_the_breadcrumb_labels_are_suggestive(): void {

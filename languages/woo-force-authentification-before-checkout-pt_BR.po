@@ -1073,6 +1073,21 @@ msgstr "Sim, está correto"
 msgid "No, change the domain"
 msgstr "Não, alterar o domínio"
 
+msgid "Edit"
+msgstr "Editar"
+
+msgid "The domain authenticates the e-mail delivery. Do you really want to change it?"
+msgstr "O domínio autentica a entrega dos e-mails. Você realmente quer alterá-lo?"
+
+msgid "Yes, edit the domain"
+msgstr "Sim, editar o domínio"
+
+msgid "No, keep it"
+msgstr "Não, manter"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
 msgid "Personal data"
 msgstr "Dados pessoais"
 

@@ -539,8 +539,22 @@
 		}
 
 		if (step === 'domain') {
+			if (state.domainMode === 'edit') {
+				return (
+					'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />'
+				);
+			}
+
+			if (state.domainMode === 'confirm') {
+				return (
+					'<p class="wcfa-plan-modal__value" data-field="domain-value"></p>' +
+					'<p class="wcfa-plan-modal__question" data-field="confirm-edit-domain">' + i18n.confirmEditDomainQuestion + '</p>'
+				);
+			}
+
 			return (
-				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />'
+				'<p class="wcfa-plan-modal__value" data-field="domain-value"></p>' +
+				'<button type="button" class="wcfa-plan-modal__prefill" data-action="edit-domain">' + i18n.editDomain + '</button>'
 			);
 		}
 
@@ -584,6 +598,7 @@
 			productId: String($(this).data('plan-id') || (stored && stored.productId) || ''),
 			planName: String($(this).data('plan-name') || (stored && stored.planName) || ''),
 			domain: (stored && stored.domain) || normalizeDomain(cfg.siteDomain || ''),
+			domainMode: (stored && stored.domain) || normalizeDomain(cfg.siteDomain || '') ? 'locked' : 'edit',
 			email: (stored && stored.email) || String(cfg.userEmail || ''),
 			firstName: String(cfg.firstName || ''),
 			lastName: String(cfg.lastName || ''),
@@ -667,6 +682,7 @@
 
 			if (state.step === 'domain') {
 				$modal.find('[data-field="domain"]').val(state.domain);
+				$modal.find('[data-field="domain-value"]').text(state.domain);
 			}
 
 			if (state.step === 'domainConfirm') {
@@ -697,6 +713,18 @@
 			if (state.step === 'domainConfirm') {
 				$actions.append('<button type="button" class="button" data-action="reject-domain">' + (i18n.confirmDomainNo || '') + '</button>');
 				$actions.append('<button type="button" class="button button-primary" data-action="accept-domain">' + (i18n.confirmDomainYes || '') + '</button>');
+				return;
+			}
+
+			if (state.step === 'domain' && state.domainMode === 'confirm') {
+				$actions.append('<button type="button" class="button" data-action="cancel-edit-domain">' + (i18n.confirmEditDomainNo || '') + '</button>');
+				$actions.append('<button type="button" class="button button-primary" data-action="accept-edit-domain">' + (i18n.confirmEditDomainYes || '') + '</button>');
+				return;
+			}
+
+			if (state.step === 'domain' && state.domainMode === 'edit') {
+				$actions.append('<button type="button" class="button" data-action="cancel-edit-domain">' + (i18n.cancel || '') + '</button>');
+				$actions.append('<button type="button" class="button button-primary" data-action="confirm-domain-edit">' + (i18n.confirmEditDomainSave || '') + '</button>');
 				return;
 			}
 
@@ -913,6 +941,40 @@
 			validateEmail();
 		});
 
+		$modal.on('click', '[data-action="edit-domain"]', function () {
+			state.domainMode = 'confirm';
+			render();
+		});
+
+		$modal.on('click', '[data-action="cancel-edit-domain"]', function () {
+			state.domainMode = 'locked';
+			render();
+		});
+
+		$modal.on('click', '[data-action="accept-edit-domain"]', function () {
+			state.domainMode = 'edit';
+			render();
+			$modal.find('[data-field="domain"]').trigger('focus');
+		});
+
+		$modal.on('click', '[data-action="confirm-domain-edit"]', function () {
+			if (state.busy) {
+				return;
+			}
+
+			var edited = normalizeDomain($modal.find('[data-field="domain"]').val());
+
+			if (!edited) {
+				fail(i18n.errorDomain);
+				return;
+			}
+
+			state.domain = edited;
+			state.domainMode = 'locked';
+			state.step = 'domainConfirm';
+			render();
+		});
+
 		$modal.on('click', '[data-action="back"]', function () {
 			state.step = state.step === 'link' ? 'country' : (state.step === 'country' ? 'domainConfirm' : (state.step === 'domainConfirm' ? 'domain' : 'confirm'));
 			render();
@@ -960,7 +1022,9 @@
 			}
 
 			if (state.step === 'domain') {
-				var domain = normalizeDomain($modal.find('[data-field="domain"]').val());
+				var domain = state.domainMode === 'edit'
+					? normalizeDomain($modal.find('[data-field="domain"]').val())
+					: state.domain;
 
 				if (!domain) {
 					fail(i18n.errorDomain);

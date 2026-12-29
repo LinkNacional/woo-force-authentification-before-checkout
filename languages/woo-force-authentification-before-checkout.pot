@@ -1117,6 +1117,21 @@ msgstr ""
 msgid "No, change the domain"
 msgstr ""
 
+msgid "Edit"
+msgstr ""
+
+msgid "The domain authenticates the e-mail delivery. Do you really want to change it?"
+msgstr ""
+
+msgid "Yes, edit the domain"
+msgstr ""
+
+msgid "No, keep it"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
 msgid "Personal data"
 msgstr ""
 
