@@ -1685,7 +1685,7 @@ msgstr ""
 #: Includes/WcForceAuthSettings.php:677
 #: Includes/WcForceAuthSettings.php:693
 #: Includes/WcForceAuthSettings.php:709
-msgid "SPF, DKIM and DMARC authentication"
+msgid "Send authenticated messages"
 msgstr ""
 
 #: Includes/WcForceAuthSettings.php:678

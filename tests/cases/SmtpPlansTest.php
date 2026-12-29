@@ -91,7 +91,7 @@ class SmtpPlansTest extends WpTestCase {
 			'Instant setup',
 			'High inbox delivery',
 			'Reports dashboard',
-			'SPF, DKIM and DMARC authentication',
+			'Send authenticated messages',
 			'No commitment',
 		);
 	}
