@@ -61,10 +61,100 @@ class WcForceAuthSmtpMailer {
 	}
 
 	/**
+	 * Priority of the delivery hooks: runs after every other SMTP plugin
+	 * (SolidWP Mail registers on 9999), so Cloud SMTP is the one that delivers.
+	 */
+	public const HOOK_PRIORITY = 99999;
+
+	/**
 	 * Hook the mailer into WordPress.
 	 */
 	public function register() {
-		add_action( 'phpmailer_init', array( $this, 'apply' ) );
+		add_action( 'phpmailer_init', array( $this, 'apply' ), self::HOOK_PRIORITY );
+		add_filter( 'pre_wp_mail', array( $this, 'restore_core_mailer' ), self::HOOK_PRIORITY, 2 );
+	}
+
+	/**
+	 * Undo a mailer swap when Cloud SMTP is ready to deliver.
+	 *
+	 * Plugins such as SolidWP Mail replace the global PHPMailer with their own
+	 * subclass inside `pre_wp_mail` and only pick the connection inside
+	 * `send()`; touching `phpmailer_init` is not enough there, because their
+	 * send ignores the host set on the instance. With complete Cloud SMTP
+	 * credentials the core mailer is restored, so Cloud delivers instead.
+	 *
+	 * Hook: pre_wp_mail.
+	 *
+	 * @param null|bool $pre  Short-circuit value from another plugin.
+	 * @param array     $atts wp_mail() arguments.
+	 * @return null|bool Untouched short-circuit value.
+	 */
+	public function restore_core_mailer( $pre, $atts = array() ) {
+		if ( null !== $pre || null === self::cloud_config() ) {
+			return $pre;
+		}
+
+		if ( ! array_key_exists( 'phpmailer', $GLOBALS ) ) {
+			return $pre;
+		}
+
+		$instance = $GLOBALS['phpmailer'];
+
+		if ( ! $instance instanceof \PHPMailer\PHPMailer\PHPMailer ) {
+			return $pre;
+		}
+
+		if ( in_array( get_class( $instance ), array( 'PHPMailer\PHPMailer\PHPMailer', 'WP_PHPMailer' ), true ) ) {
+			return $pre;
+		}
+
+		if ( ! class_exists( 'WP_PHPMailer' ) ) {
+			require_once ABSPATH . WPINC . '/class-wp-phpmailer.php';
+		}
+
+		$fresh             = new \WP_PHPMailer( true );
+		$fresh::$validator = static function ( $email ) {
+			return (bool) is_email( $email );
+		};
+
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restoring the core mailer on purpose.
+		$GLOBALS['phpmailer'] = $fresh;
+
+		return $pre;
+	}
+
+	/**
+	 * Complete Cloud SMTP credentials, block first then the plugin screen.
+	 *
+	 * Only a set with every field filled and a sane host is returned: an
+	 * incomplete one must never take over from a working external SMTP.
+	 *
+	 * @return array{delivery:string,host:string,user:string,password:string,port:int}|null
+	 */
+	private static function cloud_config() {
+		foreach ( array( 'block', 'store' ) as $scope ) {
+			$prefix = ( 'block' === $scope )
+				? WcForceAuthBlockSmtp::OPTION_PREFIX
+				: WcForceAuthOtp::OPTION_PREFIX;
+
+			if ( 'cloud' !== (string) get_option( $prefix . 'smtp_source', 'external' ) ) {
+				continue;
+			}
+
+			$config = self::config( $scope );
+
+			if ( 'smtp' !== $config['delivery'] || '' === $config['host'] || '' === $config['user'] || '' === $config['password'] ) {
+				continue;
+			}
+
+			if ( ! preg_match( '/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/', $config['host'] ) ) {
+				continue;
+			}
+
+			return $config;
+		}
+
+		return null;
 	}
 
 	/**
@@ -103,16 +193,20 @@ class WcForceAuthSmtpMailer {
 	 * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer Mailer instance.
 	 */
 	public function apply( $phpmailer ) {
-		// An external SMTP already delivers the site's mail: never fight it, unless
-		// the store chose Cloud SMTP and its credentials were delivered.
-		if ( WcForceAuthMailDetector::is_active() && 'cloud' !== (string) get_option( WcForceAuthOtp::OPTION_PREFIX . 'smtp_source', 'external' ) ) {
-			return;
-		}
+		// Another delivery path already owns the site's mail: only complete Cloud
+		// SMTP credentials take over from it (block first, then the store).
+		if ( WcForceAuthMailDetector::is_active() ) {
+			$config = self::cloud_config();
 
-		// Armed sends follow their own scope (the block editor's flow or this
-		// plugin's screen); everything else uses the store's SMTP, so the whole
-		// site goes through the configured server.
-		$config = self::config( $this->is_armed() ? $this->scope : 'store' );
+			if ( null === $config ) {
+				return;
+			}
+		} else {
+			// Armed sends follow their own scope (the block editor's flow or this
+			// plugin's screen); everything else uses the store's SMTP, so the whole
+			// site goes through the configured server.
+			$config = self::config( $this->is_armed() ? $this->scope : 'store' );
+		}
 
 		if ( 'smtp' !== $config['delivery'] || '' === $config['host'] ) {
 			return;
