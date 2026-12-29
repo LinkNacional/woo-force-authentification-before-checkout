@@ -88,7 +88,7 @@ class SmtpPlansTest extends WpTestCase {
 	 */
 	private function card_features(): array {
 		return array(
-			'Live guided setup',
+			'Instant setup',
 			'Premium shared IP',
 			'Reports dashboard',
 			'SPF, DKIM and DMARC authentication',

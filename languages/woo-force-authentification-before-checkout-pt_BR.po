@@ -1604,8 +1604,8 @@ msgstr "Teste de envio"
 
 #: Includes/WcForceAuthSettings.php:674 Includes/WcForceAuthSettings.php:690
 #: Includes/WcForceAuthSettings.php:706
-msgid "Live guided setup"
-msgstr "Setup guiado ao vivo"
+msgid "Instant setup"
+msgstr "Setup instantâneo"
 
 #: Includes/WcForceAuthSettings.php:675 Includes/WcForceAuthSettings.php:691
 #: Includes/WcForceAuthSettings.php:707

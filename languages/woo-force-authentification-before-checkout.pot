@@ -1667,7 +1667,7 @@ msgstr ""
 #: Includes/WcForceAuthSettings.php:674
 #: Includes/WcForceAuthSettings.php:690
 #: Includes/WcForceAuthSettings.php:706
-msgid "Live guided setup"
+msgid "Instant setup"
 msgstr ""
 
 #: Includes/WcForceAuthSettings.php:675

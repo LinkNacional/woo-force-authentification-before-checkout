@@ -672,7 +672,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'badge'    => '',
 				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=51920&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
-					__( 'Live guided setup', 'woo-force-authentification-before-checkout' ),
+					__( 'Instant setup', 'woo-force-authentification-before-checkout' ),
 					__( 'Premium shared IP', 'woo-force-authentification-before-checkout' ),
 					__( 'Reports dashboard', 'woo-force-authentification-before-checkout' ),
 					__( 'SPF, DKIM and DMARC authentication', 'woo-force-authentification-before-checkout' ),
@@ -688,7 +688,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'badge'    => '',
 				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=110095&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
-					__( 'Live guided setup', 'woo-force-authentification-before-checkout' ),
+					__( 'Instant setup', 'woo-force-authentification-before-checkout' ),
 					__( 'Premium shared IP', 'woo-force-authentification-before-checkout' ),
 					__( 'Reports dashboard', 'woo-force-authentification-before-checkout' ),
 					__( 'SPF, DKIM and DMARC authentication', 'woo-force-authentification-before-checkout' ),
@@ -704,7 +704,7 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				'badge'    => '',
 				'url'      => 'https://cliente.linknacional.com.br/cart.php?a=add&pid=120093&billingcycle=monthly&skipconfig=1',
 				'feats'    => array(
-					__( 'Live guided setup', 'woo-force-authentification-before-checkout' ),
+					__( 'Instant setup', 'woo-force-authentification-before-checkout' ),
 					__( 'Premium shared IP', 'woo-force-authentification-before-checkout' ),
 					__( 'Reports dashboard', 'woo-force-authentification-before-checkout' ),
 					__( 'SPF, DKIM and DMARC authentication', 'woo-force-authentification-before-checkout' ),
