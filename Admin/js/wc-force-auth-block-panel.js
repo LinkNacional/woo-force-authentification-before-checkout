@@ -2445,15 +2445,22 @@
 
 						if ( state.done && state.values ) {
 							setValues( state.values );
-
-							if ( timer ) {
-								window.clearInterval( timer );
-								timer = null;
-							}
 						}
 
-						if ( state.active && ! timer ) {
-							timer = window.setInterval( poll, flow.watchInterval || 10000 );
+						// The watch runs only while the server says it is active: once
+						// it is delivered or expired the polling stops, or the editor
+						// would keep asking every few seconds forever.
+						if ( state.active ) {
+							if ( ! timer ) {
+								timer = window.setInterval( poll, flow.watchInterval || 10000 );
+							}
+
+							return;
+						}
+
+						if ( timer ) {
+							window.clearInterval( timer );
+							timer = null;
 						}
 					} );
 				}

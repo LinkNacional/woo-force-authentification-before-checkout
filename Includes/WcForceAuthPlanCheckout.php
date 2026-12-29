@@ -828,6 +828,17 @@ class WcForceAuthPlanCheckout {
 			);
 		}
 
+		// A plan purchase only happens through Cloud SMTP: the surface is already
+		// marked as authenticated SMTP with the Cloud origin, so a refresh after
+		// "Finish purchase" keeps the blocks open instead of falling back to the
+		// native mailer.
+		$prefix = ( 'block' === $scope )
+			? WcForceAuthBlockSmtp::OPTION_PREFIX
+			: WcForceAuthOtp::OPTION_PREFIX;
+
+		update_option( $prefix . 'mail_delivery', 'smtp', false );
+		update_option( $prefix . 'smtp_source', 'cloud', false );
+
 		update_option(
 			self::chosen_option( $scope ),
 			array(
@@ -1409,6 +1420,7 @@ class WcForceAuthPlanCheckout {
 		}
 
 		update_option( $prefix . 'mail_delivery', 'smtp', false );
+		update_option( $prefix . 'smtp_source', 'cloud', false );
 
 		// Let an active watch on that surface know the credentials arrived.
 		$watch = get_option( self::watch_option( $scope ) );

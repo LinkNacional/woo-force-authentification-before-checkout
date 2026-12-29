@@ -228,6 +228,29 @@
 		$('[data-wcfa-plan-finish-sep]').prop('hidden', !show);
 	}
 
+	/**
+	 * A purchase was started and the credentials have not arrived yet: both
+	 * shortcuts (the header popup and Finish Order) are the way back to it.
+	 */
+	function purchasePending(cfg) {
+		return !! (cfg && cfg.resumed && cfg.resumed.product_id) && !cloudCredentialsFilled();
+	}
+
+	/**
+	 * Draws both shortcuts from the current state, so neither a refresh nor an
+	 * expired watch takes the way back to the checkout away.
+	 */
+	function refreshShortcuts(cfg) {
+		var current = cfg || planConfig();
+		var pending = purchasePending(current);
+
+		$('[data-wcfa-plan-finish-order]')
+			.text((planConfig().i18n || {}).finishOrder || '');
+
+		setReopenVisible(!!rememberedCheckout() || pending);
+		setFinishOrderVisible(pending);
+	}
+
 	function watchStop() {
 		if (watchTimer) {
 			clearInterval(watchTimer);
@@ -368,16 +391,15 @@
 				watchStop();
 				setWatchIndicator(false);
 				rememberCheckout('');
-				setReopenVisible(false);
 				watchApply(cfg, data.values || {}, !!data.hasPassword, data.passwordLength || 0);
+				refreshShortcuts(cfg);
 				return;
 			}
 
 			if (!data.active) {
 				watchStop();
 				setWatchIndicator(false);
-				rememberCheckout('');
-				setReopenVisible(false);
+				refreshShortcuts(cfg);
 				return;
 			}
 
@@ -436,16 +458,11 @@
 	// A refresh on the page that started the watch resumes it while the flag lasts.
 	$(function () {
 		var cfg = planConfig();
-		var saved = !!(cfg.resumed && cfg.resumed.product_id);
 
-		if (rememberedCheckout() || saved) {
-			setReopenVisible(true);
-		}
-
-		setFinishOrderVisible(saved);
+		refreshShortcuts(cfg);
 
 		$(document).on('input change blur', '[name$="smtp_host"], [name$="smtp_user"], [name$="smtp_password"]', function () {
-			setFinishOrderVisible(!cloudCredentialsFilled() && !!(planConfig().resumed && planConfig().resumed.product_id));
+			refreshShortcuts(planConfig());
 		});
 
 		if (cfg.watchAction && watchAllowed(cfg)) {
@@ -992,7 +1009,7 @@
 					response.data.resumed.product_id = cfg.resumed.product_id || state.productId;
 				}
 
-				setFinishOrderVisible(!!(cfg.resumed && cfg.resumed.product_id));
+				refreshShortcuts(cfg);
 			});
 		}
 
