@@ -28,6 +28,7 @@ class PlanFinishConfirmTest extends WpTestCase {
 		$text = strtolower( (string) ( WcForceAuthPlanCheckout::script_data( 'store' )['i18n']['confirmFinish'] ?? '' ) );
 
 		$this->assertContains( 'link nacional', $text, 'the confirmation names the destination' );
+		$this->assertContains( 'secure', $text, 'the confirmation reassures that the redirect is secure' );
 	}
 
 	public function test_both_surfaces_ask_before_submitting_the_checkout(): void {
