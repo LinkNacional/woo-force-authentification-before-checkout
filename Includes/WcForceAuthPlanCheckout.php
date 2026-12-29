@@ -42,6 +42,12 @@ class WcForceAuthPlanCheckout {
 	public const AJAX_CANCEL = 'wc_force_auth_plan_cancel';
 
 	/**
+	 * AJAX action that stores the last checkout form, so the customer can go
+	 * back to the purchase after a refresh.
+	 */
+	public const AJAX_RESUME = 'wc_force_auth_plan_resume';
+
+	/**
 	 * Seconds the post-checkout watch stays active after the link is clicked.
 	 */
 	public const WATCH_TTL_SECONDS = 300;
@@ -279,6 +285,58 @@ class WcForceAuthPlanCheckout {
 		delete_option( self::chosen_option( $scope ) );
 
 		return array( 'success' => true );
+	}
+
+	/**
+	 * Option that holds the last checkout form of a surface.
+	 *
+	 * Written when the customer clicks "Finish purchase": the blue card then
+	 * offers the way back to the checkout even after a refresh.
+	 *
+	 * @param string $scope Scope.
+	 * @return string
+	 */
+	public static function resume_option( string $scope ): string {
+		$scope = self::normalize_scope( $scope );
+
+		return 'wc_force_auth_plan_resume_' . $scope;
+	}
+
+	/**
+	 * Store the last checkout form of a surface.
+	 *
+	 * @param string               $scope Scope.
+	 * @param array<string,string> $data  Form fields.
+	 * @return array<string,string> The stored record.
+	 */
+	public static function remember( string $scope, array $data ): array {
+		$scope = self::normalize_scope( $scope );
+
+		$record = array(
+			'product_id' => preg_replace( '/[^0-9]/', '', (string) ( $data['product_id'] ?? '' ) ),
+			'plan_name'  => sanitize_text_field( (string) ( $data['plan_name'] ?? '' ) ),
+			'firstname'  => sanitize_text_field( (string) ( $data['firstname'] ?? '' ) ),
+			'lastname'   => sanitize_text_field( (string) ( $data['lastname'] ?? '' ) ),
+			'email'      => sanitize_email( (string) ( $data['email'] ?? '' ) ),
+			'domain'     => strtolower( sanitize_text_field( (string) ( $data['domain'] ?? '' ) ) ),
+			'country'    => strtoupper( sanitize_text_field( (string) ( $data['country'] ?? '' ) ) ),
+		);
+
+		update_option( self::resume_option( $scope ), $record, false );
+
+		return $record;
+	}
+
+	/**
+	 * The last checkout form of a surface, empty array when none.
+	 *
+	 * @param string $scope Scope.
+	 * @return array<string,string>
+	 */
+	public static function resumed( string $scope ): array {
+		$stored = get_option( self::resume_option( $scope ) );
+
+		return is_array( $stored ) ? $stored : array();
 	}
 
 	/**
@@ -1283,6 +1341,36 @@ class WcForceAuthPlanCheckout {
 	}
 
 	/**
+	 * AJAX handler: store the last checkout form of a surface.
+	 *
+	 * Hook: wp_ajax_<action>.
+	 */
+	public function ajax_resume(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'woo-force-authentification-before-checkout' ) ) );
+		}
+
+		check_ajax_referer( self::AJAX_RESUME );
+
+		$scope = isset( $_POST['scope'] ) ? sanitize_key( wp_unslash( $_POST['scope'] ) ) : 'store';
+
+		$record = self::remember(
+			$scope,
+			array(
+				'product_id' => isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : '',
+				'plan_name'  => isset( $_POST['plan_name'] ) ? sanitize_text_field( wp_unslash( $_POST['plan_name'] ) ) : '',
+				'firstname'  => isset( $_POST['firstname'] ) ? sanitize_text_field( wp_unslash( $_POST['firstname'] ) ) : '',
+				'lastname'   => isset( $_POST['lastname'] ) ? sanitize_text_field( wp_unslash( $_POST['lastname'] ) ) : '',
+				'email'      => isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '',
+				'domain'     => isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( $_POST['domain'] ) ) : '',
+				'country'    => isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '',
+			)
+		);
+
+		wp_send_json_success( array( 'resumed' => $record ) );
+	}
+
+	/**
 	 * Store the SMTP credentials delivered with a validated token.
 	 *
 	 * The password is accepted, saved and never returned. All four credentials
@@ -1374,6 +1462,9 @@ class WcForceAuthPlanCheckout {
 			'cancelAction' => self::AJAX_CANCEL,
 			'cancelNonce'  => wp_create_nonce( self::AJAX_CANCEL ),
 			'chosen'       => self::chosen( $scope ),
+			'resumeAction' => self::AJAX_RESUME,
+			'resumeNonce'  => wp_create_nonce( self::AJAX_RESUME ),
+			'resumed'      => self::resumed( $scope ),
 			'detailsUrl'   => self::DETAILS_URL,
 			'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
 			// The admin is already on the site and logged in: offer both values
@@ -1438,6 +1529,7 @@ class WcForceAuthPlanCheckout {
 				'viewDetails'  => WcForceAuthSmtpCopy::view_details(),
 				'switchPlans'  => WcForceAuthSmtpCopy::switch_plans(),
 				'switchPlansHide' => WcForceAuthSmtpCopy::hide_plans(),
+				'finishOrder'  => WcForceAuthSmtpCopy::finish_order(),
 				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
 				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),

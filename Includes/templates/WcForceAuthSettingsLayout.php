@@ -358,7 +358,8 @@ foreach ($form_fields as $wcfa_field) {
                                                         ),
                                                         'label' => array( 'class' => true, 'for' => true ),
                                                         'a' => array( 'class' => true, 'href' => true, 'target' => true, 'rel' => true, 'data-wcfa-plan-details' => true ),
-                                                        'span' => array( 'class' => true, 'data-field' => true, 'data-wcfa-plan-cancel' => true ),
+                                                        'span' => array( 'class' => true, 'data-field' => true, 'data-wcfa-plan-cancel' => true, 'data-wcfa-plan-finish-sep' => true, 'hidden' => true, 'aria-hidden' => true ),
+                                                        'button' => array( 'type' => true, 'class' => true, 'hidden' => true, 'data-wcfa-plan-switch' => true, 'data-wcfa-plan-finish-order' => true, 'data-wcfa-plan-cta' => true, 'data-plan-id' => true, 'data-plan-name' => true ),
                                                         'div' => array( 'class' => true, 'hidden' => true, 'data-wcfa-plan-chosen' => true ),
                                                     )
                                                 )

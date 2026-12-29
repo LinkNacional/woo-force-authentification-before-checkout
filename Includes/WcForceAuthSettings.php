@@ -748,6 +748,10 @@ class WcForceAuthSettings extends WcForceAuthSettingsPage {
 				<button type="button" class="wcfa-plans__switch" data-wcfa-plan-switch>
 					<?php echo esc_html( WcForceAuthSmtpCopy::switch_plans() ); ?>
 				</button>
+				<span class="wcfa-plans__sep" data-wcfa-plan-finish-sep aria-hidden="true" hidden>|</span>
+				<button type="button" class="wcfa-plans__switch" data-wcfa-plan-finish-order hidden>
+					<?php echo esc_html( WcForceAuthSmtpCopy::finish_order() ); ?>
+				</button>
 			</div>
 			<?php $chosen_country = strtoupper( (string) ( $chosen['country'] ?? '' ) ); ?>
 			<?php $countries      = WcForceAuthPlanCheckout::countries(); ?>

@@ -111,6 +111,7 @@ class WcForceAuth {
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_VALIDATE, $plan_checkout, 'ajax_validate_email' );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_WATCH, $plan_checkout, 'ajax_watch' );
 		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_CANCEL, $plan_checkout, 'ajax_cancel' );
+		$this->loader->add_action( 'wp_ajax_' . WcForceAuthPlanCheckout::AJAX_RESUME, $plan_checkout, 'ajax_resume' );
 
 		// The OTP panel inside the "LKN Forms" login block: the block only offers
 		// a slot, the controls come from here.

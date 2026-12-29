@@ -202,6 +202,32 @@
 		}
 	}
 
+	/**
+	 * The three Cloud SMTP credentials of the form: with all of them filled the
+	 * customer already received the plan data, so the Finish Order shortcut
+	 * steps out.
+	 */
+	function cloudCredentialsFilled() {
+		var prefix = (window.wcForceAuthSettings && window.wcForceAuthSettings.prefix) || 'wc_force_auth_otp_';
+		var host = String($('[name="' + prefix + 'smtp_host"]').val() || '').trim();
+		var user = String($('[name="' + prefix + 'smtp_user"]').val() || '').trim();
+		var $password = $('[name="' + prefix + 'smtp_password"]');
+		var password = String($password.val() || '').trim();
+		var stored = parseInt($password.attr('data-wcfa-password-length'), 10) || 0;
+
+		return !!host && !!user && (!!password || stored > 0);
+	}
+
+	function setFinishOrderVisible(visible) {
+		var show = !!visible && !cloudCredentialsFilled();
+		var i18n = planConfig().i18n || {};
+
+		$('[data-wcfa-plan-finish-order]')
+			.text(i18n.finishOrder || '')
+			.prop('hidden', !show);
+		$('[data-wcfa-plan-finish-sep]').prop('hidden', !show);
+	}
+
 	function watchStop() {
 		if (watchTimer) {
 			clearInterval(watchTimer);
@@ -410,10 +436,17 @@
 	// A refresh on the page that started the watch resumes it while the flag lasts.
 	$(function () {
 		var cfg = planConfig();
+		var saved = !!(cfg.resumed && cfg.resumed.product_id);
 
-		if (rememberedCheckout()) {
+		if (rememberedCheckout() || saved) {
 			setReopenVisible(true);
 		}
+
+		setFinishOrderVisible(saved);
+
+		$(document).on('input change blur', '[name$="smtp_host"], [name$="smtp_user"], [name$="smtp_password"]', function () {
+			setFinishOrderVisible(!cloudCredentialsFilled() && !!(planConfig().resumed && planConfig().resumed.product_id));
+		});
 
 		if (cfg.watchAction && watchAllowed(cfg)) {
 			watchPoll(cfg, 'store');
@@ -637,13 +670,27 @@
 		);
 	}
 
-	$(document).on('click', '[data-wcfa-plan-cta], [data-wcfa-plan-reopen]', function (e) {
+	$(document).on('click', '[data-wcfa-plan-cta], [data-wcfa-plan-reopen], [data-wcfa-plan-finish-order]', function (e) {
 		e.preventDefault();
 
 		var cfg = planConfig();
 		var i18n = cfg.i18n || {};
-		var reopen = $(this).is('[data-wcfa-plan-reopen]');
+		var reopen = $(this).is('[data-wcfa-plan-reopen]') || $(this).is('[data-wcfa-plan-finish-order]');
 		var stored = reopen ? rememberedCheckout() : null;
+
+		// The form stored on the server survives a refresh; the session copy
+		// only lives while the tab stays open.
+		if (reopen && !stored && cfg.resumed && cfg.resumed.product_id) {
+			stored = {
+				productId: String(cfg.resumed.product_id || ''),
+				planName: String(cfg.resumed.plan_name || ''),
+				domain: String(cfg.resumed.domain || ''),
+				email: String(cfg.resumed.email || ''),
+				firstName: String(cfg.resumed.firstname || ''),
+				lastName: String(cfg.resumed.lastname || ''),
+				country: String(cfg.resumed.country || ''),
+			};
+		}
 
 		reopen = reopen && !!stored;
 
@@ -654,9 +701,9 @@
 			domain: (stored && stored.domain) || normalizeDomain(cfg.siteDomain || ''),
 			domainMode: (stored && stored.domain) || normalizeDomain(cfg.siteDomain || '') ? 'locked' : 'edit',
 			email: (stored && stored.email) || String(cfg.userEmail || ''),
-			firstName: String(cfg.firstName || ''),
-			lastName: String(cfg.lastName || ''),
-			country: String(cfg.country || '').toUpperCase(),
+			firstName: String((stored && stored.firstName) || cfg.firstName || ''),
+			lastName: String((stored && stored.lastName) || cfg.lastName || ''),
+			country: String((stored && stored.country) || cfg.country || '').toUpperCase(),
 			action: '',
 			tab: null,
 			busy: false,
@@ -918,6 +965,37 @@
 			}
 		}
 
+		function saveResume(cfg, state) {
+			if (!cfg.resumeAction || !cfg.resumeNonce) {
+				return;
+			}
+
+			post(cfg.ajaxUrl, {
+				action: cfg.resumeAction,
+				_ajax_nonce: cfg.resumeNonce,
+				scope: cfg.scope,
+				product_id: state.productId,
+				plan_name: state.planName,
+				firstname: state.firstName,
+				lastname: state.lastName,
+				email: state.email,
+				domain: state.domain,
+				country: state.country,
+			}, function (response) {
+				if (!response || !response.success) {
+					return;
+				}
+
+				cfg.resumed = (response.data && response.data.resumed) || {};
+
+				if (response.data && response.data.resumed) {
+					response.data.resumed.product_id = cfg.resumed.product_id || state.productId;
+				}
+
+				setFinishOrderVisible(!!(cfg.resumed && cfg.resumed.product_id));
+			});
+		}
+
 		function validateEmail() {
 			busy(true);
 
@@ -1008,6 +1086,10 @@
 			if (!window.confirm(i18n.confirmFinish || '')) {
 				return;
 			}
+
+			// The last form is stored right away: even a blocked redirect
+			// leaves the way back to the checkout next to the plans switch.
+			saveResume(cfg, state);
 
 			// The new tab is opened inside the click so the browser does not
 			// treat it as a popup; it receives the form POST once the token

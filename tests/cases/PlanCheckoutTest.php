@@ -241,14 +241,14 @@ class PlanCheckoutTest extends WpTestCase {
 		$css_block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/css/wc-force-auth-block-panel.css' );
 
 		// The fields open filled with the logged-in user data and the site host.
-		$this->assertMatches( "/firstName:\s*String\(cfg\.firstName/", $admin, 'the admin first name starts with the WordPress name' );
-		$this->assertMatches( "/lastName:\s*String\(cfg\.lastName/", $admin, 'the admin last name starts with the WordPress name' );
+		$this->assertMatches( "/firstName:\s*String\(\(stored && stored\.firstName\) \|\| cfg\.firstName/", $admin, 'the admin first name starts with the WordPress name' );
+		$this->assertMatches( "/lastName:\s*String\(\(stored && stored\.lastName\) \|\| cfg\.lastName/", $admin, 'the admin last name starts with the WordPress name' );
 		$this->assertMatches( "/email:\s*\(stored && stored\.email\) \\|\\| String\(cfg\.userEmail/", $admin, 'the admin e-mail starts with the WordPress e-mail' );
 		$this->assertMatches( "/domain:\s*\(stored && stored\.domain\) \\|\\| normalizeDomain\(cfg\.siteDomain/", $admin, 'the admin domain starts with the site host' );
-		$this->assertMatches( "/useState\(\s*String\(\s*flow\.firstName/", $block, 'the block first name starts with the WordPress name' );
-		$this->assertMatches( "/useState\(\s*String\(\s*flow\.lastName/", $block, 'the block last name starts with the WordPress name' );
-		$this->assertMatches( "/useState\(\s*String\(\s*flow\.userEmail/", $block, 'the block e-mail starts with the WordPress e-mail' );
-		$this->assertMatches( "/var initialDomain = normalizeDomain\(\s*flow\.siteDomain/", $block, 'the block domain starts with the site host' );
+		$this->assertMatches( "/useState\(\s*String\(\s*(?:\( resumedForm && resumedForm\.firstname \) \|\| )?flow\.firstName/", $block, 'the block first name starts with the WordPress name' );
+		$this->assertMatches( "/useState\(\s*String\(\s*(?:\( resumedForm && resumedForm\.lastname \) \|\| )?flow\.lastName/", $block, 'the block last name starts with the WordPress name' );
+		$this->assertMatches( "/useState\(\s*String\(\s*(?:\( resumedForm && resumedForm\.email \) \|\| )?flow\.userEmail/", $block, 'the block e-mail starts with the WordPress e-mail' );
+		$this->assertMatches( "/var initialDomain = normalizeDomain\(\s*(?:\( resumedForm && resumedForm\.domain \) \|\| )?flow\.siteDomain/", $block, 'the block domain starts with the site host' );
 		$this->assertMatches( "/useState\(\s*initialDomain/", $block, 'the block keeps the site host in the domain state' );
 
 		// Only the identity step clears its fields: the domain step is a single

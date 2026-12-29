@@ -1173,6 +1173,9 @@ msgstr ""
 msgid "Finish"
 msgstr ""
 
+msgid "Finish Order"
+msgstr ""
+
 #: Includes/WcForceAuthPlanCheckout.php:1415
 msgid "Plan"
 msgstr ""

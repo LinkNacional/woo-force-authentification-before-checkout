@@ -192,6 +192,16 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Label of the control that goes back to the checkout after a purchase
+	 * attempt, shown only as a last resort next to the plans switch.
+	 *
+	 * @return string
+	 */
+	public static function finish_order(): string {
+		return __( 'Finish Order', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
 	 * Label of the link that opens the Link Nacional account.
 	 *
 	 * @return string
@@ -385,6 +395,7 @@ class WcForceAuthSmtpCopy {
 			'viewDetails'   => self::view_details(),
 			'switchPlans'   => self::switch_plans(),
 			'switchPlansHide' => self::hide_plans(),
+			'finishOrder'   => self::finish_order(),
 			'perMonth'      => self::per_month(),
 			'perMonthMail'  => self::per_month_mail(),
 			'passwordKept'  => self::password_hint(),

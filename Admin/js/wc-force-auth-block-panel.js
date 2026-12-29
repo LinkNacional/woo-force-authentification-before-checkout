@@ -1132,11 +1132,13 @@
 		var checkoutTab = useRef( null );
 		var watchContext = String( postId || '' );
 
-		var stepState = useState( 'identity' );
+		var resumedForm = ( props.resume && flow.resumed ) ? flow.resumed : null;
+
+		var stepState = useState( resumedForm ? 'link' : 'identity' );
 		var step = stepState[ 0 ];
 		var setStep = stepState[ 1 ];
 
-		var initialDomain = normalizeDomain( flow.siteDomain || '' );
+		var initialDomain = normalizeDomain( ( resumedForm && resumedForm.domain ) || flow.siteDomain || '' );
 		var domainModeState = useState( initialDomain ? 'locked' : 'edit' );
 		var domainMode = domainModeState[ 0 ];
 		var setDomainMode = domainModeState[ 1 ];
@@ -1145,19 +1147,19 @@
 		var domain = domainState[ 0 ];
 		var setDomain = domainState[ 1 ];
 
-		var emailState = useState( String( flow.userEmail || '' ) );
+		var emailState = useState( String( ( resumedForm && resumedForm.email ) || flow.userEmail || '' ) );
 		var email = emailState[ 0 ];
 		var setEmail = emailState[ 1 ];
 
-		var firstNameState = useState( String( flow.firstName || '' ) );
+		var firstNameState = useState( String( ( resumedForm && resumedForm.firstname ) || flow.firstName || '' ) );
 		var firstName = firstNameState[ 0 ];
 		var setFirstName = firstNameState[ 1 ];
 
-		var lastNameState = useState( String( flow.lastName || '' ) );
+		var lastNameState = useState( String( ( resumedForm && resumedForm.lastname ) || flow.lastName || '' ) );
 		var lastName = lastNameState[ 0 ];
 		var setLastName = lastNameState[ 1 ];
 
-		var countryState = useState( String( flow.country || '' ).toUpperCase() );
+		var countryState = useState( String( ( resumedForm && resumedForm.country ) || flow.country || '' ).toUpperCase() );
 		var country = countryState[ 0 ];
 		var setCountry = countryState[ 1 ];
 
@@ -1253,6 +1255,42 @@
 				}
 
 				setStep( 'confirm' );
+			} );
+		}
+
+		function rememberResume() {
+			var record = {
+				product_id: String( props.planId || '' ),
+				plan_name: String( props.planName || '' ),
+				firstname: String( firstName || '' ).trim(),
+				lastname: String( lastName || '' ).trim(),
+				email: email.trim(),
+				domain: domain,
+				country: String( country || '' ).trim().toUpperCase(),
+			};
+
+			// The last form is stored right away: even a blocked redirect
+			// leaves the way back to the checkout next to the plans switch.
+			flow.resumed = record;
+
+			if ( ! flow.resumeAction || ! flow.resumeNonce ) {
+				return;
+			}
+
+			var body = new FormData();
+
+			Object.keys( record ).forEach( function ( key ) {
+				body.append( key, record[ key ] );
+			} );
+
+			body.append( 'action', flow.resumeAction );
+			body.append( '_ajax_nonce', flow.resumeNonce );
+			body.append( 'scope', flow.scope || 'block' );
+
+			postAction( flow.ajaxUrl || data.ajaxUrl, body, function ( response ) {
+				if ( response && response.success && response.data && response.data.resumed ) {
+					flow.resumed = response.data.resumed;
+				}
 			} );
 		}
 
@@ -1604,6 +1642,8 @@
 								// The new tab is opened inside the click so the browser
 								// allows it; it receives the POST once the token is
 								// ready.
+								rememberResume();
+
 								checkoutTab.current = window.open( '', 'wcfaPlanCheckout' );
 								finish();
 
@@ -1880,6 +1920,14 @@
 		var chosenInfo = chosenInfoState[ 0 ];
 		var setChosenInfo = chosenInfoState[ 1 ];
 
+		var resumeState = useState( !! ( flow.resumed && flow.resumed.product_id ) );
+		var resumed = resumeState[ 0 ];
+		var setResumed = resumeState[ 1 ];
+
+		var resumeStepState = useState( false );
+		var resumeAtLink = resumeStepState[ 0 ];
+		var setResumeAtLink = resumeStepState[ 1 ];
+
 		// The switch only reveals the cards; the chosen plan stays stored.
 		var showState = useState( false );
 		var showPlans = showState[ 0 ];
@@ -1934,6 +1982,20 @@
 							},
 						},
 						showPlans ? ( t.switchPlansHide || '' ) : ( t.switchPlans || '' )
+					),
+					resumed && ! props.credentialsFilled && el( 'span', { className: 'wcfa-block-smtp__sep', 'data-wcfa-plan-finish-sep': '1', 'aria-hidden': 'true' }, '|' ),
+					resumed && ! props.credentialsFilled && el(
+						'button',
+						{
+							type: 'button',
+							className: 'wcfa-block-smtp__switch',
+							'data-wcfa-plan-finish-order': '1',
+							onClick: function () {
+								setResumeAtLink( true );
+								setActive( chosen || String( ( flow.resumed && flow.resumed.product_id ) || '' ) );
+							},
+						},
+						t.finishOrder || ''
 					),
 					el(
 						'div',
@@ -2026,12 +2088,15 @@
 
 						return chosen.length ? chosen[ 0 ].name || chosen[ 0 ].badge || '' : '';
 					} )(),
+					resume: resumeAtLink,
 					onStarted: function ( productId, info ) {
 						setChosen( String( productId || '' ) );
 						setChosenInfo( info || {} );
+						setResumed( true );
 					},
 					onClose: function () {
 						setActive( null );
+						setResumeAtLink( false );
 					},
 				} )
 		);
@@ -2153,6 +2218,8 @@
 
 		var isSmtp = 'smtp' === values.delivery;
 		var isCloud = 'cloud' === values.source;
+
+		var credentialsFilled = !! String( values.host || '' ).trim() && !! String( values.user || '' ).trim() && ( !! String( values.password || '' ).trim() || !! data.hasPassword );
 
 		// Another SMTP plugin already delivers the site's mail: both delivery
 		// cards stay selectable, and the notice takes the place of the native
@@ -2313,7 +2380,7 @@
 						'test' === pending ? t.testing : t.test
 					)
 				),
-			isSmtp && isCloud && el( DeliveryPlans, { plans: data.plans, texts: t } ),
+			isSmtp && isCloud && el( DeliveryPlans, { plans: data.plans, texts: t, credentialsFilled: credentialsFilled } ),
 			message && el( 'p', { className: 'wcfa-block-smtp__message' }, message ),
 			! data.canSave && el( 'p', { className: 'wcfa-block-smtp__hint' }, t.noPermission ),
 			el(

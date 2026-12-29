@@ -1129,6 +1129,9 @@ msgstr "Domínio"
 msgid "Finish"
 msgstr "Finalizar"
 
+msgid "Finish Order"
+msgstr "Finalizar pedido"
+
 #: Includes/WcForceAuthPlanCheckout.php:1415
 msgid "Plan"
 msgstr "Plano"
