@@ -231,4 +231,13 @@ class SmtpCopyTest extends WpTestCase {
 			$this->assertNotContains( 'purchase', $text, $copy . ' does not mention a purchase' );
 		}
 	}
+
+	public function test_the_plans_note_explains_the_redirect_after_the_form(): void {
+		$note = strtolower( WcForceAuthSmtpCopy::plans_note() );
+
+		$this->assertNotContains( 'prices are defined', $note, 'the footnote no longer talks about who defines the prices' );
+		$this->assertContains( 'checkout', $note, 'the footnote names the Link Nacional checkout' );
+		$this->assertContains( 'redirect', $note, 'the footnote says the customer is redirected' );
+		$this->assertContains( 'form', $note, 'the footnote says the form comes first' );
+	}
 }

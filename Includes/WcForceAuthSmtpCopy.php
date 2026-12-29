@@ -134,7 +134,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function plans_note(): string {
-		return __( 'Prices are defined by the Link Nacional checkout. The plugin only sends the customer to the chosen plan.', 'woo-force-authentification-before-checkout' );
+		return __( 'After filling in the form and clicking the button, you will be redirected to the Link Nacional checkout to finish the purchase.', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**
