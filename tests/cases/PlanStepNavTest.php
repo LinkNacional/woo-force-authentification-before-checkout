@@ -38,6 +38,16 @@ class PlanStepNavTest extends WpTestCase {
 		$this->assertMatches( "/'domain' === step \\|\\| 'domainConfirm' === step \\|\\| 'country' === step \\|\\| 'link' === step/", $block, 'the block last step shows the back action' );
 	}
 
+	public function test_the_steps_are_laid_out_three_per_line(): void {
+		foreach ( array( 'Admin/css/wc-force-auth-admin-settings.css', 'Admin/css/wc-force-auth-block-panel.css' ) as $css ) {
+			$source = $this->file( $css );
+
+			$this->assertMatches( '/\.wcfa-plan-modal__steps\s*\{[^}]*display:\s*grid/', $source, $css . ' lays the steps out on more than one line' );
+			$this->assertMatches( '/\.wcfa-plan-modal__steps\s*\{[^}]*grid-template-columns:\s*repeat\(\s*3,/', $source, $css . ' puts three steps on each line' );
+			$this->assertMatches( '/\.wcfa-plan-modal__step-item:nth-child\(\s*4\s*\)::before\s*\{[^}]*content:\s*none/', $source, $css . ' drops the arrow that would open the second line' );
+		}
+	}
+
 	public function test_clickable_steps_look_clickable(): void {
 		foreach ( array( 'Admin/css/wc-force-auth-admin-settings.css', 'Admin/css/wc-force-auth-block-panel.css' ) as $css ) {
 			$source = $this->file( $css );

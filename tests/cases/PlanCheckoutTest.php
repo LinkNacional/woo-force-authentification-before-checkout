@@ -271,7 +271,7 @@ class PlanCheckoutTest extends WpTestCase {
 		foreach ( array( 'admin' => $css_admin, 'block' => $css_block ) as $name => $css ) {
 			$this->assertMatches( '/\.wcfa-plan-modal__steps\s*\{/', $css, $name . ' styles the breadcrumb' );
 			$this->assertMatches( '/\.wcfa-plan-modal__step-item\.is-current\s*\{/', $css, $name . ' styles the current step' );
-			$this->assertMatches( '/\.wcfa-plan-modal__steps\s*\{[^}]*justify-content:\s*space-evenly/', $css, $name . ' spreads the steps evenly across the width' );
+			$this->assertMatches( '/\.wcfa-plan-modal__steps\s*\{[^}]*grid-template-columns:\s*repeat\(\s*3,/', $css, $name . ' splits the steps three per line' );
 			$this->assertMatches( '/\.wcfa-plan-modal__steps\s*\{[^}]*font-size:\s*17px/', $css, $name . ' enlarges the breadcrumb labels' );
 			$this->assertMatches( '/\.wcfa-plan-modal__step-num\s*\{[^}]*width:\s*32px[^}]*height:\s*32px/', $css, $name . ' enlarges the step number circle' );
 			$this->assertMatches( '/\.wcfa-plan-modal__step-item \+ \.wcfa-plan-modal__step-item::before\s*\{[^}]*font-size:\s*22px/', $css, $name . ' enlarges the step separator' );

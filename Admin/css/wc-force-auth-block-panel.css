@@ -620,10 +620,11 @@
 }
 
 .wcfa-plan-modal__steps {
-	display: flex;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	align-items: center;
-	justify-content: space-evenly;
-	gap: 12px;
+	justify-items: start;
+	gap: 12px 16px;
 	margin: 0 0 18px;
 	padding: 0;
 	list-style: none;
@@ -643,6 +644,11 @@
 	margin-right: 6px;
 	font-size: 22px;
 	color: #CBD5E1;
+}
+
+.wcfa-plan-modal__step-item:nth-child(4)::before {
+	cursor: default;
+	content: none;
 }
 
 .wcfa-plan-modal__step-num {
