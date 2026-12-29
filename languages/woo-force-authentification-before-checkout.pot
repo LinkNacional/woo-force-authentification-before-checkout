@@ -1806,6 +1806,14 @@ msgstr ""
 msgid "Use a professional SMTP plan with authentication."
 msgstr ""
 
+#: Includes/WcForceAuthSmtpCopy.php:311
+msgid "Fill in the credentials delivered with your professional SMTP plan."
+msgstr ""
+
+#: Includes/WcForceAuthSmtpCopy.php:320
+msgid "Host, user, password and port for the chosen plan."
+msgstr ""
+
 #: Includes/WcForceAuthSmtpCopy.php:308
 msgid "Another SMTP plugin is active"
 msgstr ""

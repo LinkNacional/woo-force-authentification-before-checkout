@@ -1739,6 +1739,14 @@ msgstr "Cloud SMTP"
 msgid "Use a professional SMTP plan with authentication."
 msgstr "Use um plano de SMTP profissional com autenticação."
 
+#: Includes/WcForceAuthSmtpCopy.php:311
+msgid "Fill in the credentials delivered with your professional SMTP plan."
+msgstr "Preencha as credenciais entregues com o seu plano de SMTP profissional."
+
+#: Includes/WcForceAuthSmtpCopy.php:320
+msgid "Host, user, password and port for the chosen plan."
+msgstr "Host, usuário, senha e porta do plano escolhido."
+
 #: Includes/WcForceAuthSmtpCopy.php:308
 msgid "Another SMTP plugin is active"
 msgstr "Outro plugin de SMTP está ativo"

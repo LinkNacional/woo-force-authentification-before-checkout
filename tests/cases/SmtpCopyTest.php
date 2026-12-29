@@ -193,13 +193,35 @@ class SmtpCopyTest extends WpTestCase {
 			substr_count( $html, WcForceAuthSmtpCopy::delivery_desc() ),
 			'the delivery explanation shows in the label column and in the card header'
 		);
-		foreach ( array( 'source_desc', 'cloud_source_desc' ) as $copy ) {
-			$this->assertGreaterThan( 1, substr_count( $html, WcForceAuthSmtpCopy::$copy() ), $copy . ' repeats in the card header' );
-		}
+		$this->assertGreaterThan( 1, substr_count( $html, WcForceAuthSmtpCopy::source_desc() ), 'source_desc repeats in the card header' );
+		$this->assertSame(
+			1,
+			substr_count( $html, WcForceAuthSmtpCopy::cloud_source_desc() ),
+			'the cloud option sentence stays on the option, not on the block'
+		);
+		$this->assertSame(
+			1,
+			substr_count( $html, WcForceAuthSmtpCopy::cloud_block_desc() ),
+			'the cloud block describes the credentials in its own words'
+		);
+		$this->assertSame(
+			1,
+			substr_count( $html, WcForceAuthSmtpCopy::cloud_block_sub() ),
+			'the cloud card header carries its own subtitle'
+		);
 		$this->assertSame(
 			1,
 			substr_count( $html, WcForceAuthSmtpCopy::plans_desc() ),
 			'the shared plans explanation appears once on the screen'
 		);
+	}
+
+	public function test_the_cloud_sentences_never_ask_to_buy(): void {
+		foreach ( array( 'cloud_source_desc', 'cloud_block_desc', 'cloud_block_sub' ) as $copy ) {
+			$text = strtolower( WcForceAuthSmtpCopy::$copy() );
+
+			$this->assertNotContains( 'buy', $text, $copy . ' does not ask to buy' );
+			$this->assertNotContains( 'purchase', $text, $copy . ' does not mention a purchase' );
+		}
 	}
 }

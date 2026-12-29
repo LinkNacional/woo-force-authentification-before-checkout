@@ -300,6 +300,27 @@ class WcForceAuthSmtpCopy {
 	}
 
 	/**
+	 * Description of the Cloud SMTP credentials block.
+	 *
+	 * Kept apart from the option sentence: the block below the choice explains
+	 * what to fill in, instead of repeating the same line twice on the screen.
+	 *
+	 * @return string
+	 */
+	public static function cloud_block_desc(): string {
+		return __( 'Fill in the credentials delivered with your professional SMTP plan.', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
+	 * Subtitle of the Cloud SMTP credentials card header.
+	 *
+	 * @return string
+	 */
+	public static function cloud_block_sub(): string {
+		return __( 'Host, user, password and port for the chosen plan.', 'woo-force-authentification-before-checkout' );
+	}
+
+	/**
 	 * Heading of the notice shown when another SMTP plugin is active.
 	 *
 	 * @return string
