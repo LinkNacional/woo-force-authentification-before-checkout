@@ -1058,6 +1058,30 @@ msgstr "Sim, é válido"
 msgid "No, change the e-mail"
 msgstr "Não, alterar o e-mail"
 
+msgid "Confirm the domain"
+msgstr "Confirme o domínio"
+
+msgid "Is this domain really correct?"
+msgstr "Este domínio está realmente correto?"
+
+msgid "It is used to authenticate the e-mail delivery."
+msgstr "Ele é usado para autenticar a entrega dos e-mails."
+
+msgid "Yes, it is correct"
+msgstr "Sim, está correto"
+
+msgid "No, change the domain"
+msgstr "Não, alterar o domínio"
+
+msgid "Personal data"
+msgstr "Dados pessoais"
+
+msgid "Confirm e-mail"
+msgstr "Confirme o e-mail"
+
+msgid "Confirm domain"
+msgstr "Confirme o domínio"
+
 #: Includes/WcForceAuthPlanCheckout.php:1403
 msgid "Inform the domain you will authenticate"
 msgstr "Informe o domínio que será autenticado"
@@ -1079,10 +1103,6 @@ msgstr "Usamos o país na compra."
 #: Includes/WcForceAuthSettings.php:771
 msgid "Country"
 msgstr "País"
-
-#: Includes/WcForceAuthPlanCheckout.php:1410
-msgid "Name"
-msgstr "Nome"
 
 #: Includes/WcForceAuthPlanCheckout.php:1412
 #: Includes/WcForceAuthPlanCheckout.php:1416

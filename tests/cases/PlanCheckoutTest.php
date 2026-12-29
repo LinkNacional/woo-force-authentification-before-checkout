@@ -250,11 +250,12 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertMatches( "/useState\(\s*String\(\s*flow\.userEmail/", $block, 'the block e-mail starts with the WordPress e-mail' );
 		$this->assertMatches( "/useState\(\s*normalizeDomain\(\s*flow\.siteDomain/", $block, 'the block domain starts with the site host' );
 
-		// The button of each step clears that step instead of asking for the data.
+		// Only the identity step clears its fields: the domain step is a single
+		// field and stays with the input alone.
 		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
 			$this->assertContains( 'clear-identity', $js, $name . ' draws the button that clears the identity fields' );
-			$this->assertContains( 'clear-domain', $js, $name . ' draws the button that clears the domain field' );
 			$this->assertContains( 'clearFields', $js, $name . ' reads the clear label from the provider' );
+			$this->assertFalse( false !== strpos( $js, 'clear-domain' ), $name . ' keeps the domain step to the field alone' );
 		}
 
 		// Breadcrumb on both surfaces.
@@ -923,8 +924,8 @@ class PlanCheckoutTest extends WpTestCase {
 		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
 			$this->assertContains( 'siteDomain', $js, $name . ' reads the current site host' );
 			$this->assertContains( 'userEmail', $js, $name . ' reads the logged-in user e-mail' );
-			$this->assertContains( 'clear-domain', $js, $name . ' draws the button that clears the domain' );
 			$this->assertContains( 'clear-identity', $js, $name . ' draws the button that clears the identity' );
+			$this->assertFalse( false !== strpos( $js, 'clear-domain' ), $name . ' does not draw a clear button on the domain step' );
 		}
 	}
 
@@ -946,6 +947,24 @@ class PlanCheckoutTest extends WpTestCase {
 		$this->assertTrue( false !== strpos( $block, "window.open( '', 'wcfaPlanCheckout' )" ), 'block opens a new tab on the button click' );
 		$this->assertMatches( '/state\.step === \'country\'[\s\S]{0,400}state\.step = \'link\'/', $admin, 'admin advances to the final step without requesting the token' );
 		$this->assertMatches( '/\'country\' === step[\s\S]{0,400}setStep\( \'link\' \)/', $block, 'block advances to the final step without requesting the token' );
+	}
+
+	public function test_the_domain_is_confirmed_in_its_own_step_and_the_breadcrumb_labels_are_suggestive(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-block-panel.js' );
+		$checkout = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Includes/WcForceAuthPlanCheckout.php' );
+
+		foreach ( array( 'admin' => $admin, 'block' => $block ) as $name => $js ) {
+			$this->assertContains( 'domainConfirm', $js, $name . ' asks to confirm the domain after typing it' );
+			$this->assertContains( 'confirm-domain', $js, $name . ' renders the confirmation value of the domain' );
+			$this->assertContains( 'labelStepConfirmDomain', $js, $name . ' labels the new step in the breadcrumb' );
+		}
+
+		$this->assertContains( 'labelStepConfirmDomain', $checkout, 'the domain confirmation label is translated' );
+		$this->assertContains( 'Personal data', $checkout, 'the first step is labelled as the personal data' );
+		$this->assertContains( 'Confirm e-mail', $checkout, 'the second step is labelled as the e-mail confirmation' );
+		$this->assertContains( 'Confirm domain', $checkout, 'the new step is labelled as the domain confirmation' );
+		$this->assertContains( 'confirmDomainQuestion', $checkout, 'the domain confirmation asks a question' );
 	}
 
 	public function test_the_clear_button_sits_below_the_fields_and_steps_slide(): void {

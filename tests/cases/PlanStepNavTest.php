@@ -35,7 +35,7 @@ class PlanStepNavTest extends WpTestCase {
 		$block = $this->file( 'Admin/js/wc-force-auth-block-panel.js' );
 
 		$this->assertMatches( '/state\.step === \'link\'[\s\S]{0,200}country/s', $admin, 'the admin last step goes back to the country step' );
-		$this->assertMatches( "/'domain' === step \\|\\| 'country' === step \\|\\| 'link' === step/", $block, 'the block last step shows the back action' );
+		$this->assertMatches( "/'domain' === step \\|\\| 'domainConfirm' === step \\|\\| 'country' === step \\|\\| 'link' === step/", $block, 'the block last step shows the back action' );
 	}
 
 	public function test_clickable_steps_look_clickable(): void {

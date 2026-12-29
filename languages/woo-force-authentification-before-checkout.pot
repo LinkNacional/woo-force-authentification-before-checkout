@@ -1102,6 +1102,30 @@ msgstr ""
 msgid "No, change the e-mail"
 msgstr ""
 
+msgid "Confirm the domain"
+msgstr ""
+
+msgid "Is this domain really correct?"
+msgstr ""
+
+msgid "It is used to authenticate the e-mail delivery."
+msgstr ""
+
+msgid "Yes, it is correct"
+msgstr ""
+
+msgid "No, change the domain"
+msgstr ""
+
+msgid "Personal data"
+msgstr ""
+
+msgid "Confirm e-mail"
+msgstr ""
+
+msgid "Confirm domain"
+msgstr ""
+
 #: Includes/WcForceAuthPlanCheckout.php:1403
 msgid "Inform the domain you will authenticate"
 msgstr ""
@@ -1122,10 +1146,6 @@ msgstr ""
 #: Includes/WcForceAuthPlanCheckout.php:1413
 #: Includes/WcForceAuthSettings.php:771
 msgid "Country"
-msgstr ""
-
-#: Includes/WcForceAuthPlanCheckout.php:1410
-msgid "Name"
 msgstr ""
 
 #: Includes/WcForceAuthPlanCheckout.php:1412

@@ -462,13 +462,14 @@
 		return out;
 	}
 
-	var planSteps = ['identity', 'confirm', 'domain', 'country', 'link'];
+	var planSteps = ['identity', 'confirm', 'domain', 'domainConfirm', 'country', 'link'];
 
 	function stepsMarkup(step, i18n) {
 		var stepLabels = {
 			identity: i18n.labelStepIdentity || '',
 			confirm: i18n.labelStepConfirm || '',
 			domain: i18n.labelStepDomain || '',
+			domainConfirm: i18n.labelStepConfirmDomain || '',
 			country: i18n.labelStepCountry || '',
 			link: i18n.labelStepLink || '',
 		};
@@ -539,8 +540,14 @@
 
 		if (step === 'domain') {
 			return (
-				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />' +
-				'<button type="button" class="wcfa-plan-modal__prefill" data-action="clear-domain">' + i18n.clearFields + '</button>'
+				'<input type="text" class="wcfa-plan-modal__input" data-field="domain" placeholder="' + i18n.domainPlaceholder + '" />'
+			);
+		}
+
+		if (step === 'domainConfirm') {
+			return (
+				'<p class="wcfa-plan-modal__question">' + i18n.confirmDomainQuestion + '</p>' +
+				'<p class="wcfa-plan-modal__value" data-field="confirm-domain"></p>'
 			);
 		}
 
@@ -591,6 +598,7 @@
 			identity: i18n.stepIdentity || '',
 			confirm: i18n.stepConfirm || '',
 			domain: i18n.stepDomain || '',
+			domainConfirm: i18n.stepConfirmDomain || '',
 			country: i18n.stepCountry || '',
 			link: i18n.linkReady || '',
 		};
@@ -599,6 +607,7 @@
 			identity: i18n.identityHint || '',
 			confirm: i18n.confirmHint || '',
 			domain: i18n.domainHint || '',
+			domainConfirm: i18n.confirmDomainHint || '',
 			country: i18n.countryHint || '',
 			link: '',
 		};
@@ -660,6 +669,10 @@
 				$modal.find('[data-field="domain"]').val(state.domain);
 			}
 
+			if (state.step === 'domainConfirm') {
+				$modal.find('[data-field="confirm-domain"]').text(state.domain);
+			}
+
 			if (state.step === 'country') {
 				$modal.find('[data-field="country"]').val(state.country);
 			}
@@ -681,11 +694,17 @@
 				return;
 			}
 
+			if (state.step === 'domainConfirm') {
+				$actions.append('<button type="button" class="button" data-action="reject-domain">' + (i18n.confirmDomainNo || '') + '</button>');
+				$actions.append('<button type="button" class="button button-primary" data-action="accept-domain">' + (i18n.confirmDomainYes || '') + '</button>');
+				return;
+			}
+
 			if (state.step !== 'link') {
 				$actions.append('<button type="button" class="button" data-action="cancel">' + (i18n.cancel || '') + '</button>');
 			}
 
-			if (state.step === 'domain' || state.step === 'country' || state.step === 'link') {
+			if (state.step === 'domain' || state.step === 'domainConfirm' || state.step === 'country' || state.step === 'link') {
 				$actions.append('<button type="button" class="button" data-action="back">' + (i18n.back || '') + '</button>');
 			}
 
@@ -853,14 +872,20 @@
 			render();
 		});
 
-		$modal.on('click', '[data-action="clear-domain"]', function () {
-			state.domain = '';
-			$modal.find('[data-field="domain"]').val('').trigger('focus');
-		});
-
 		$modal.on('click', '[data-action="accept"]', function () {
 			state.step = 'domain';
 			render();
+		});
+
+		$modal.on('click', '[data-action="accept-domain"]', function () {
+			state.step = 'country';
+			render();
+		});
+
+		$modal.on('click', '[data-action="reject-domain"]', function () {
+			state.step = 'domain';
+			render();
+			$modal.find('[data-field="domain"]').trigger('focus');
 		});
 
 		$modal.on('click', '[data-action="reject"]', function () {
@@ -889,7 +914,7 @@
 		});
 
 		$modal.on('click', '[data-action="back"]', function () {
-			state.step = state.step === 'link' ? 'country' : (state.step === 'country' ? 'domain' : 'confirm');
+			state.step = state.step === 'link' ? 'country' : (state.step === 'country' ? 'domainConfirm' : (state.step === 'domainConfirm' ? 'domain' : 'confirm'));
 			render();
 		});
 
@@ -943,7 +968,7 @@
 				}
 
 				state.domain = domain;
-				state.step = 'country';
+				state.step = 'domainConfirm';
 				render();
 				return;
 			}

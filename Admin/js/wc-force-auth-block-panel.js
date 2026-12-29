@@ -1277,7 +1277,7 @@
 				}
 
 				setDomain( clean );
-				setStep( 'country' );
+				setStep( 'domainConfirm' );
 				return;
 			}
 
@@ -1295,11 +1295,12 @@
 			}
 		}
 
-		var stepOrder = [ 'identity', 'confirm', 'domain', 'country', 'link' ];
+		var stepOrder = [ 'identity', 'confirm', 'domain', 'domainConfirm', 'country', 'link' ];
 		var stepLabels = {
 			identity: t.labelStepIdentity || '',
 			confirm: t.labelStepConfirm || '',
 			domain: t.labelStepDomain || '',
+			domainConfirm: t.labelStepConfirmDomain || '',
 			country: t.labelStepCountry || '',
 			link: t.labelStepLink || '',
 		};
@@ -1410,21 +1411,9 @@
 					},
 				} )
 			);
-
-			fields.push(
-				el(
-					'button',
-					{
-						key: 'clear-domain',
-						type: 'button',
-						className: 'wcfa-plan-modal__prefill',
-						onClick: function () {
-							setDomain( '' );
-						},
-					},
-					t.clearFields
-				)
-			);
+		} else if ( 'domainConfirm' === step ) {
+			fields.push( el( 'p', { key: 'question', className: 'wcfa-plan-modal__question' }, t.confirmDomainQuestion ) );
+			fields.push( el( 'p', { key: 'value', className: 'wcfa-plan-modal__value', 'data-field': 'confirm-domain' }, domain ) );
 		} else if ( 'country' === step ) {
 			fields.push( el( 'label', { key: 'country-label', className: 'wcfa-plan-modal__label' }, t.labelCountry ) );
 			fields.push(
@@ -1534,6 +1523,7 @@
 			identity: t.stepIdentity,
 			confirm: t.stepConfirm,
 			domain: t.stepDomain,
+			domainConfirm: t.stepConfirmDomain,
 			country: t.stepCountry,
 			link: t.linkReady,
 		};
@@ -1542,6 +1532,7 @@
 			identity: t.identityHint,
 			confirm: t.confirmHint,
 			domain: t.domainHint,
+			domainConfirm: t.confirmDomainHint,
 			country: t.countryHint,
 			link: '',
 		};
@@ -1577,6 +1568,35 @@
 					t.confirmYes
 				)
 			);
+		} else if ( 'domainConfirm' === step ) {
+			actions.push(
+				el(
+					'button',
+					{
+						key: 'reject-domain',
+						type: 'button',
+						className: 'button',
+						disabled: busy,
+						onClick: function () {
+							setStep( 'domain' );
+						},
+					},
+					t.confirmDomainNo
+				),
+				el(
+					'button',
+					{
+						key: 'accept-domain',
+						type: 'button',
+						className: 'button button-primary',
+						disabled: busy,
+						onClick: function () {
+							setStep( 'country' );
+						},
+					},
+					t.confirmDomainYes
+				)
+			);
 		} else {
 			if ( 'link' !== step ) {
 				actions.push(
@@ -1593,7 +1613,7 @@
 				);
 			}
 
-			if ( 'domain' === step || 'country' === step || 'link' === step ) {
+			if ( 'domain' === step || 'domainConfirm' === step || 'country' === step || 'link' === step ) {
 				actions.push(
 					el(
 						'button',
@@ -1603,7 +1623,7 @@
 							className: 'button',
 							disabled: busy,
 							onClick: function () {
-								setStep( 'link' === step ? 'country' : ( 'country' === step ? 'domain' : 'confirm' ) );
+								setStep( 'link' === step ? 'country' : ( 'country' === step ? 'domainConfirm' : ( 'domainConfirm' === step ? 'domain' : 'confirm' ) ) );
 							},
 						},
 						t.back
