@@ -1688,8 +1688,8 @@ msgid "Hide SMTP plans"
 msgstr "Ocultar planos de SMTP"
 
 #: Includes/WcForceAuthSmtpCopy.php:191
-msgid "View details"
-msgstr "Ver detalhes"
+msgid "View plans"
+msgstr "Ver planos"
 
 #: Includes/WcForceAuthSmtpCopy.php:200
 msgid "/month"

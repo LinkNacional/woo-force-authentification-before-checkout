@@ -188,7 +188,7 @@ class WcForceAuthSmtpCopy {
 	 * @return string
 	 */
 	public static function view_details(): string {
-		return __( 'View details', 'woo-force-authentification-before-checkout' );
+		return __( 'View plans', 'woo-force-authentification-before-checkout' );
 	}
 
 	/**

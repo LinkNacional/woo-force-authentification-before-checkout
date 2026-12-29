@@ -1755,7 +1755,7 @@ msgid "Hide SMTP plans"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:191
-msgid "View details"
+msgid "View plans"
 msgstr ""
 
 #: Includes/WcForceAuthSmtpCopy.php:200

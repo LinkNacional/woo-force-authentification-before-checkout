@@ -10,7 +10,7 @@ use WcfaTests\Lib\WpTestCase;
 
 /**
  * Once a plan is chosen the three cards give room to one block: the acquired
- * plan and a "View details" link to the Link Nacional account.
+ * plan and a "View plans" link to the Link Nacional account.
  */
 class PlanDetailTest extends WpTestCase {
 
@@ -61,7 +61,7 @@ class PlanDetailTest extends WpTestCase {
 		);
 		$this->assertContains( 'Starter SMTP 50k', $html, 'the detail block names the acquired plan' );
 		$this->assertContains( 'https://cliente.linknacional.com.br/', $html, 'the detail link points to the Link Nacional account' );
-		$this->assertContains( 'View details', $html, 'the detail link has its own label' );
+		$this->assertContains( 'View plans', $html, 'the detail link has its own label' );
 		$this->assertContains( 'data-wcfa-plan-switch', $html, 'the cards switch is still offered' );
 	}
 
