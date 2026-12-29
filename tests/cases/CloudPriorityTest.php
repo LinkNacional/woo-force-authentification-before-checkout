@@ -174,55 +174,12 @@ class CloudPriorityTest extends WpTestCase {
 		$this->assertSame( 'localhost', $phpmailer->Host, 'the foreign host stays untouched' );
 	}
 
-	public function test_a_swapped_mailer_is_restored_when_cloud_is_ready(): void {
-		$this->clear_credentials();
-		$this->block_cloud();
+	public function test_cloud_takes_the_message_at_the_very_end_of_pre_wp_mail(): void {
+		$priority = has_filter( 'pre_wp_mail', array( WcForceAuthSmtpMailer::instance(), 'deliver' ) );
 
-		$swap = static function () {
-			global $phpmailer;
-
-			$phpmailer = new class() extends \PHPMailer\PHPMailer\PHPMailer {
-			};
-
-			return null;
-		};
-
-		add_filter( 'pre_wp_mail', $swap, 10 );
-		$this->pre_callbacks[] = $swap;
-		WcForceAuthMailDetector::flush_cache();
-
-		$had    = array_key_exists( 'phpmailer', $GLOBALS );
-		$before = $had ? $GLOBALS['phpmailer'] : null;
-
-		try {
-			apply_filters(
-				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core WordPress hook, probed on purpose.
-				'pre_wp_mail',
-				null,
-				array(
-					'to'          => array( 'probe@example.com' ),
-					'subject'     => 'probe',
-					'message'     => 'probe',
-					'headers'     => array(),
-					'attachments' => array(),
-					'embeds'      => array(),
-				)
-			);
-
-			$instance = $GLOBALS['phpmailer'] ?? null;
-			$class    = is_object( $instance ) ? get_class( $instance ) : '';
-		} finally {
-			if ( $had ) {
-				$GLOBALS['phpmailer'] = $before;
-			} else {
-				unset( $GLOBALS['phpmailer'] );
-			}
-		}
-
-		$this->assertTrue(
-			in_array( $class, array( 'PHPMailer\PHPMailer\PHPMailer', 'WP_PHPMailer' ), true ),
-			'the foreign mailer swap is undone so the Cloud host is what sends'
-		);
+		$this->assertTrue( false !== $priority, 'the mailer is hooked on pre_wp_mail' );
+		$this->assertSame( PHP_INT_MAX, (int) $priority, 'the hook runs after every other plugin filter' );
+		$this->assertFalse( has_filter( 'pre_wp_mail', array( WcForceAuthSmtpMailer::instance(), 'restore_core_mailer' ) ), 'the old mailer swap is gone' );
 	}
 
 	public function test_a_ready_cloud_still_probes_the_foreign_smtp(): void {

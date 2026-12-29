@@ -40,6 +40,7 @@ require $wp_load;
 require __DIR__ . '/lib/TestCase.php';
 require __DIR__ . '/lib/Runner.php';
 require __DIR__ . '/lib/Mailpit.php';
+require __DIR__ . '/lib/FakeSmtp.php';
 require __DIR__ . '/lib/Wp.php';
 require __DIR__ . '/lib/WpTestCase.php';
 require __DIR__ . '/lib/WpdfExitSignal.php';

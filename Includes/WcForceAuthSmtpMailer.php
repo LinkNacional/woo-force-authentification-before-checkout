@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * that belongs to the surface that asked for the code.
  *
  * When another SMTP plugin is active the mailer steps aside: that plugin owns
- * delivery.
+ * delivery. Cloud SMTP is the exception: with a complete credential set it
+ * delivers the message itself in `pre_wp_mail`, before any competitor takes it.
  *
  * @package Lkn\WcForceAuth
  */
@@ -71,56 +72,38 @@ class WcForceAuthSmtpMailer {
 	 */
 	public function register() {
 		add_action( 'phpmailer_init', array( $this, 'apply' ), self::HOOK_PRIORITY );
-		add_filter( 'pre_wp_mail', array( $this, 'restore_core_mailer' ), self::HOOK_PRIORITY, 2 );
+
+		// Last listener on the hook every mail plugin honours: with Cloud ready,
+		// the message is delivered here and no competitor takes it over.
+		add_filter( 'pre_wp_mail', array( $this, 'deliver' ), PHP_INT_MAX, 2 );
 	}
 
 	/**
-	 * Undo a mailer swap when Cloud SMTP is ready to deliver.
+	 * Deliver through Cloud before any other plugin gets the message.
 	 *
-	 * Plugins such as SolidWP Mail replace the global PHPMailer with their own
-	 * subclass inside `pre_wp_mail` and only pick the connection inside
-	 * `send()`; touching `phpmailer_init` is not enough there, because their
-	 * send ignores the host set on the instance. With complete Cloud SMTP
-	 * credentials the core mailer is restored, so Cloud delivers instead.
+	 * FluentSMTP/Post SMTP replace wp_mail() and SolidWP swaps the global
+	 * mailer, choosing their connection inside their own send(); no priority on
+	 * `phpmailer_init` back them off. All of them, however, fire `pre_wp_mail`, so
+	 * Cloud takes the message there when its credentials are complete.
 	 *
 	 * Hook: pre_wp_mail.
 	 *
 	 * @param null|bool $pre  Short-circuit value from another plugin.
 	 * @param array     $atts wp_mail() arguments.
-	 * @return null|bool Untouched short-circuit value.
+	 * @return null|bool Untouched short-circuit value, or the Cloud send result.
 	 */
-	public function restore_core_mailer( $pre, $atts = array() ) {
-		if ( null !== $pre || null === self::cloud_config() ) {
+	public function deliver( $pre, $atts = array() ) {
+		if ( null !== $pre ) {
 			return $pre;
 		}
 
-		if ( ! array_key_exists( 'phpmailer', $GLOBALS ) ) {
+		$config = self::cloud_config();
+
+		if ( null === $config ) {
 			return $pre;
 		}
 
-		$instance = $GLOBALS['phpmailer'];
-
-		if ( ! $instance instanceof \PHPMailer\PHPMailer\PHPMailer ) {
-			return $pre;
-		}
-
-		if ( in_array( get_class( $instance ), array( 'PHPMailer\PHPMailer\PHPMailer', 'WP_PHPMailer' ), true ) ) {
-			return $pre;
-		}
-
-		if ( ! class_exists( 'WP_PHPMailer' ) ) {
-			require_once ABSPATH . WPINC . '/class-wp-phpmailer.php';
-		}
-
-		$fresh             = new \WP_PHPMailer( true );
-		$fresh::$validator = static function ( $email ) {
-			return (bool) is_email( $email );
-		};
-
-		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restoring the core mailer on purpose.
-		$GLOBALS['phpmailer'] = $fresh;
-
-		return $pre;
+		return WcForceAuthCloudDelivery::deliver( is_array( $atts ) ? $atts : array(), $config );
 	}
 
 	/**
@@ -131,7 +114,7 @@ class WcForceAuthSmtpMailer {
 	 *
 	 * @return array{delivery:string,host:string,user:string,password:string,port:int}|null
 	 */
-	private static function cloud_config() {
+	public static function cloud_config() {
 		foreach ( array( 'block', 'store' ) as $scope ) {
 			$prefix = ( 'block' === $scope )
 				? WcForceAuthBlockSmtp::OPTION_PREFIX
@@ -212,6 +195,16 @@ class WcForceAuthSmtpMailer {
 			return;
 		}
 
+		self::apply_cloud( $phpmailer, $config );
+	}
+
+	/**
+	 * Point a PHPMailer instance at the Cloud SMTP server.
+	 *
+	 * @param \PHPMailer\PHPMailer\PHPMailer $phpmailer Mailer instance.
+	 * @param array                         $config    Complete Cloud credentials.
+	 */
+	public static function apply_cloud( $phpmailer, array $config ) {
 		$phpmailer->isSMTP();
 		$phpmailer->Host    = $config['host'];
 		$phpmailer->Port    = $config['port'];

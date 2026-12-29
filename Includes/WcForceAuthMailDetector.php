@@ -105,7 +105,7 @@ class WcForceAuthMailDetector {
 		// The probe must see the site as it is: this plugin's own pre_wp_mail
 		// filter would undo the foreign swap it is trying to detect.
 		$self     = WcForceAuthSmtpMailer::instance();
-		$callback = array( $self, 'restore_core_mailer' );
+		$callback = array( $self, 'deliver' );
 		$priority = has_filter( 'pre_wp_mail', $callback );
 
 		if ( false !== $priority ) {

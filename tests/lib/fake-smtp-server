@@ -1,0 +1,92 @@
+<?php
+
+// phpcs:disable -- standalone CLI test helper; not shipped in the plugin release.
+
+if ( ! defined( 'ABSPATH' ) && 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
+// phpcs:disable -- Standalone SMTP sink for the test suite; not shipped in the plugin release.
+
+/**
+ * Minimal SMTP sink used by the test suite.
+ *
+ * Speaks just enough SMTP (EHLO, AUTH LOGIN/PLAIN, MAIL FROM, RCPT TO, DATA,
+ * QUIT) to accept one message from PHPMailer and write the DATA payload to the
+ * file given as argv[1]. Prints the port it bound to on stdout so the test can
+ * point the Cloud credentials at it.
+ */
+
+$out  = isset( $argv[1] ) ? (string) $argv[1] : '';
+$sock = @stream_socket_server( 'tcp://127.0.0.1:0', $errno, $errstr );
+
+if ( ! $sock ) {
+	fwrite( STDERR, "listen: {$errstr}\n" );
+	exit( 1 );
+}
+
+$name = (string) stream_socket_get_name( $sock, false );
+$port = (int) substr( $name, strrpos( $name, ':' ) + 1 );
+
+echo $port . "\n";
+fflush( STDOUT );
+
+$conn = @stream_socket_accept( $sock, 30 );
+
+if ( ! $conn ) {
+	exit( 0 );
+}
+
+stream_set_timeout( $conn, 10 );
+fwrite( $conn, "220 fake.local ESMTP\r\n" );
+
+while ( ( $line = fgets( $conn, 4096 ) ) !== false ) {
+	$cmd = strtoupper( trim( $line ) );
+
+	if ( str_starts_with( $cmd, 'EHLO' ) || str_starts_with( $cmd, 'HELO' ) ) {
+		fwrite( $conn, "250-fake.local\r\n250-AUTH LOGIN PLAIN\r\n250 OK\r\n" );
+	} elseif ( str_starts_with( $cmd, 'AUTH LOGIN' ) ) {
+		if ( 'AUTH LOGIN' === $cmd ) {
+			fwrite( $conn, "334 VXNlcm5hbWU6\r\n" );
+			fgets( $conn, 4096 );
+		}
+
+		fwrite( $conn, "334 UGFzc3dvcmQ6\r\n" );
+		fgets( $conn, 4096 );
+		fwrite( $conn, "235 2.7.0 Authentication successful\r\n" );
+	} elseif ( str_starts_with( $cmd, 'AUTH PLAIN' ) ) {
+		if ( 'AUTH PLAIN' === $cmd ) {
+			fwrite( $conn, "334 \r\n" );
+			fgets( $conn, 4096 );
+		}
+
+		fwrite( $conn, "235 2.7.0 Authentication successful\r\n" );
+	} elseif ( str_starts_with( $cmd, 'MAIL FROM' ) || str_starts_with( $cmd, 'RCPT TO' ) ) {
+		fwrite( $conn, "250 OK\r\n" );
+	} elseif ( str_starts_with( $cmd, 'DATA' ) ) {
+		fwrite( $conn, "354 End data with <CR><LF>.<CR><LF>\r\n" );
+		$payload = '';
+
+		while ( ( $data_line = fgets( $conn, 8192 ) ) !== false ) {
+			if ( ".\r\n" === $data_line || ".\n" === $data_line ) {
+				break;
+			}
+
+			$payload .= $data_line;
+		}
+
+		if ( '' !== $out ) {
+			file_put_contents( $out, $payload );
+		}
+
+		fwrite( $conn, "250 OK\r\n" );
+	} elseif ( str_starts_with( $cmd, 'QUIT' ) ) {
+		fwrite( $conn, "221 Bye\r\n" );
+		break;
+	} else {
+		fwrite( $conn, "250 OK\r\n" );
+	}
+}
+
+fclose( $conn );
+fclose( $sock );
