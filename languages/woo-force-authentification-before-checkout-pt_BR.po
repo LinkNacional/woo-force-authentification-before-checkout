@@ -1620,7 +1620,7 @@ msgstr "Dashboard de relatórios"
 #: Includes/WcForceAuthSettings.php:677 Includes/WcForceAuthSettings.php:693
 #: Includes/WcForceAuthSettings.php:709
 msgid "Send authenticated messages"
-msgstr "Envie mensagens autenticadas"
+msgstr "Envio de mensagens autenticadas"
 
 #: Includes/WcForceAuthSettings.php:678 Includes/WcForceAuthSettings.php:694
 #: Includes/WcForceAuthSettings.php:710
