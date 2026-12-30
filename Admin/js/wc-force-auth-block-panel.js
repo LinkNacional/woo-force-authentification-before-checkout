@@ -1074,6 +1074,22 @@
 	}
 
 	/**
+	 * Every field of the purchase form is filled and coherent: the finish
+	 * button stays disabled while one is missing, so a click never starts a
+	 * checkout with empty data.
+	 */
+	function planFormComplete( fields ) {
+		return !! (
+			String( fields.productId || '' ).trim() &&
+			String( fields.firstName || '' ).trim() &&
+			String( fields.lastName || '' ).trim() &&
+			isPlanEmail( fields.email ) &&
+			normalizeDomain( fields.domain ) &&
+			/^[A-Z]{2}$/.test( String( fields.country || '' ).toUpperCase() )
+		);
+	}
+
+	/**
 	 * The "Choose plan" multi-step dialog: identity, e-mail confirmation, domain,
 	 * country and the encrypted token form POST.
 	 *
@@ -1177,6 +1193,15 @@
 		var busyState = useState( false );
 		var busy = busyState[ 0 ];
 		var setBusy = busyState[ 1 ];
+
+		var canFinish = planFormComplete( {
+			productId: props.planId,
+			firstName: firstName,
+			lastName: lastName,
+			email: email,
+			domain: domain,
+			country: country,
+		} );
 
 		// Half a turn on every step change, but not when the dialog first opens.
 		var dialogRef = useRef( null );
@@ -1622,6 +1647,12 @@
 						method: 'POST',
 						action: action,
 						referrerPolicy: 'no-referrer',
+						onSubmit: function ( event ) {
+							// A native submit (Enter, keyboard activation) must never
+							// leave the page with the hidden fields empty: the flow
+							// always goes through the token.
+							event.preventDefault();
+						},
 					},
 					el( 'input', { type: 'hidden', name: 'domain', value: domain } ),
 					el( 'input', { type: 'hidden', name: 'email', value: email.trim() } ),
@@ -1631,10 +1662,11 @@
 							type: 'submit',
 							className: 'button button-primary wcfa-plan-modal__finish',
 							'data-field': 'checkout-submit',
+							disabled: ! canFinish,
 							onClick: function ( event ) {
 								event.preventDefault();
 
-								if ( busy ) {
+								if ( busy || ! canFinish ) {
 									return;
 								}
 

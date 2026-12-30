@@ -315,16 +315,49 @@ class WcForceAuthPlanCheckout {
 		$record = array(
 			'product_id' => preg_replace( '/[^0-9]/', '', (string) ( $data['product_id'] ?? '' ) ),
 			'plan_name'  => sanitize_text_field( (string) ( $data['plan_name'] ?? '' ) ),
-			'firstname'  => sanitize_text_field( (string) ( $data['firstname'] ?? '' ) ),
-			'lastname'   => sanitize_text_field( (string) ( $data['lastname'] ?? '' ) ),
-			'email'      => sanitize_email( (string) ( $data['email'] ?? '' ) ),
-			'domain'     => strtolower( sanitize_text_field( (string) ( $data['domain'] ?? '' ) ) ),
-			'country'    => strtoupper( sanitize_text_field( (string) ( $data['country'] ?? '' ) ) ),
+			'firstname'  => self::sanitize_name( $data['firstname'] ?? '' ),
+			'lastname'   => self::sanitize_name( $data['lastname'] ?? '' ),
+			'email'      => self::sanitize_plan_email( $data['email'] ?? '' ),
+			'domain'     => self::sanitize_domain( $data['domain'] ?? '' ),
+			'country'    => self::sanitize_country( $data['country'] ?? '' ),
 		);
+
+		// A partial form never replaces the last complete one: the shortcut back
+		// to the checkout must not carry missing data. The stored record is
+		// handed back instead, so the caller keeps a coherent state.
+		if ( ! self::plan_form_complete( $record ) ) {
+			return self::resumed( $scope );
+		}
 
 		update_option( self::resume_option( $scope ), $record, false );
 
 		return $record;
+	}
+
+	/**
+	 * Whether every field of a checkout form is filled and coherent.
+	 *
+	 * Same rule the dialog applies before enabling "Finish purchase": the plan
+	 * exists, the names are names, the e-mail is an e-mail, the domain is a
+	 * host and the country is a known code.
+	 *
+	 * @param array<string,string> $record Form record.
+	 * @return bool
+	 */
+	private static function plan_form_complete( array $record ): bool {
+		$pid = (string) ( $record['product_id'] ?? '' );
+
+		if ( '' === $pid || null === self::find_plan( $pid ) || 0 === self::plan_pid( $pid ) ) {
+			return false;
+		}
+
+		foreach ( array( 'firstname', 'lastname', 'email', 'domain', 'country' ) as $field ) {
+			if ( '' === (string) ( $record[ $field ] ?? '' ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

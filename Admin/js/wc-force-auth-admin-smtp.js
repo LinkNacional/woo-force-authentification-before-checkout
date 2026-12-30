@@ -141,6 +141,22 @@
 		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
 	}
 
+	/**
+	 * Every field of the purchase form is filled and coherent: the finish
+	 * button stays disabled while one is missing, so a click never starts a
+	 * checkout with empty data.
+	 */
+	function planComplete(state) {
+		return !!(
+			String(state.productId || '').trim() &&
+			String(state.firstName || '').trim() &&
+			String(state.lastName || '').trim() &&
+			isEmail(state.email) &&
+			normalizeDomain(state.domain) &&
+			/^[A-Z]{2}$/.test(String(state.country || '').toUpperCase())
+		);
+	}
+
 	var watchTimer = null;
 	var CHECKOUT_KEY = 'wcfaPlanCheckoutUrl';
 
@@ -834,11 +850,14 @@
 			}
 
 			if (state.step === 'link') {
+				var complete = planComplete(state);
 				var $form = $modal.find('[data-field="checkout-form"]');
 
 				$form.attr('action', state.action || '');
 				$form.find('[name="domain"]').val(state.domain);
 				$form.find('[name="email"]').val(state.email);
+
+				$modal.find('[data-field="checkout-submit"]').prop('disabled', !complete);
 			}
 
 			$modal.find('.wcfa-plan-modal__error').text('');
@@ -1081,6 +1100,18 @@
 			});
 		}
 
+		// A native submit (Enter, keyboard activation) must never leave the page
+		// with the hidden fields empty: the flow always goes through the token.
+		$modal.on('submit', '[data-field="checkout-form"]', function (e) {
+			e.preventDefault();
+
+			if (!planComplete(state)) {
+				return;
+			}
+
+			$modal.find('[data-field="checkout-submit"]').trigger('click');
+		});
+
 		$modal.on('click', '.wcfa-plan-modal__close, [data-action="cancel"]', function () {
 			closeModal($modal);
 		});
@@ -1117,7 +1148,7 @@
 		$modal.on('click', '[data-field="checkout-submit"]', function (e) {
 			e.preventDefault();
 
-			if (state.busy) {
+			if (state.busy || !planComplete(state)) {
 				return;
 			}
 
