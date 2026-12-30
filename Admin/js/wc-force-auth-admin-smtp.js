@@ -146,6 +146,47 @@
 	 * button stays disabled while one is missing, so a click never starts a
 	 * checkout with empty data.
 	 */
+	/**
+	 * Steps already resolved, in flow order, as the CSV the server stores.
+	 */
+	function resolvedList(state) {
+		return planSteps.filter(function (key) {
+			return !!(state.resolved && state.resolved[key]);
+		}).join(',');
+	}
+
+	/**
+	 * Rebuilds the resolved map from the stored form: the steps the customer
+	 * finished stay reachable in any direction after a refresh.
+	 */
+	function resolvedFromStored(stored) {
+		var out = {};
+		var raw = stored && stored.resolved;
+
+		// A record written before the map existed, or the plan card filled by
+		// the purchase itself, carries no list: the whole flow was already
+		// walked, so every step stays reachable in any direction.
+		if (raw === undefined || raw === null) {
+			planSteps.forEach(function (key) {
+				out[key] = true;
+			});
+
+			return out;
+		}
+
+		var list = typeof raw === 'string' ? raw.split(',') : (raw || []);
+
+		list.forEach(function (key) {
+			var clean = String(key || '').trim();
+
+			if (clean) {
+				out[clean] = true;
+			}
+		});
+
+		return out;
+	}
+
 	function planComplete(state) {
 		return !!(
 			String(state.productId || '').trim() &&
@@ -733,6 +774,7 @@
 				firstName: String(cfg.resumed.firstname || ''),
 				lastName: String(cfg.resumed.lastname || ''),
 				country: String(cfg.resumed.country || ''),
+				resolved: cfg.resumed.resolved,
 			};
 		}
 
@@ -745,6 +787,7 @@
 				firstName: String(cfg.chosen.firstname || ''),
 				lastName: String(cfg.chosen.lastname || ''),
 				country: String(cfg.chosen.country || ''),
+				resolved: cfg.chosen.resolved,
 			};
 		}
 
@@ -766,12 +809,11 @@
 			resolved: {},
 		};
 
-		// The form came back from the store: every step was validated on the
-		// way in, so all of them are resolved and reachable in any direction.
+		// The steps the customer finished come back from the stored form: after
+		// a refresh they stay reachable in both directions. A first-time dialog
+		// starts empty, even with the fields prefilled.
 		if (reopen) {
-			planSteps.forEach(function (key) {
-				state.resolved[key] = true;
-			});
+			state.resolved = resolvedFromStored(stored);
 		}
 
 		$('.wcfa-plan-modal').remove();
@@ -993,6 +1035,7 @@
 				email: state.email,
 				productId: state.productId,
 				planName: state.planName,
+				resolved: resolvedList(state),
 			});
 			setReopenVisible(true);
 			markChosen(state.productId, state.planName, state);
@@ -1050,6 +1093,7 @@
 				email: state.email,
 				domain: state.domain,
 				country: state.country,
+				resolved: resolvedList(state),
 			}, function (response) {
 				if (!response || !response.success) {
 					return;

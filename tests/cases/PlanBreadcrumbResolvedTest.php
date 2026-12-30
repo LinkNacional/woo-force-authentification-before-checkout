@@ -4,6 +4,7 @@ namespace WcfaTests\Cases;
 
 // phpcs:disable WordPress.Security.EscapeOutput -- CLI test case; not shipped in the plugin release.
 
+use Lkn\WcForceAuth\Includes\WcForceAuthPlanCheckout;
 use WcfaTests\Lib\WpTestCase;
 
 /**
@@ -60,19 +61,62 @@ class PlanBreadcrumbResolvedTest extends WpTestCase {
 		);
 	}
 
-	public function test_the_resumed_form_opens_with_every_step_resolved(): void {
+	public function test_the_resolved_steps_are_persisted_with_the_purchase(): void {
 		$admin = $this->file( 'Admin/js/wc-force-auth-admin-smtp.js' );
 		$block = $this->file( 'Admin/js/wc-force-auth-block-panel.js' );
 
 		$this->assertMatches(
-			'/if \(reopen\) \{[\s\S]{0,200}state\.resolved\[key\] = true/',
+			'/resolved:\s*resolvedList\(/',
 			$admin,
-			'the admin resolves the whole breadcrumb when the form comes from the store'
+			'the admin sends the resolved steps with the purchase'
 		);
 		$this->assertMatches(
-			'/if \( resumedForm \) \{[\s\S]{0,300}initial\[ key \] = true/',
+			'/resolved:\s*resolvedList\(/',
 			$block,
-			'the block resolves the whole breadcrumb when the form comes from the store'
+			'the block sends the resolved steps with the purchase'
+		);
+	}
+
+	public function test_the_stored_resolved_steps_come_back_after_a_refresh(): void {
+		$admin = $this->file( 'Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = $this->file( 'Admin/js/wc-force-auth-block-panel.js' );
+
+		$this->assertMatches(
+			'/resolvedFromStored\(/',
+			$admin,
+			'the admin reads the resolved steps from the stored form'
+		);
+		$this->assertMatches(
+			'/resumedForm\.resolved/',
+			$block,
+			'the block reads the resolved steps from the stored form'
+		);
+	}
+
+	public function test_the_remembered_form_keeps_the_resolved_steps(): void {
+		$record = WcForceAuthPlanCheckout::remember(
+			'store',
+			array(
+				'product_id' => '120093',
+				'plan_name'  => 'Growth SMTP 200K',
+				'firstname'  => 'Ana',
+				'lastname'   => 'Silva',
+				'email'      => 'wcfa-resolved-' . uniqid() . '@wpengine.local',
+				'domain'     => 'www.site1.com.br',
+				'country'    => 'BR',
+				'resolved'   => array( 'identity', 'confirm', 'domain', 'unknown-step' ),
+			)
+		);
+
+		$this->assertSame(
+			array( 'identity', 'confirm', 'domain' ),
+			(array) ( $record['resolved'] ?? array() ),
+			'the stored record keeps only the real resolved steps'
+		);
+		$this->assertSame(
+			array( 'identity', 'confirm', 'domain' ),
+			(array) ( WcForceAuthPlanCheckout::resumed( 'store' )['resolved'] ?? array() ),
+			'the option carries the resolved steps'
 		);
 	}
 }

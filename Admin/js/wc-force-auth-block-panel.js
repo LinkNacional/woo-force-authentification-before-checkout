@@ -1078,6 +1078,12 @@
 	 * button stays disabled while one is missing, so a click never starts a
 	 * checkout with empty data.
 	 */
+	function resolvedList( resolved ) {
+		return [ 'identity', 'confirm', 'domain', 'domainConfirm', 'country', 'link' ].filter( function ( key ) {
+			return !! ( resolved && resolved[ key ] );
+		} ).join( ',' );
+	}
+
 	function planFormComplete( fields ) {
 		return !! (
 			String( fields.productId || '' ).trim() &&
@@ -1163,11 +1169,32 @@
 		var resolvedState = useState( function () {
 			var initial = {};
 
-			if ( resumedForm ) {
+			if ( ! resumedForm ) {
+				return initial;
+			}
+
+			var stored = resumedForm.resolved;
+
+			// A record written before the map existed, or the plan card filled
+			// by the purchase itself, carries no list: the whole flow was
+			// already walked, so every step stays reachable in any direction.
+			if ( stored === undefined || stored === null ) {
 				[ 'identity', 'confirm', 'domain', 'domainConfirm', 'country', 'link' ].forEach( function ( key ) {
 					initial[ key ] = true;
 				} );
+
+				return initial;
 			}
+
+			var list = typeof stored === 'string' ? stored.split( ',' ) : stored;
+
+			( list || [] ).forEach( function ( key ) {
+				var clean = String( key || '' ).trim();
+
+				if ( clean ) {
+					initial[ clean ] = true;
+				}
+			} );
 
 			return initial;
 		} );
@@ -1323,6 +1350,7 @@
 				email: email.trim(),
 				domain: domain,
 				country: String( country || '' ).trim().toUpperCase(),
+				resolved: resolvedList( resolved ),
 			};
 
 			// The last form is stored right away: even a blocked redirect

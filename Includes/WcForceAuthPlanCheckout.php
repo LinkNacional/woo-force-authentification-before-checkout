@@ -320,6 +320,7 @@ class WcForceAuthPlanCheckout {
 			'email'      => self::sanitize_plan_email( $data['email'] ?? '' ),
 			'domain'     => self::sanitize_domain( $data['domain'] ?? '' ),
 			'country'    => self::sanitize_country( $data['country'] ?? '' ),
+			'resolved'   => self::sanitize_resolved( $data['resolved'] ?? array() ),
 		);
 
 		// A partial form never replaces the last complete one: the shortcut back
@@ -332,6 +333,45 @@ class WcForceAuthPlanCheckout {
 		update_option( self::resume_option( $scope ), $record, false );
 
 		return $record;
+	}
+
+	/**
+	 * Steps of the purchase flow, in the order they are shown.
+	 *
+	 * @return array<int,string>
+	 */
+	private static function step_keys(): array {
+		return array( 'identity', 'confirm', 'domain', 'domainConfirm', 'country', 'link' );
+	}
+
+	/**
+	 * Steps already resolved by the customer, in flow order.
+	 *
+	 * The breadcrumb uses it to let a finished step be revisited in any
+	 * direction after the dialog opens again; anything that is not a step key
+	 * is dropped, so the stored option can never carry a free value.
+	 *
+	 * @param mixed $raw List or comma separated keys.
+	 * @return array<int,string>
+	 */
+	private static function sanitize_resolved( $raw ): array {
+		if ( is_string( $raw ) ) {
+			$raw = explode( ',', $raw );
+		}
+
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+
+		$out = array();
+
+		foreach ( self::step_keys() as $step ) {
+			if ( in_array( $step, $raw, true ) ) {
+				$out[] = $step;
+			}
+		}
+
+		return $out;
 	}
 
 	/**
@@ -1408,6 +1448,7 @@ class WcForceAuthPlanCheckout {
 				'email'      => isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '',
 				'domain'     => isset( $_POST['domain'] ) ? sanitize_text_field( wp_unslash( $_POST['domain'] ) ) : '',
 				'country'    => isset( $_POST['country'] ) ? sanitize_text_field( wp_unslash( $_POST['country'] ) ) : '',
+				'resolved'   => isset( $_POST['resolved'] ) ? sanitize_text_field( wp_unslash( $_POST['resolved'] ) ) : '',
 			)
 		);
 
