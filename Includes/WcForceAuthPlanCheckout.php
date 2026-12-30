@@ -1529,7 +1529,7 @@ class WcForceAuthPlanCheckout {
 				'labelEmail'     => __( 'E-mail', 'woo-force-authentification-before-checkout' ),
 				'firstNamePlaceholder' => 'Ana',
 				'lastNamePlaceholder'  => 'Silva',
-				'emailPlaceholder' => 'you@site.com.br',
+				'emailPlaceholder' => 'exemplo@email.com',
 				'clearFields'  => __( 'Clear fields', 'woo-force-authentification-before-checkout' ),
 				'stepConfirm'  => __( 'Inform your e-mail', 'woo-force-authentification-before-checkout' ),
 				'confirmQuestion' => __( 'Is this e-mail really valid?', 'woo-force-authentification-before-checkout' ),
