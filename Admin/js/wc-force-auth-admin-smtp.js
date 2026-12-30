@@ -231,9 +231,16 @@
 	/**
 	 * A purchase was started and the credentials have not arrived yet: both
 	 * shortcuts (the header popup and Finish Order) are the way back to it.
+	 *
+	 * The chosen plan is written as soon as the purchase attempt starts, the
+	 * last form right after: either one proves a purchase is still open, so a
+	 * missing form record never takes the way back away.
 	 */
 	function purchasePending(cfg) {
-		return !! (cfg && cfg.resumed && cfg.resumed.product_id) && !cloudCredentialsFilled();
+		var chosen = cfg && cfg.chosen ? cfg.chosen.product_id : '';
+		var resumed = cfg && cfg.resumed ? cfg.resumed.product_id : '';
+
+		return !!(chosen || resumed) && !cloudCredentialsFilled();
 	}
 
 	/**
@@ -696,7 +703,9 @@
 		var stored = reopen ? rememberedCheckout() : null;
 
 		// The form stored on the server survives a refresh; the session copy
-		// only lives while the tab stays open.
+		// only lives while the tab stays open. Without a saved form the chosen
+		// plan still carries the same data, so the dialog opens on the finish
+		// step instead of asking everything again.
 		if (reopen && !stored && cfg.resumed && cfg.resumed.product_id) {
 			stored = {
 				productId: String(cfg.resumed.product_id || ''),
@@ -706,6 +715,18 @@
 				firstName: String(cfg.resumed.firstname || ''),
 				lastName: String(cfg.resumed.lastname || ''),
 				country: String(cfg.resumed.country || ''),
+			};
+		}
+
+		if (reopen && !stored && cfg.chosen && cfg.chosen.product_id) {
+			stored = {
+				productId: String(cfg.chosen.product_id || ''),
+				planName: String(cfg.chosen.name || ''),
+				domain: String(cfg.chosen.domain || ''),
+				email: String(cfg.chosen.email || ''),
+				firstName: String(cfg.chosen.firstname || ''),
+				lastName: String(cfg.chosen.lastname || ''),
+				country: String(cfg.chosen.country || ''),
 			};
 		}
 

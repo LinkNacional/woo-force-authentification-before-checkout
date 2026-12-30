@@ -1132,7 +1132,10 @@
 		var checkoutTab = useRef( null );
 		var watchContext = String( postId || '' );
 
-		var resumedForm = ( props.resume && flow.resumed ) ? flow.resumed : null;
+		var savedForm = ( flow.resumed && flow.resumed.product_id )
+			? flow.resumed
+			: ( ( flow.chosen && flow.chosen.product_id ) ? flow.chosen : null );
+		var resumedForm = ( props.resume && savedForm ) ? savedForm : null;
 
 		var stepState = useState( resumedForm ? 'link' : 'identity' );
 		var step = stepState[ 0 ];
@@ -1920,7 +1923,13 @@
 		var chosenInfo = chosenInfoState[ 0 ];
 		var setChosenInfo = chosenInfoState[ 1 ];
 
-		var resumeState = useState( !! ( flow.resumed && flow.resumed.product_id ) );
+		// A purchase attempt writes the chosen plan right away and the last form
+		// right after: either one is enough to offer the way back to the checkout.
+		var pendingPurchase = !! (
+			( flow.resumed && flow.resumed.product_id ) ||
+			( flow.chosen && flow.chosen.product_id )
+		);
+		var resumeState = useState( pendingPurchase );
 		var resumed = resumeState[ 0 ];
 		var setResumed = resumeState[ 1 ];
 

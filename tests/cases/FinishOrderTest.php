@@ -138,6 +138,36 @@ class FinishOrderTest extends WpTestCase {
 		);
 	}
 
+	public function test_a_chosen_plan_alone_keeps_the_shortcuts_available(): void {
+		$base  = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/';
+		$admin = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-admin-smtp.js' );
+		$block = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-block-panel.js' );
+
+		// A purchase attempt writes the chosen plan; the last form is a second
+		// record that can be missing (another tab, a cleared option). The way
+		// back to the checkout cannot depend on it alone.
+		$this->assertMatches(
+			'/function purchasePending\([^)]*\) \{[\s\S]{0,500}?chosen/',
+			$admin,
+			'the site screen treats a chosen plan as a pending purchase'
+		);
+		$this->assertMatches(
+			'/pendingPurchase[\s\S]{0,200}chosen|chosen[\s\S]{0,200}pendingPurchase/',
+			$block,
+			'the block editor treats a chosen plan as a pending purchase'
+		);
+	}
+
+	public function test_the_shortcut_reads_the_chosen_plan_when_the_form_is_missing(): void {
+		$admin = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-smtp.js' );
+
+		$this->assertMatches(
+			'/cfg\.resumed[\s\S]{0,600}cfg\.chosen/',
+			$admin,
+			'the dialog falls back to the chosen plan when no form was remembered'
+		);
+	}
+
 	public function test_both_surfaces_save_the_form_on_finish_purchase_and_hide_after_the_credentials(): void {
 		$base  = WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/';
 		$admin = (string) file_get_contents( $base . 'Admin/js/wc-force-auth-admin-smtp.js' );
