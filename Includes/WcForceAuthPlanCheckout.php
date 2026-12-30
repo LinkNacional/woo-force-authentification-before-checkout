@@ -814,7 +814,7 @@ class WcForceAuthPlanCheckout {
 		if ( '' === $domain ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
+				'message' => __( 'Enter a valid domain, for example www.example.com.', 'woo-force-authentification-before-checkout' ),
 			);
 		}
 
@@ -1527,9 +1527,9 @@ class WcForceAuthPlanCheckout {
 				'labelFirstName' => __( 'First name', 'woo-force-authentification-before-checkout' ),
 				'labelLastName'  => __( 'Last name', 'woo-force-authentification-before-checkout' ),
 				'labelEmail'     => __( 'E-mail', 'woo-force-authentification-before-checkout' ),
-				'firstNamePlaceholder' => 'Ana',
-				'lastNamePlaceholder'  => 'Silva',
-				'emailPlaceholder' => 'exemplo@email.com',
+				'firstNamePlaceholder' => __( 'John', 'woo-force-authentification-before-checkout' ),
+				'lastNamePlaceholder'  => __( 'Doe', 'woo-force-authentification-before-checkout' ),
+				'emailPlaceholder' => __( 'john@example.com', 'woo-force-authentification-before-checkout' ),
 				'clearFields'  => __( 'Clear fields', 'woo-force-authentification-before-checkout' ),
 				'stepConfirm'  => __( 'Inform your e-mail', 'woo-force-authentification-before-checkout' ),
 				'confirmQuestion' => __( 'Is this e-mail really valid?', 'woo-force-authentification-before-checkout' ),
@@ -1547,8 +1547,8 @@ class WcForceAuthPlanCheckout {
 				'confirmEditDomainNo'  => __( 'No, keep it', 'woo-force-authentification-before-checkout' ),
 				'confirmEditDomainSave' => __( 'Confirm', 'woo-force-authentification-before-checkout' ),
 				'stepDomain'   => __( 'Inform the domain you will authenticate', 'woo-force-authentification-before-checkout' ),
-				'domainHint'   => __( 'Only the root host, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
-				'domainPlaceholder' => 'www.site.com.br',
+				'domainHint'   => __( 'Only the root host, for example www.example.com.', 'woo-force-authentification-before-checkout' ),
+				'domainPlaceholder' => __( 'www.example.com', 'woo-force-authentification-before-checkout' ),
 				'stepCountry'  => __( 'Inform your country', 'woo-force-authentification-before-checkout' ),
 				'countryHint'  => __( 'We use the country on the purchase.', 'woo-force-authentification-before-checkout' ),
 				'labelCountry' => __( 'Country', 'woo-force-authentification-before-checkout' ),
@@ -1575,7 +1575,7 @@ class WcForceAuthPlanCheckout {
 				'switchPlans'  => WcForceAuthSmtpCopy::switch_plans(),
 				'switchPlansHide' => WcForceAuthSmtpCopy::hide_plans(),
 				'finishOrder'  => WcForceAuthSmtpCopy::finish_order(),
-				'errorDomain'  => __( 'Enter a valid domain, for example www.site.com.br.', 'woo-force-authentification-before-checkout' ),
+				'errorDomain'  => __( 'Enter a valid domain, for example www.example.com.', 'woo-force-authentification-before-checkout' ),
 				'errorEmail'   => __( 'Enter a valid e-mail address.', 'woo-force-authentification-before-checkout' ),
 				'errorName'    => __( 'Enter your first and last name.', 'woo-force-authentification-before-checkout' ),
 				'errorCountry' => __( 'Select a valid country.', 'woo-force-authentification-before-checkout' ),
