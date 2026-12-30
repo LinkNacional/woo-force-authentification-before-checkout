@@ -179,8 +179,13 @@
 				// Authenticated SMTP). A hidden controller hides its dependents too,
 				// or they would show up under WordPress default just because the
 				// stored source is still "cloud".
+				//
+				// Only the inline display counts: the tabs hide the whole block
+				// through CSS, and this script runs before the tab script opens the
+				// requested tab — asking the layout instead would read a visible
+				// controller as hidden and hide everything under it.
 				var $controller = $parent.first().closest('.admin-layout-field-parent-flex');
-				var controllerHidden = $controller.length && !$controller.is(':visible');
+				var controllerHidden = $controller.length && 'none' === $controller[0].style.display;
 
 				if (typeof showWhen !== 'undefined') {
 					$child.toggle(value === showWhen && !controllerHidden);

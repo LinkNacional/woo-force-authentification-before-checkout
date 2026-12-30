@@ -80,6 +80,35 @@ class SmtpDeliveryVisibilityTest extends WpTestCase {
 		}
 	}
 
+	public function test_the_controller_check_ignores_an_inactive_tab_pane(): void {
+		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-save-fields.js' );
+
+		$this->assertNotContains(
+			"is(':visible')",
+			$js,
+			'a controller inside the inactive tab pane must not count as hidden'
+		);
+	}
+
+	public function test_the_probe_never_touches_the_saved_delivery_choices(): void {
+		$p = WcForceAuthOtp::OPTION_PREFIX;
+
+		update_option( $p . 'mail_delivery', 'smtp' );
+		update_option( $p . 'smtp_source', 'cloud' );
+
+		// Force a real probe run: the cache is expired.
+		update_option(
+			\Lkn\WcForceAuth\Includes\WcForceAuthMailDetector::CACHE_OPTION,
+			array( 'active' => false, 'expires_at' => time() - 10 ),
+			false
+		);
+
+		\Lkn\WcForceAuth\Includes\WcForceAuthMailDetector::is_active();
+
+		$this->assertSame( 'smtp', (string) get_option( $p . 'mail_delivery' ), 'the probe keeps the saved delivery' );
+		$this->assertSame( 'cloud', (string) get_option( $p . 'smtp_source' ), 'the probe keeps the saved source' );
+	}
+
 	public function test_the_script_checks_the_controlling_block_visibility(): void {
 		$js = (string) file_get_contents( WP_PLUGIN_DIR . '/woo-force-authentification-before-checkout/Admin/js/wc-force-auth-admin-save-fields.js' );
 
