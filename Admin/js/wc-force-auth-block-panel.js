@@ -1157,6 +1157,33 @@
 		var step = stepState[ 0 ];
 		var setStep = stepState[ 1 ];
 
+		// Which steps are already resolved. The breadcrumb uses it so a step
+		// finished once stays reachable in any direction: coming back to review
+		// a field never costs walking the whole flow again.
+		var resolvedState = useState( function () {
+			var initial = {};
+
+			if ( resumedForm ) {
+				[ 'identity', 'confirm', 'domain', 'domainConfirm', 'country', 'link' ].forEach( function ( key ) {
+					initial[ key ] = true;
+				} );
+			}
+
+			return initial;
+		} );
+		var resolved = resolvedState[ 0 ];
+		var setResolved = resolvedState[ 1 ];
+
+		function resolveStep( key ) {
+			setResolved( function ( previous ) {
+				var next = Object.assign( {}, previous );
+
+				next[ key ] = true;
+
+				return next;
+			} );
+		}
+
 		var initialDomain = normalizeDomain( ( resumedForm && resumedForm.domain ) || flow.siteDomain || '' );
 		var domainModeState = useState( initialDomain ? 'locked' : 'edit' );
 		var domainMode = domainModeState[ 0 ];
@@ -1282,6 +1309,7 @@
 					setEmail( result.email );
 				}
 
+				resolveStep( 'identity' );
 				setStep( 'confirm' );
 			} );
 		}
@@ -1439,6 +1467,7 @@
 				}
 
 				setDomain( clean );
+				resolveStep( 'domain' );
 				setStep( 'domainConfirm' );
 				return;
 			}
@@ -1453,6 +1482,8 @@
 				}
 
 				setCountry( code );
+				resolveStep( 'country' );
+				resolveStep( 'link' );
 				setStep( 'link' );
 			}
 		}
@@ -1471,7 +1502,7 @@
 			'ol',
 			{ className: 'wcfa-plan-modal__steps' },
 			stepOrder.map( function ( key, i ) {
-				var reached = i < currentStep;
+				var reached = i < currentStep || !! resolved[ key ];
 				var cls = 'wcfa-plan-modal__step-item' + ( i === currentStep ? ' is-current' : ( reached ? ' is-done' : '' ) );
 
 				if ( reached ) {
@@ -1747,6 +1778,7 @@
 						className: 'button button-primary',
 						disabled: busy,
 						onClick: function () {
+							resolveStep( 'confirm' );
 							setStep( 'domain' );
 						},
 					},
@@ -1815,6 +1847,7 @@
 
 							setDomain( edited );
 							setDomainMode( 'locked' );
+							resolveStep( 'domain' );
 							setStep( 'domainConfirm' );
 						},
 					},
@@ -1844,6 +1877,7 @@
 						className: 'button button-primary',
 						disabled: busy,
 						onClick: function () {
+							resolveStep( 'domainConfirm' );
 							setStep( 'country' );
 						},
 					},

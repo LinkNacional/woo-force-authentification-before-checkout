@@ -577,7 +577,8 @@
 
 	var planSteps = ['identity', 'confirm', 'domain', 'domainConfirm', 'country', 'link'];
 
-	function stepsMarkup(step, i18n) {
+	function stepsMarkup(step, i18n, resolved) {
+		var resolvedSteps = resolved || {};
 		var stepLabels = {
 			identity: i18n.labelStepIdentity || '',
 			confirm: i18n.labelStepConfirm || '',
@@ -589,9 +590,10 @@
 		var current = planSteps.indexOf(step);
 
 		return planSteps.map(function (key, i) {
-			var cls = 'wcfa-plan-modal__step-item' + (i === current ? ' is-current' : (i < current ? ' is-done' : ''));
+			var done = i < current || !!resolvedSteps[key];
+			var cls = 'wcfa-plan-modal__step-item' + (i === current ? ' is-current' : (done ? ' is-done' : ''));
 
-			if (i < current) {
+			if (done) {
 				cls += ' is-clickable';
 			}
 
@@ -761,7 +763,16 @@
 			action: '',
 			tab: null,
 			busy: false,
+			resolved: {},
 		};
+
+		// The form came back from the store: every step was validated on the
+		// way in, so all of them are resolved and reachable in any direction.
+		if (reopen) {
+			planSteps.forEach(function (key) {
+				state.resolved[key] = true;
+			});
+		}
 
 		$('.wcfa-plan-modal').remove();
 
@@ -813,7 +824,7 @@
 
 			$modal.find('.wcfa-plan-modal__title').text(titles[state.step] || '');
 			$modal.find('.wcfa-plan-modal__subtitle').text(subtitles[state.step] || '');
-			$modal.find('.wcfa-plan-modal__steps').html(stepsMarkup(state.step, i18n));
+			$modal.find('.wcfa-plan-modal__steps').html(stepsMarkup(state.step, i18n, state.resolved));
 			$body.html(stepMarkup(state.step, i18n, cfg, state));
 
 			// Half a turn only when the step really changes: re-rendering the
@@ -931,6 +942,7 @@
 					state.email = response.data.email;
 				}
 
+				state.resolved['identity'] = true;
 				state.step = 'confirm';
 				render();
 			});
@@ -1124,11 +1136,13 @@
 		});
 
 		$modal.on('click', '[data-action="accept"]', function () {
+			state.resolved['confirm'] = true;
 			state.step = 'domain';
 			render();
 		});
 
 		$modal.on('click', '[data-action="accept-domain"]', function () {
+			state.resolved['domainConfirm'] = true;
 			state.step = 'country';
 			render();
 		});
@@ -1198,6 +1212,7 @@
 
 			state.domain = edited;
 			state.domainMode = 'locked';
+			state.resolved['domain'] = true;
 			state.step = 'domainConfirm';
 			render();
 		});
@@ -1213,7 +1228,13 @@
 			var target = String($(this).attr('data-step') || '');
 			var pos = planSteps.indexOf(target);
 
-			if (state.busy || pos < 0 || pos >= planSteps.indexOf(state.step)) {
+			if (state.busy || pos < 0) {
+				return;
+			}
+
+			// A step ahead is reachable only when it is already resolved: coming
+			// back to review a field never costs walking the whole flow again.
+			if (pos > planSteps.indexOf(state.step) && !state.resolved[target]) {
 				return;
 			}
 
@@ -1259,6 +1280,7 @@
 				}
 
 				state.domain = domain;
+				state.resolved['domain'] = true;
 				state.step = 'domainConfirm';
 				render();
 				return;
@@ -1273,6 +1295,8 @@
 				}
 
 				state.country = country;
+				state.resolved['country'] = true;
+				state.resolved['link'] = true;
 				state.step = 'link';
 				render();
 				$modal.find('[data-field="checkout-submit"]').trigger('focus');
